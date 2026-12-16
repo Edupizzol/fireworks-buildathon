@@ -1,0 +1,91 @@
+name: Engineering Task
+description: Define a scoped technical task for engineers or AI coding assistants.
+title: "[Eng]: "
+body:
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objective
+      description: Clear statement of the technical goal to accomplish.
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Background, motivation, and links to relevant product or architecture docs.
+    validations:
+      required: true
+
+  - type: textarea
+    id: technical_requirements
+    attributes:
+      label: Technical Requirements
+      description: Specific functional and non-functional requirements.
+    validations:
+      required: true
+
+  - type: textarea
+    id: relevant_files
+    attributes:
+      label: Relevant Files
+      description: Paths to files or directories expected to be read or modified.
+    validations:
+      required: false
+
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies
+      description: Blocking issues, upstream contracts, or external prerequisites.
+    validations:
+      required: false
+
+  - type: textarea
+    id: expected_interfaces
+    attributes:
+      label: Expected Interfaces
+      description: APIs, schemas, function signatures, or contract updates (reference docs/architecture/CONTRACTS.md).
+    validations:
+      required: false
+
+  - type: textarea
+    id: implementation_constraints
+    attributes:
+      label: Implementation Constraints
+      description: Scope boundaries, non-goals, performance limits, or architectural decisions to respect.
+    validations:
+      required: false
+
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Acceptance Criteria
+      description: Verifiable conditions required to accept the implementation.
+      placeholder: |
+        - [ ] Criterion 1
+        - [ ] Criterion 2
+    validations:
+      required: true
+
+  - type: textarea
+    id: required_tests
+    attributes:
+      label: Required Tests
+      description: Unit, integration, or end-to-end tests expected for this task.
+    validations:
+      required: true
+
+  - type: textarea
+    id: definition_of_done
+    attributes:
+      label: Definition of Done
+      description: Final verification items required before closing this issue.
+      value: |
+        - [ ] Implementation meets all acceptance criteria within scope
+        - [ ] Required tests added and executed with observed results reported
+        - [ ] Shared contracts and documentation updated if applicable
+        - [ ] Pull request reviewed and CI checks passing
+    validations:
+      required: true

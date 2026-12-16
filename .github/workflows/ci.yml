@@ -1,0 +1,131 @@
+name: Repository Hygiene CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  hygiene:
+    name: Validate repository structure, docs, and hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate required repository files
+        shell: bash
+        run: |
+          set -euo pipefail
+          required_files=(
+            "README.md"
+            "AGENTS.md"
+            "CLAUDE.md"
+            "GEMINI.md"
+            "CONTRIBUTING.md"
+            ".editorconfig"
+            ".env.example"
+            ".gitignore"
+            ".github/pull_request_template.md"
+            ".github/ISSUE_TEMPLATE/feature.yml"
+            ".github/ISSUE_TEMPLATE/bug.yml"
+            ".github/ISSUE_TEMPLATE/engineering.yml"
+            ".github/workflows/ci.yml"
+            "docs/architecture/ARCHITECTURE.md"
+            "docs/architecture/CONTRACTS.md"
+            "docs/architecture/decisions/README.md"
+            "docs/product/PRODUCT.md"
+            "docs/product/ROADMAP.md"
+            "docs/engineering/DEVELOPMENT.md"
+            "docs/engineering/TESTING.md"
+            "docs/engineering/EVALUATION.md"
+            "docs/hackathon/NEXUS_USAGE.md"
+            "docs/hackathon/AI_DISCLOSURE.md"
+            "docs/hackathon/SUBMISSION.md"
+            "docs/hackathon/DEMO.md"
+          )
+
+          missing=0
+          for file in "${required_files[@]}"; do
+            if [[ ! -f "$file" ]]; then
+              echo "Missing required file: $file"
+              missing=1
+            fi
+          done
+
+          if [[ "$missing" -ne 0 ]]; then
+            exit 1
+          fi
+          echo "All ${#required_files[@]} required repository files are present."
+
+      - name: Check relative documentation links
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          import re
+          import sys
+
+          root = pathlib.Path(".").resolve()
+          md_files = sorted(
+              p for p in root.rglob("*.md")
+              if ".git" not in p.parts
+          )
+
+          link_re = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
+          errors = []
+
+          for md_file in md_files:
+              in_fence = False
+              for line_no, raw_line in enumerate(md_file.read_text(encoding="utf-8").splitlines(), start=1):
+                  stripped = raw_line.strip()
+                  if stripped.startswith("```") or stripped.startswith("~~~"):
+                      in_fence = not in_fence
+                      continue
+                  if in_fence:
+                      continue
+
+                  line = re.sub(r"`[^`]*`", "", raw_line)
+                  for match in link_re.finditer(line):
+                      target = match.group(1).strip()
+                      if target.startswith("<") and target.endswith(">"):
+                          target = target[1:-1].strip()
+                      target = target.split()[0]
+                      if (
+                          not target
+                          or target.startswith("#")
+                          or target.startswith("http://")
+                          or target.startswith("https://")
+                          or target.startswith("mailto:")
+                      ):
+                          continue
+
+                      path_part = target.split("#", 1)[0].split("?", 1)[0]
+                      if not path_part:
+                          continue
+
+                      resolved = (md_file.parent / path_part).resolve()
+                      if not resolved.exists():
+                          rel_md = md_file.relative_to(root)
+                          errors.append(f"{rel_md}:{line_no}: broken link -> {target}")
+
+          if errors:
+              print("Broken documentation links found:", file=sys.stderr)
+              for err in errors:
+                  print(f"  - {err}", file=sys.stderr)
+              sys.exit(1)
+
+          print(f"Verified relative documentation links across {len(md_files)} Markdown files.")
+          PY
+
+      - name: Check for whitespace errors
+        shell: bash
+        run: |
+          set -euo pipefail
+          empty_tree="$(git hash-object -t tree /dev/null)"
+          git diff --check "$empty_tree" HEAD
+          echo "No Git whitespace errors detected."

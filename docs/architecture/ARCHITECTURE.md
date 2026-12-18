@@ -9,6 +9,7 @@
 ## Components
 
 - `apps/backend`: FastAPI HTTP entry point and an independent [CSL reference interpreter](../engineering/REFERENCE_INTERPRETER.md) in the sibling `engine` package. The interpreter consumes the shared typed CSL AST without using the HTTP layer or a solver.
+- `counterspec_backend.solver`: [CSL symbolic compiler and pairwise solver](../engineering/SYMBOLIC_SOLVER.md). It checks domain satisfiability and numerical safety before comparing observables; SAT candidates are verified by the independent interpreter. No HTTP integration is provided.
 - `apps/frontend`: React browser app. CS-07 only connects to the backend health endpoint.
 - `packages/contracts`: authoritative CSL v1 models, schema generation, and structural validation.
 

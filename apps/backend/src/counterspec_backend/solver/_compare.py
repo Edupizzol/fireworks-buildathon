@@ -1,0 +1,195 @@
+"""Budgeted pairwise proofs and fail-closed independent replay."""
+
+from collections.abc import Mapping
+from dataclasses import dataclass
+from enum import StrEnum
+from itertools import combinations
+from time import monotonic_ns
+from types import MappingProxyType
+
+import z3
+from counterspec_contracts import MAX_INTERPRETATIONS, InputDomain, Specification
+
+from .. import engine
+from ._compile import Compiler, Term, UnsupportedExpression
+
+_DEFAULT_TIMEOUT_MS = 2_000
+_PAIR_LIMIT = MAX_INTERPRETATIONS * (MAX_INTERPRETATIONS - 1) // 2
+
+
+class Status(StrEnum):
+    DIVERGENT = "DIVERGENT"
+    EQUIVALENT_WITHIN_DOMAIN = "EQUIVALENT_WITHIN_DOMAIN"
+    EMPTY_DOMAIN = "EMPTY_DOMAIN"
+    UNKNOWN = "UNKNOWN"
+    UNSAFE_EVALUATION = "UNSAFE_EVALUATION"
+    UNSUPPORTED = "UNSUPPORTED"
+    REPLAY_FAILURE = "REPLAY_FAILURE"
+
+
+class VerificationError(RuntimeError):
+    """A SAT candidate failed replay; no input or partial witness is exported."""
+
+    status = Status.REPLAY_FAILURE
+
+    def __init__(self, interpretation_ids: tuple[str, str], reason: str):
+        self.interpretation_ids = interpretation_ids
+        self.reason = reason
+        super().__init__(reason)
+
+
+@dataclass(frozen=True, slots=True)
+class Counterexample:
+    inputs: Mapping[str, int | bool]
+    evaluations: tuple[engine.EvaluationResult, engine.EvaluationResult]
+    differing_observables: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class PairResult:
+    status: Status
+    interpretation_ids: tuple[str, str]
+    domains: Mapping[str, InputDomain]
+    observables: tuple[str, ...]
+    solver_elapsed_ms: float
+    reason: str | None = None
+    counterexample: Counterexample | None = None
+
+
+class _Inconclusive(RuntimeError):
+    pass
+
+
+class _Budget:
+    def __init__(self, timeout_ms: int):
+        self.deadline = monotonic_ns() + timeout_ms * 1_000_000
+        self.solver_ns = 0
+
+    def check(self, solver: z3.Solver, phase: str, *assumptions: z3.BoolRef) -> z3.CheckSatResult:
+        remaining_ms = (self.deadline - monotonic_ns()) // 1_000_000
+        if remaining_ms < 1:
+            raise _Inconclusive(f"{phase}: pair deadline exhausted")
+        solver.set(timeout=remaining_ms)
+        start = monotonic_ns()
+        try:
+            result = solver.check(*assumptions)
+        except z3.Z3Exception as exc:
+            raise _Inconclusive(f"{phase}: Z3 check failed: {exc}") from exc
+        finally:
+            end = monotonic_ns()
+            self.solver_ns += end - start
+        if result == z3.unknown:
+            raise _Inconclusive(f"{phase}: {solver.reason_unknown()}")
+        if end >= self.deadline:
+            raise _Inconclusive(f"{phase}: pair deadline exhausted")
+        return result
+
+
+def _decode(model: z3.ModelRef, term: Term) -> int | bool:
+    value = model.eval(term.value, model_completion=True)
+    if term.metadata[0] == "bool":
+        if z3.is_true(value):
+            return True
+        if z3.is_false(value):
+            return False
+    elif z3.is_int_value(value):
+        return value.as_long()
+    raise ValueError("model did not produce a value of the expected sort")
+
+
+def _replay(
+    spec: Specification,
+    ids: tuple[str, str],
+    inputs: Mapping[str, Term],
+    left: Mapping[str, Term],
+    right: Mapping[str, Term],
+    model: z3.ModelRef,
+) -> Counterexample:
+    try:
+        assignment = {name: _decode(model, term) for name, term in inputs.items()}
+        # Model completion must cover unused inputs too. Check the decoded
+        # assignment against the same model used to evaluate the observables.
+        for name, term in inputs.items():
+            raw = assignment[name]
+            expected_type = bool if term.metadata[0] == "bool" else int
+            if type(raw) is not expected_type or not z3.is_true(model.eval(term.value == raw)):
+                raise VerificationError(ids, f"decoded assignment differs from model for {name}")
+        a = engine.evaluate(spec, ids[0], assignment)
+        b = engine.evaluate(spec, ids[1], assignment)
+        for vector, replay in ((left, a), (right, b)):
+            for name in spec.observables:
+                term = vector[name]
+                kind, unit, scale = term.metadata
+                raw = _decode(model, term)
+                concrete = replay.outputs[name]
+                if type(raw) is not type(concrete.value) or engine.Value(kind, raw, unit, scale) != concrete:
+                    raise VerificationError(ids, f"symbolic/concrete mismatch for {replay.interpretation_id}.{name}")
+    except engine.EvaluationError as exc:
+        raise VerificationError(ids, f"concrete replay failed: {exc.issue.code.value} at {exc.issue.path}") from exc
+    except (ValueError, z3.Z3Exception) as exc:
+        raise VerificationError(ids, "could not decode or verify the candidate model") from exc
+    differing = tuple(name for name in spec.observables if a.outputs[name] != b.outputs[name])
+    if not differing:
+        raise VerificationError(ids, "concrete observables do not differ")
+    return Counterexample(MappingProxyType(assignment), (a, b), differing)
+
+
+def _validate_timeout(timeout_ms: int) -> None:
+    if type(timeout_ms) is not int or not 1 <= timeout_ms <= 2**31 - 1:
+        raise ValueError("timeout_ms must be a positive integer in signed 32-bit range")
+
+
+def compare_pair(
+    spec: Specification, left_id: str, right_id: str, *, timeout_ms: int = _DEFAULT_TIMEOUT_MS,
+) -> PairResult:
+    """Compare two distinct interpretations of a structurally and semantically valid spec."""
+    _validate_timeout(timeout_ms)
+    interpretations = {item.id: item for item in spec.interpretations}
+    if left_id == right_id or left_id not in interpretations or right_id not in interpretations:
+        raise ValueError("compare_pair requires two distinct declared interpretation IDs")
+    ids = (left_id, right_id)
+    budget = _Budget(timeout_ms)
+
+    def finish(status: Status, reason: str | None = None, witness: Counterexample | None = None) -> PairResult:
+        return PairResult(status, ids, spec.domains, spec.observables, budget.solver_ns / 1_000_000, reason, witness)
+
+    try:
+        ctx = z3.Context()
+        compiler = Compiler(spec, ctx)
+        solver = z3.Solver(ctx=ctx)
+        solver.add(compiler.domain)
+        if budget.check(solver, "domain") == z3.unsat:
+            return finish(Status.EMPTY_DOMAIN, "no legal shared input")
+        a = compiler.outputs(interpretations[left_id])
+        b = compiler.outputs(interpretations[right_id])
+        safe = z3.And(*(term.safe for vector in (a, b) for term in vector.values()))
+        if budget.check(solver, "numerical safety", z3.Not(safe)) == z3.sat:
+            return finish(Status.UNSAFE_EVALUATION, "reachable overflow in at least one declared output evaluation")
+        disagree = z3.Or(*(a[name].value != b[name].value for name in spec.observables))
+        if budget.check(solver, "disagreement", disagree) == z3.unsat:
+            return finish(Status.EQUIVALENT_WITHIN_DOMAIN)
+    except _Inconclusive as exc:
+        return finish(Status.UNKNOWN, str(exc))
+    except (UnsupportedExpression, z3.Z3Exception) as exc:
+        return finish(Status.UNSUPPORTED, str(exc))
+
+    try:
+        model = solver.model()
+    except z3.Z3Exception as exc:
+        raise VerificationError(ids, "SAT disagreement did not provide a model") from exc
+    return finish(Status.DIVERGENT, witness=_replay(spec, ids, compiler.inputs, a, b, model))
+
+
+def compare_pairs(
+    spec: Specification, *, timeout_ms: int = _DEFAULT_TIMEOUT_MS, max_pairs: int = _PAIR_LIMIT,
+) -> tuple[PairResult, ...]:
+    """Attempt up to max_pairs comparisons; label unattempted pairs UNKNOWN."""
+    _validate_timeout(timeout_ms)
+    if type(max_pairs) is not int or not 0 <= max_pairs <= _PAIR_LIMIT:
+        raise ValueError(f"max_pairs must be an integer between 0 and {_PAIR_LIMIT}")
+    pairs = combinations((item.id for item in spec.interpretations), 2)
+    return tuple(
+        compare_pair(spec, *ids, timeout_ms=timeout_ms) if i < max_pairs else
+        PairResult(Status.UNKNOWN, ids, spec.domains, spec.observables, 0, "pair comparison budget exhausted")
+        for i, ids in enumerate(pairs)
+    )

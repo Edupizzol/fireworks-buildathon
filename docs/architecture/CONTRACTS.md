@@ -14,6 +14,7 @@ CounterSpec Language (CSL) v1 is a bounded, pure, versioned JSON expression lang
 | Semantic analysis | CS-04 (`apps/backend/interpretations/`) | Static type inference, unit/scale compatibility, `ite` arm compatibility, output-expression compatibility, cross-interpretation observable compatibility, source-quote intent, provenance grounding, structural deduplication, and candidate caps. |
 | Concrete execution | CS-03 (`counterspec_backend.engine`) | Deterministic evaluation with exact Python integer/rational arithmetic and traces. See the [engine API](../engineering/REFERENCE_INTERPRETER.md). |
 | Symbolic execution | CS-05 (`counterspec_backend.solver`) | Compilation of the same typed AST to Z3, pairwise disagreement queries, domain-wide numerical safety checks, and independent replay through CS-03. See the [solver API](../engineering/SYMBOLIC_SOLVER.md). |
+| Equivalence grouping | CS-29 (`counterspec_backend.solver`) | Deterministic proof components over trusted CS-05 results, with pair-level evidence and explicit unresolved relationships. |
 | Tooling and CI | CS-07 | Pinned build toolchains, backend/frontend CI jobs, and schema drift checks. |
 
 CS-01 intentionally does not implement a type checker, interpreter, solver, LLM extraction, graph algorithm, API, or frontend. CS-04 reuses the contract models and structural validation without redefining them. It deduplicates and selects candidates before constructing the final bounded `Specification`, and reports any truncation to its caller. CS-01 rejects an oversized final bundle; it does not silently select candidates.
@@ -386,3 +387,12 @@ The JSON Schema describes structural shape and field constraints. Cross-field in
 ## 12. Application health (CS-07)
 
 `GET /health` returns HTTP `200` with JSON `{"status":"ok"}`, without credentials or request payload. It is a process liveness check, not a guarantee that future solver or provider dependencies are ready. The temporary frontend uses this endpoint only. No analysis API is defined by CS-07.
+
+## 13. Bounded equivalence grouping (CS-29)
+
+CS-05 `PairResult` adds a `scope_id` binding the result to the full specification,
+selected observables and comparison semantics. `group_equivalent(spec, comparisons)`
+requires that binding and preserves the original specification, member models and
+all supplied evidence. See the [Python API and limitations](../engineering/SYMBOLIC_SOLVER.md#bounded-equivalence-classes-cs-29)
+and [ADR 0004](decisions/0004-scoped-equivalence-evidence.md). No CSL JSON Schema
+or HTTP contract changes; CS-09 must define its own response serialization.

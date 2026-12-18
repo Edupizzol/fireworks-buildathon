@@ -54,3 +54,9 @@ Never include any of the following in this document or anywhere in the repositor
 - **Measured Improvements:** <Observed, factual improvements; state if not quantitatively measured>
 - **Limitations:** <Issues, workarounds, or constraints encountered>
 ```
+
+### CS-29 equivalence classes (verification pending)
+
+- **Development Task:** CS-29 (#29) — scope-bound comparison evidence and Union-Find grouping.
+- **Coding Agent Used:** Codex (AI coding assistant).
+- **Nexus Configuration:** Routing and usage are pending external telemetry verification. No Nexus usage, token counts, cost or productivity figures are asserted.

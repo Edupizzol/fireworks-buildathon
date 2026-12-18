@@ -99,3 +99,7 @@ evaluation/private/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Playwright local outputs
+/playwright-report/
+/test-results/

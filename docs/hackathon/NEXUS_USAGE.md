@@ -24,6 +24,15 @@ Never include any of the following in this document or anywhere in the repositor
 - **Measured Improvements:** Verified session telemetry for the original CS-01 session snapshot: 66 total requests; 217,196 input tokens; 145,306 output tokens; 7,840,599 cached tokens read. Estimated session cost: $0.1816 (telemetry estimate only; not an actual charge or invoice). No causal productivity improvement was measured.
 - **Limitations:** Telemetry corresponds to the original CS-01 session snapshot before this documentation-only follow-up. Future Nexus usage must be verified through external Nexus telemetry rather than inferred from the coding agent's self-identification. Private evidence, credentials, account identifiers, and billing details remain outside the repository.
 
+### CS-07 application builds and CI
+
+- **Contributor:** `Edupizzol`
+- **Development Task:** CS-07 (#7) — scaffold the runnable applications and verify locked builds and tests locally.
+- **Coding Agent Used:** Codex CLI.
+- **Nexus Configuration:** Fireworks Nexus Auto, as reported by the technical lead who launched the session. Actual usage and routing are pending external telemetry verification.
+- **Measured Improvements:** Not measured.
+- **Limitations:** No routing, model distribution, token count, or cost is inferred. Private telemetry stays outside the repository.
+
 ### Entry Template
 
 ```markdown

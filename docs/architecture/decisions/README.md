@@ -8,10 +8,11 @@ This directory stores significant architectural decisions made during developmen
 | --- | --- | --- | --- |
 | [0001](0001-csl-v1-contract.md) | CSL v1 contract and validation boundary | Accepted | 2026-12-17 |
 | [0002](0002-csl-v1-path-sensitive-overflow.md) | CSL v1 overflow follows the execution path | Accepted | 2026-12-17 |
+| [0003](0003-application-build-toolchains.md) | Locked application workspaces and CI | Accepted | 2026-12-17 |
 
 ## ADR Template
 
-Create new records as `NNNN-short-title.md` (for example, `0003-select-backend-stack.md`) using the structure below:
+Create new records as `NNNN-short-title.md` (for example, `0004-short-title.md`) using the structure below:
 
 ```markdown
 # NNNN: Short Title

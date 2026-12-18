@@ -33,6 +33,14 @@ Never include any of the following in this document or anywhere in the repositor
 - **Measured Improvements:** Not measured.
 - **Limitations:** No routing, model distribution, token count, or cost is inferred. Private telemetry stays outside the repository.
 
+### CS-03 reference interpreter (verification pending)
+
+- **Contributor:** `Edupizzol`
+- **Development Task:** CS-03 (#3) — implement, document, and test independent CSL v1 concrete replay.
+- **Coding Agent Used:** Codex (AI coding assistant).
+- **Nexus Configuration:** Session routing and token figures are pending external telemetry verification by the technical lead. No Nexus usage is asserted from the assistant's identity or configuration.
+- **Measured Improvements:** Not measured.
+
 ### Entry Template
 
 ```markdown

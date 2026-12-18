@@ -25,3 +25,4 @@ Team HackatonBug uses AI coding assistants transparently during the Fireworks Ul
 Add new rows to the table above (or append task entries below) as development progresses.
 
 - **CS-01 contract hardening:** Codex assisted with the review fixes, regression tests, and contract documentation. Nexus routing for this follow-up has not been independently verified; the original session snapshot is unchanged.
+- **CS-07 builds and application CI:** Codex CLI assisted with the FastAPI and React/Vite foundations, locked workspaces, local commands, tests, CI, and developer documentation. The technical lead reports launching the session with Fireworks Nexus Auto configured; actual routing and usage are pending external verification by the lead. No productivity or cost measurement is claimed.

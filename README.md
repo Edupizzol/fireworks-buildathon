@@ -1,10 +1,10 @@
-# Fireworks Buildathon (Temporary Name)
+# CounterSpec
 
 - **Hackathon:** Fireworks Ultra-fast Buildathon 2026
 - **Team:** HackatonBug
-- **Status:** Repository initialized; product definition and technology stack selection are pending.
+- **Status:** CSL v1 contracts and runnable backend/frontend foundations.
 
-> Note: The repository name and project title are temporary and will be updated once the product identity is finalized. No application functionality has been implemented yet.
+Start with the [clean-checkout setup](docs/engineering/DEVELOPMENT.md#clean-checkout-setup). No credentials are needed for the local health check or CI.
 
 ## Repository Structure
 
@@ -12,8 +12,8 @@
 .
 ├── .github/            # Issue templates, PR template, and CI workflows
 ├── apps/
-│   ├── backend/        # Backend application (stack pending)
-│   └── frontend/       # Frontend application (stack pending)
+│   ├── backend/        # FastAPI application
+│   └── frontend/       # React / TypeScript / Vite application
 ├── packages/
 │   ├── shared/         # Shared utilities and libraries
 │   └── contracts/      # Shared API and schema definitions

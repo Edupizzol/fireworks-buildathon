@@ -1,6 +1,6 @@
 # System Architecture
 
-> Status: Pending product definition and technology stack selection.
+> Status: CSL v1 contracts and the runnable application foundation are in place. Product pipeline implementation is tracked separately.
 
 ## System Overview
 
@@ -8,7 +8,9 @@
 
 ## Components
 
-*Pending: Breakdown of services, applications (`apps/backend`, `apps/frontend`), and shared packages (`packages/shared`, `packages/contracts`).*
+- `apps/backend`: FastAPI HTTP entry point; future engines live in separate Python modules and consume the shared typed CSL contract.
+- `apps/frontend`: React browser app. CS-07 only connects to the backend health endpoint.
+- `packages/contracts`: authoritative CSL v1 models, schema generation, and structural validation.
 
 ## Data Flow
 
@@ -16,7 +18,7 @@
 
 ## Technology Stack
 
-*Pending: Selected languages, frameworks, storage systems, AI model providers, and infrastructure tools.*
+Python 3.12 with uv, FastAPI/Uvicorn, Pydantic v2, and Z3; React and TypeScript with Vite; pytest and Playwright Chromium in GitHub Actions. CS-07 does not configure storage or inference.
 
 ## Architectural Decisions
 

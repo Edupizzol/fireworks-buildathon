@@ -1,21 +1,20 @@
 # Testing Guide
 
-> Status: Pending technology stack selection.
+After [setup](DEVELOPMENT.md#clean-checkout-setup), run these commands from the repository root:
 
-## Test Structure
+| Command | Verification |
+| --- | --- |
+| `make test-contracts` | Full CSL v1 suite, including fixtures, structured errors, and schema generation. |
+| `make test-backend` | App startup, HTTP health response, CORS, contract import and fixture validation, and loading the native Z3 library. |
+| `make test` | Both Python suites. |
+| `make schema-check` | Compare generated schemas with tracked files; a difference exits nonzero without rewriting the files. |
+| `make typecheck` | Strict TypeScript checks for the app, configs, and browser tests. |
+| `make build` | Vite production build in `apps/frontend/dist/`. |
+| `make smoke` | Chromium tests for successful browser-to-backend health and the unavailable-backend state. |
+| `make check` | Both Python suites, schema check, TypeScript check, production build, and Chromium smoke. |
 
-- Unit tests: Co-located with application or package code (convention to be finalized with stack selection).
-- Integration tests: `tests/integration/`
-- End-to-end tests: `tests/e2e/`
-- Shared fixtures: `tests/fixtures/`
+Playwright starts Uvicorn and Vite, waits up to 45 seconds per server, and tears both down after the run. It uses the local fixture-free health endpoint; the unavailable-path test deliberately aborts the browser's health request. Keep smoke ports 18000 and 15173 free; Playwright does not reuse pre-existing servers. Tests do not require provider keys, Nexus, or live inference.
 
-## Running Tests
+Application CI runs four independent jobs on pull requests and pushes to `main`. The contract and backend jobs use `uv run --locked`; the frontend uses `npm ci`, and the smoke job installs both locked environments and Chromium with its OS dependencies. The separate Repository Hygiene CI is unchanged.
 
-*Pending: Commands for unit, integration, and end-to-end test suites.*
-
-## Testing Expectations
-
-- Add tests for new functionality and bug fixes.
-- Run relevant tests locally before opening or updating a pull request.
-- Report observed test execution results honestly; never fabricate passing results.
-- Keep tests deterministic and independent of external secrets when possible.
+Add deterministic regression tests for new behavior. Report observed results and any skipped or blocked checks before requesting review.

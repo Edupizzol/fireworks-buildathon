@@ -12,18 +12,17 @@ The shared language and mathematical semantics are documented in [docs/architect
 
 ## Commands
 
+Run from the repository root. CS-07 moved the Python lockfile and environment to the workspace root; the standalone `packages/contracts/.venv` and lockfile are no longer used.
+
 ```bash
-# Resolve dependencies in a Python 3.12 environment
-uv sync --project packages/contracts
+# Install only the contracts package and its test dependencies
+uv sync --locked --package counterspec-contracts
 
 # Regenerate schemas
-packages/contracts/.venv/bin/python -m counterspec_contracts
+uv run --locked --package counterspec-contracts python -m counterspec_contracts
 
-# Check schema drift
-packages/contracts/.venv/bin/python -m counterspec_contracts --check
-
-# Run tests
-packages/contracts/.venv/bin/pytest packages/contracts/tests
+# Check schema drift and run tests
+make schema-check test-contracts
 ```
 
 ## Public API

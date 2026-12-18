@@ -1,0 +1,20 @@
+[project]
+name = "counterspec-workspace"
+version = "0.0.0"
+requires-python = ">=3.12,<3.13"
+
+[tool.uv]
+required-version = "==0.13.17"
+package = false
+# PEP 517 build environments are separate from the application lockfile.
+build-constraint-dependencies = [
+  "hatchling==1.33.0",
+  "packaging==26.4",
+  "pathspec==1.1.1",
+  "pluggy==1.7.0",
+  "tomlkit==0.15.1",
+  "trove-classifiers==2026.9.21.13",
+]
+
+[tool.uv.workspace]
+members = ["apps/backend", "packages/contracts"]

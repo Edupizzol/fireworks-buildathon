@@ -1,6 +1,6 @@
 # Shared Contracts
 
-> Status: CSL v1 contract established by CS-01. Downstream semantic validation and execution are tracked in CS-03, CS-04, CS-05, and CS-07.
+> Status: CSL v1 contract established by CS-01. Downstream semantic validation and execution are tracked in CS-03, CS-04, and CS-05. CS-07 adds the health endpoint below.
 
 This document defines the shared interfaces between CounterSpec components. Do not silently modify shared contracts; coordinate changes across affected areas and update this document alongside code changes.
 
@@ -362,16 +362,16 @@ The committed JSON Schemas are generated from the Pydantic models, not hand-main
 
 ```bash
 # Install the minimal contract package in a Python 3.12 environment
-uv sync --project packages/contracts
+uv sync --locked --package counterspec-contracts
 
 # Regenerate committed schemas
-packages/contracts/.venv/bin/python -m counterspec_contracts
+uv run --locked --package counterspec-contracts python -m counterspec_contracts
 
 # Verify committed schemas are current (suitable for CI)
-packages/contracts/.venv/bin/python -m counterspec_contracts --check
+uv run --locked --package counterspec-contracts python -m counterspec_contracts --check
 
 # Run the contract suite
-packages/contracts/.venv/bin/pytest packages/contracts/tests
+make test-contracts
 ```
 
 The JSON Schema describes structural shape and field constraints. Cross-field invariants (reference order/cycles, evidence span equality, interpretation completeness, node/depth budgets) are enforced by `validate_spec`; CI must exercise both the schema drift check and the pytest suite.
@@ -382,3 +382,7 @@ The JSON Schema describes structural shape and field constraints. Cross-field in
 - A breaking change to fields, node semantics, rounding, units, or error codes requires a new version once the v1 contract is published, and coordinated updates to CS-03, CS-04, CS-05, CS-07, and fixtures.
 - Any shared-interface change must be documented here and in an ADR before downstream code depends on it.
 - CS-01 does not implement semantic type checking, concrete evaluation, Z3 compilation, graph construction, Union-Find, counterexample minimization, APIs, frontend, or inference. Those remain with their assigned issues.
+
+## 12. Application health (CS-07)
+
+`GET /health` returns HTTP `200` with JSON `{"status":"ok"}`, without credentials or request payload. It is a process liveness check, not a guarantee that future solver or provider dependencies are ready. The temporary frontend uses this endpoint only. No analysis API is defined by CS-07.

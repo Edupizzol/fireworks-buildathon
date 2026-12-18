@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling>=1.33,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "counterspec-backend"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "counterspec-contracts",
+  "fastapi==0.168.0",
+  "uvicorn==0.58.0",
+  "z3-solver==4.16.0.0",
+]
+
+[dependency-groups]
+dev = [
+  "httpx==0.29.0",
+  "hypothesis==6.177.1",
+  "pytest==8.4.2",
+]
+
+[tool.uv.sources]
+counterspec-contracts = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/counterspec_backend"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

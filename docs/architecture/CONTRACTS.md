@@ -404,3 +404,49 @@ timeout_ms=2000)` consumes trusted, same-scope CS-05 divergence and returns a
 `MinimizationResult` separate from `PairResult`. It does not change proof or
 equivalence classifications. See the [objectives and proof requirements](../engineering/SYMBOLIC_SOLVER.md#bounded-counterexample-minimization-cs-30).
 No CSL JSON Schema or HTTP contract changes.
+
+## 15. Stateless analysis HTTP API (CS-09 infrastructure)
+
+The default app exposes all six POST routes, but does not configure the pending production adapters. Use `/openapi.json` for full Pydantic v2 schemas. Send UTF-8 `application/json` (or `application/*+json`); all request objects are closed to extra fields. `specification` is the CSL v1 **object** from §2, not an escaped JSON string or a server-side ID. Except for `/analyze`, every route takes it verbatim and requires semantic validation again. Do not send prior proofs, witnesses, classes, resolution flags, or export artifacts back to the API. None of these authenticate a decision, even with a matching `scope_id`.
+
+| POST route | Request fields | HTTP 200 fields (in addition to `mode`, `limitations`) |
+| --- | --- | --- |
+| `/analyze` | `text` (nonblank requirement text), `minimize` (optional, default `false`) | `specification`, optional `provenance`, `comparison` |
+| `/interpretations/inspect` | `specification`, `interpretation_id` | `interpretation` (including decisions and result ASTs), `source`, `source_evidence`, `ambiguities`, `definitions`, `inputs`, `domains`, `outputs`, `observables` |
+| `/compare` | `specification`, `interpretation_ids` (optional array of two distinct IDs; omitted or null compares all pairs), `minimize` (optional, default `false`) | `comparison` |
+| `/evaluate` | `specification`, `interpretation_id`, `inputs` (complete assignment) | `domains`, `evaluation`, including **all** outputs and trace; never invokes extraction or Z3 |
+| `/clarify` | `specification`, `answers` (optional, defaults to `[]`) | `clarification`, `comparison` (recomputed before calling CS-10) |
+| `/export` | `specification`, `interpretation_id` (explicitly confirmed candidate), `answers` (optional, defaults to `[]`) | `specification` restricted to the confirmed candidate, `interpretation_id`, `bundle` |
+
+`mode` is `live` or `fixture`, chosen by server wiring, never by a JSON field. `limitations` carries adapter notices such as fixture use or candidate truncation. Optional null fields are omitted in responses. Source, IDs, bounds and traces use the shared CSL types; `inputs` and golden cases use exact integers/ticks or booleans. Each evaluation contains `interpretation_id`, `outputs` (`kind`, `value`, optional `unit`/`scale`), `observables`, and `trace` (`path`, `op`, `result`, and branch/short-circuit/reference/cache metadata as applicable).
+
+### Comparison report
+
+`comparison` contains `scope_id`, `domains`, `observables`, `pairs`, `classes`, `relationships`, and `unresolved_pairs`. A pair reports its `interpretation_ids` in comparison order, `status`, `timed_out`, `solver_elapsed_ms`, optional `reason`, and a `counterexample` **only** for verified divergence. A witness contains `inputs`, two `evaluations` in pair order, and `differing_observables`. A class lists `representative_id` and `member_ids`. Relationships cover the entire candidate set, even when only one pair was requested: `DIRECT_EQUIVALENCE`, `TRANSITIVE_EQUIVALENCE`, `VERIFIED_DIVERGENCE`, or `UNRESOLVED`. Separate classes do not by themselves establish divergence. Bounds and observables are part of the claim, not user-intent resolution. A singleton without any comparison is not a domain-wide safety proof.
+
+Pair statuses: `DIVERGENT`, `EQUIVALENT_WITHIN_DOMAIN`, `UNKNOWN` (with `timed_out: true` for time exhaustion, including unattempted pairs), `EMPTY_DOMAIN`, `UNSAFE_EVALUATION`, `UNSUPPORTED`, and `REPLAY_FAILURE`. These are HTTP 200 analysis outcomes, not equivalent to a request-level error or to each other. `REPLAY_FAILURE` produces no candidate input. When requested, `minimization` is separate from the original verified counterexample: `outcome` is `OPTIMAL`, `TIMEOUT`, `UNKNOWN`, or `REPLAY_FAILURE`; `minimality_proven` is true only for `OPTIMAL`, which includes `selected`. If optimization is inconclusive or its replay fails, use the original CS-05 witness, not an optimizer candidate. If available, `before`/`after` contain `changed_inputs`, `threshold_distance`, `magnitude`, `tie_break`; fractional scores are exact JSON strings. `fallback_reason` describes an unselected optimization.
+
+### Clarification and export
+
+An answer is `{ "ambiguity_id": "…", "option_id": "…" }`. Send the entire ordered history of proposed answers; undo drops the last entry and resubmits. CS-10 must replay history against server-computed evidence. `clarification` contains `status` (`QUESTION`, `RESOLVED`, `INCONCLUSIVE`), `viable_ids`, `history` (validated answer, `eliminated_ids`, `remaining_ids`, `rationale` per decision), `limitations`, and, for `QUESTION`, `question` (`ambiguity_id`, `prompt`, `options`, optional `witness_pair` referencing a freshly verified pair). No question is generated in the HTTP layer.
+
+Export requires the chosen candidate to remain viable. Without answers, the full set is viable. With answers it requires a `RESOLVED` replay from CS-10. If multiple candidates remain, export requires a single proven class over **all** declared outputs, not just a display subset. `bundle` contains `summary`, `signature`, `precision_notes`, `cases` (`id`, `inputs`, `expected`), and `pytest_source`. The API replays every expected output through CS-03 and never executes the returned pytest source. CS-12 must use fixed safe templates. Until CS-12 is configured there is no successful production test export.
+
+### Resource limits and errors
+
+- 512 KiB streaming request body cap (even without `Content-Length`); UTF-8, strict CSL JSON decoder, 64 levels of JSON nesting including the HTTP envelope, no duplicate keys, floats, non-finite literals or unsafe integers in CSL fields. Existing CSL declaration, AST depth/size, and precision limits in §6.5 apply. Text is capped at 10,000 code points; there are at most 8 candidates, 28 pair attempts, 8 proposed answers and 8 concrete input values. Raw extractor output is capped at 512 KiB per document. Export bundles allow up to 64 golden cases and 65,536 characters of test source.
+- One 2,000 ms monotonic deadline starts before reading the body and includes validation, adapter calls, worker queue time, comparisons, and optimization. Comparison and optimization receive only the remaining milliseconds; discovery and grouping run before optimization. No new solver work starts after exhaustion. Unattempted/late pair proofs become timed-out `UNKNOWN`; completed proofs survive exhaustion in later phases. Non-comparison phases that miss their deadline return HTTP 504. Sync engines/adapters run in the worker pool, not on the event loop. This is a cooperative budget, not a process kill: bounded Python work, native solver teardown, grouping and response serialization can add overhead; downstream adapters must time-limit their own I/O/work to the remaining budget.
+- Errors are `{error, message, issues, missing_facts, mode?, dependency?}`. `issues` uses §8 diagnostic records; up to 32 Pydantic request diagnostics are returned. `missing_facts` lists unresolved requirement facts from an adapter, not missing concrete input fields. `mode` is omitted for errors before adapter wiring is known. Unexpected implementation errors remain server errors, not fabricated analysis outcomes.
+
+| HTTP | `error` |
+| --- | --- |
+| 413 | `payload_too_large` |
+| 415 | `unsupported_media_type` |
+| 422 | `invalid_request`, `invalid_specification`, `invalid_input`, `invalid_interpretation`, `missing_facts`, `unsupported_specification`, `unsafe_evaluation` |
+| 409 | `unresolved_specification` |
+| 500 | `inconsistent_comparisons` |
+| 502 | `dependency_failure` |
+| 503 | `unavailable_dependency` (`dependency` identifies the missing adapter) |
+| 504 | `timeout` |
+
+Python addition: `PairResult.timed_out` defaults to `False`; CS-05 sets it for deadline and Z3 timeout/cancellation outcomes. It does not alter `Status`, scope hashing, or proof rules. See the [adapter handoff and runnable examples](../engineering/ANALYSIS_API.md).

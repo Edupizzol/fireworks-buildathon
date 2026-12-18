@@ -30,6 +30,7 @@ def test_solver_unknown(monkeypatch, phase, index, reason):
     result = compare_pair(spec, "A", "B")
     assert result.status is Status.UNKNOWN
     assert result.reason == f"{phase}: {reason}"
+    assert result.timed_out is (reason == "timeout")
     assert result.counterexample is None
     assert len(calls) == index + 1
 
@@ -57,6 +58,7 @@ def test_deadline_is_shared_across_checks(monkeypatch):
     assert timeouts == [100, 50]
     assert result.status is Status.UNKNOWN
     assert result.reason == "numerical safety: pair deadline exhausted"
+    assert result.timed_out
     assert result.solver_elapsed_ms == 100
 
 

@@ -1,6 +1,6 @@
 # System Architecture
 
-> Status: CSL v1 contracts and the runnable application foundation are in place. Product pipeline implementation is tracked separately.
+> Status: CSL v1 contracts and the runnable application foundation are in place. Stateless analysis infrastructure is in place; live pipeline adapters are tracked separately.
 
 ## System Overview
 
@@ -9,13 +9,14 @@
 ## Components
 
 - `apps/backend`: FastAPI HTTP entry point and an independent [CSL reference interpreter](../engineering/REFERENCE_INTERPRETER.md) in the sibling `engine` package. The interpreter consumes the shared typed CSL AST without using the HTTP layer or a solver.
-- `counterspec_backend.solver`: [CSL symbolic compiler and pairwise solver](../engineering/SYMBOLIC_SOLVER.md). It checks domain satisfiability and numerical safety before comparing observables; SAT candidates are verified by the independent interpreter. [CS-29 grouping](../engineering/SYMBOLIC_SOLVER.md#bounded-equivalence-classes-cs-29) consumes these scoped results without calling Z3. No HTTP integration is provided.
+- `counterspec_backend.solver`: [CSL symbolic compiler and pairwise solver](../engineering/SYMBOLIC_SOLVER.md). It checks domain satisfiability and numerical safety before comparing observables; SAT candidates are verified by the independent interpreter. [CS-29 grouping](../engineering/SYMBOLIC_SOLVER.md#bounded-equivalence-classes-cs-29) consumes these scoped results without calling Z3.
+- `counterspec_backend.analysis`: stateless orchestration across semantic validation, the concrete interpreter, and the symbolic solver. The HTTP layer handles raw CSL decoding, typed requests/responses, and error translation. See the [API contract](CONTRACTS.md#15-stateless-analysis-http-api-cs-09-infrastructure) and [adapter handoff](../engineering/ANALYSIS_API.md).
 - `apps/frontend`: React browser app. CS-07 only connects to the backend health endpoint.
 - `packages/contracts`: authoritative CSL v1 models, schema generation, and structural validation.
 
 ## Data Flow
 
-*Pending: End-to-end request, inference, persistence, and event flows between components.*
+Analysis decodes raw extraction output and passes it through the server-side semantic adapter before any solver work. Subsequent requests resubmit the CSL document and revalidate it; concrete evaluation requires neither extraction nor symbolic comparison. Clarification and export recompute proofs rather than trusting client state.
 
 ## Technology Stack
 
@@ -27,7 +28,7 @@ Significant architectural choices are tracked as Architecture Decision Records (
 
 ## Failure Handling
 
-*Pending: Timeout budgets, retry policies, fallback behavior, error propagation, and observability.*
+The HTTP request carries one cooperative deadline into worker-thread orchestration. Comparison discovery precedes optional minimization; inconclusive optimization leaves the original verified witness intact. Missing production adapters return structured errors without fallback to fixture content.
 
 ## Security Considerations
 

@@ -60,3 +60,8 @@ Never include any of the following in this document or anywhere in the repositor
 - **Development Task:** CS-29 (#29) — scope-bound comparison evidence and Union-Find grouping.
 - **Coding Agent Used:** Codex (AI coding assistant).
 - **Nexus Configuration:** Routing and usage are pending external telemetry verification. No Nexus usage, token counts, cost or productivity figures are asserted.
+
+### CS-09 stateless analysis API infrastructure (verification pending)
+
+- **Development Task:** CS-09 (#9) independent API infrastructure, engine orchestration, and integration testing.
+- **Nexus Configuration:** Routing and usage pending external telemetry verification. No telemetry measurements are asserted.

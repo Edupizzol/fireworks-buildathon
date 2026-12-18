@@ -59,6 +59,7 @@ class PairResult:
     reason: str | None = None
     counterexample: Counterexample | None = None
     scope_id: str | None = None
+    timed_out: bool = False
 
 
 def _comparison_scope_id(spec: Specification) -> str:
@@ -72,7 +73,9 @@ def _comparison_scope_id(spec: Specification) -> str:
 
 
 class _Inconclusive(RuntimeError):
-    pass
+    def __init__(self, reason: str, *, timed_out: bool = False):
+        super().__init__(reason)
+        self.timed_out = timed_out
 
 
 class _Budget:
@@ -83,7 +86,7 @@ class _Budget:
     def check(self, solver: z3.Solver, phase: str, *assumptions: z3.BoolRef) -> z3.CheckSatResult:
         remaining_ms = (self.deadline - monotonic_ns()) // 1_000_000
         if remaining_ms < 1:
-            raise _Inconclusive(f"{phase}: pair deadline exhausted")
+            raise _Inconclusive(f"{phase}: pair deadline exhausted", timed_out=True)
         solver.set(timeout=remaining_ms)
         start = monotonic_ns()
         try:
@@ -94,9 +97,10 @@ class _Budget:
             end = monotonic_ns()
             self.solver_ns += end - start
         if result == z3.unknown:
-            raise _Inconclusive(f"{phase}: {solver.reason_unknown()}")
+            reason = solver.reason_unknown()
+            raise _Inconclusive(f"{phase}: {reason}", timed_out=reason.lower() in {"timeout", "canceled"})
         if end >= self.deadline:
-            raise _Inconclusive(f"{phase}: pair deadline exhausted")
+            raise _Inconclusive(f"{phase}: pair deadline exhausted", timed_out=True)
         return result
 
 
@@ -176,10 +180,12 @@ def compare_pair(
     ids = (left_id, right_id)
     budget = _Budget(timeout_ms)
 
-    def finish(status: Status, reason: str | None = None, witness: Counterexample | None = None) -> PairResult:
+    def finish(
+        status: Status, reason: str | None = None, witness: Counterexample | None = None, *, timed_out: bool = False,
+    ) -> PairResult:
         return PairResult(
             status, ids, spec.domains, spec.observables, budget.solver_ns / 1_000_000,
-            reason, witness, scope_id=_comparison_scope_id(spec),
+            reason, witness, scope_id=_comparison_scope_id(spec), timed_out=timed_out,
         )
 
     try:
@@ -198,7 +204,7 @@ def compare_pair(
         if budget.check(solver, "disagreement", disagree) == z3.unsat:
             return finish(Status.EQUIVALENT_WITHIN_DOMAIN)
     except _Inconclusive as exc:
-        return finish(Status.UNKNOWN, str(exc))
+        return finish(Status.UNKNOWN, str(exc), timed_out=exc.timed_out)
     except (UnsupportedExpression, z3.Z3Exception) as exc:
         return finish(Status.UNSUPPORTED, str(exc))
 

@@ -8,7 +8,7 @@
 
 ## Components
 
-- `apps/backend`: FastAPI HTTP entry point; future engines live in separate Python modules and consume the shared typed CSL contract.
+- `apps/backend`: FastAPI HTTP entry point and an independent [CSL reference interpreter](../engineering/REFERENCE_INTERPRETER.md) in the sibling `engine` package. The interpreter consumes the shared typed CSL AST without using the HTTP layer or a solver.
 - `apps/frontend`: React browser app. CS-07 only connects to the backend health endpoint.
 - `packages/contracts`: authoritative CSL v1 models, schema generation, and structural validation.
 

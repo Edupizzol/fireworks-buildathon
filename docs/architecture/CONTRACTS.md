@@ -1,6 +1,6 @@
 # Shared Contracts
 
-> Status: CSL v1 contract established by CS-01. Downstream semantic validation and execution are tracked in CS-03, CS-04, and CS-05. CS-07 adds the health endpoint below.
+> Status: CSL v1 contract established by CS-01. CS-03 provides concrete execution; semantic validation and symbolic execution are tracked in CS-04 and CS-05. CS-07 adds the health endpoint below.
 
 This document defines the shared interfaces between CounterSpec components. Do not silently modify shared contracts; coordinate changes across affected areas and update this document alongside code changes.
 
@@ -12,7 +12,7 @@ CounterSpec Language (CSL) v1 is a bounded, pure, versioned JSON expression lang
 | --- | --- | --- |
 | Structural contract | CS-01 (`packages/contracts/`) | Closed JSON shape, strict scalar types, discriminated AST nodes, local node invariants, reference existence/order, evidence span integrity, explicit resource limits, and deterministic JSON Schema generation. |
 | Semantic analysis | CS-04 (`apps/backend/interpretations/`) | Static type inference, unit/scale compatibility, `ite` arm compatibility, output-expression compatibility, cross-interpretation observable compatibility, source-quote intent, provenance grounding, structural deduplication, and candidate caps. |
-| Concrete execution | CS-03 (`apps/backend/engine/`) | Deterministic evaluation with exact Python integer/rational arithmetic and traces. |
+| Concrete execution | CS-03 (`counterspec_backend.engine`) | Deterministic evaluation with exact Python integer/rational arithmetic and traces. See the [engine API](../engineering/REFERENCE_INTERPRETER.md). |
 | Symbolic execution | CS-05 (`apps/backend/solver/`) | Compilation of the same typed AST to Z3, pairwise disagreement queries, domain checks, and independent replay through CS-03. |
 | Tooling and CI | CS-07 | Pinned build toolchains, backend/frontend CI jobs, and schema drift checks. |
 

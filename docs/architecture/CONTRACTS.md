@@ -396,3 +396,11 @@ requires that binding and preserves the original specification, member models an
 all supplied evidence. See the [Python API and limitations](../engineering/SYMBOLIC_SOLVER.md#bounded-equivalence-classes-cs-29)
 and [ADR 0004](decisions/0004-scoped-equivalence-evidence.md). No CSL JSON Schema
 or HTTP contract changes; CS-09 must define its own response serialization.
+
+## 14. Bounded counterexample minimization (CS-30)
+
+The additive Python API `minimize_counterexample(spec, evidence, *, reference=None,
+timeout_ms=2000)` consumes trusted, same-scope CS-05 divergence and returns a
+`MinimizationResult` separate from `PairResult`. It does not change proof or
+equivalence classifications. See the [objectives and proof requirements](../engineering/SYMBOLIC_SOLVER.md#bounded-counterexample-minimization-cs-30).
+No CSL JSON Schema or HTTP contract changes.

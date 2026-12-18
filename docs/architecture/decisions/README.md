@@ -10,6 +10,7 @@ This directory stores significant architectural decisions made during developmen
 | [0002](0002-csl-v1-path-sensitive-overflow.md) | CSL v1 overflow follows the execution path | Accepted | 2026-12-17 |
 | [0003](0003-application-build-toolchains.md) | Locked application workspaces and CI | Accepted | 2026-12-17 |
 | [0004](0004-scoped-equivalence-evidence.md) | Scope-bound comparison evidence | Accepted | 2026-12-18 |
+| [0005](0005-separate-witness-minimization.md) | Separate witness discovery from minimization | Accepted | 2026-12-18 |
 
 ## ADR Template
 

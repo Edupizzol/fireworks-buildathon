@@ -10,11 +10,19 @@ Never include any of the following in this document or anywhere in the repositor
 - API keys, tokens, or credentials
 - Private prompts containing sensitive data
 - Account identifiers or personal contact information
-- Billing or payment information
+- Account billing details, payment methods, invoices, or actual charges (public-safe aggregate telemetry estimates must be clearly labeled as estimates)
 
 ## Usage Entries
 
-No Nexus usage has been recorded yet. Add one entry per significant task where Nexus was actually used.
+### CS-01 CSL v1 contract implementation
+
+- **Contributor:** `Edupizzol`
+- **Development Task:** CS-01 — define the CSL v1 contract, typed AST, validation, JSON Schemas, fixtures, tests, and documentation.
+- **Coding Agent Used:** Codex (AI coding assistant) with Nexus Auto routing.
+- **Nexus Configuration:** Provider: Fireworks; Routing: Nexus Auto; Session label: `Implement CS-01 for CounterSpec`. Verified model families: DeepSeek V4.1 Flash Ultra-fast (62 requests) and GPT-6.2 Sol (4 requests). The telemetry records request counts by model family and does not establish specific responsibilities for either model.
+- **Relevant Issues or Commits:** CS-01 (#1); commit `e04990b`.
+- **Measured Improvements:** Verified session telemetry for the original CS-01 session snapshot: 66 total requests; 217,196 input tokens; 145,306 output tokens; 7,840,599 cached tokens read. Estimated session cost: $0.1816 (telemetry estimate only; not an actual charge or invoice). No causal productivity improvement was measured.
+- **Limitations:** Telemetry corresponds to the original CS-01 session snapshot before this documentation-only follow-up. Future Nexus usage must be verified through external Nexus telemetry rather than inferred from the coding agent's self-identification. Private evidence, credentials, account identifiers, and billing details remain outside the repository.
 
 ### Entry Template
 

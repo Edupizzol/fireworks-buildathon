@@ -1,0 +1,290 @@
+{
+  "csl_version": "csl/1",
+  "source": "An overtime hour earns a 50% premium. Weekend hours earn an extra 20%.",
+  "inputs": {
+    "base_pay": {
+      "kind": "int",
+      "unit": "USD_cent"
+    },
+    "overtime": {
+      "kind": "bool"
+    },
+    "weekend": {
+      "kind": "bool"
+    }
+  },
+  "domains": {
+    "base_pay": {
+      "min": 1,
+      "max": 10000
+    },
+    "overtime": {},
+    "weekend": {}
+  },
+  "outputs": {
+    "total_pay": {
+      "kind": "int",
+      "unit": "USD_cent"
+    },
+    "overtime_premium": {
+      "kind": "int",
+      "unit": "USD_cent"
+    },
+    "weekend_premium": {
+      "kind": "int",
+      "unit": "USD_cent"
+    }
+  },
+  "observables": [
+    "total_pay"
+  ],
+  "assumptions": [
+    {
+      "id": "single_hour",
+      "origin": "fixture",
+      "text": "Evaluate one paid hour only."
+    },
+    {
+      "id": "floor_each",
+      "origin": "fixture",
+      "text": "Floor each premium separately to whole cents."
+    },
+    {
+      "id": "both_flags",
+      "origin": "fixture",
+      "text": "Overtime and weekend flags may both apply to the same hour."
+    },
+    {
+      "id": "synthetic",
+      "origin": "fixture",
+      "text": "Synthetic rules; no claim about labor law."
+    }
+  ],
+  "source_evidence": [
+    {
+      "id": "overtime_rule",
+      "start": 0,
+      "end": 37,
+      "quote": "An overtime hour earns a 50% premium."
+    },
+    {
+      "id": "weekend_rule",
+      "start": 38,
+      "end": 70,
+      "quote": "Weekend hours earn an extra 20%."
+    }
+  ],
+  "definitions": [
+    {
+      "id": "zero",
+      "expr": {
+        "type": "const",
+        "kind": "int",
+        "unit": "USD_cent",
+        "value": 0
+      }
+    },
+    {
+      "id": "overtime_premium",
+      "expr": {
+        "type": "ite",
+        "condition": {
+          "type": "var",
+          "name": "overtime"
+        },
+        "then_expr": {
+          "type": "div_const",
+          "arg": {
+            "type": "mul_const",
+            "arg": {
+              "type": "var",
+              "name": "base_pay"
+            },
+            "factor": 50
+          },
+          "divisor": 100,
+          "target_scale": 0,
+          "mode": "FLOOR"
+        },
+        "else_expr": {
+          "type": "ref",
+          "id": "zero"
+        }
+      }
+    },
+    {
+      "id": "weekend_premium_base",
+      "expr": {
+        "type": "div_const",
+        "arg": {
+          "type": "mul_const",
+          "arg": {
+            "type": "var",
+            "name": "base_pay"
+          },
+          "factor": 20
+        },
+        "divisor": 100,
+        "target_scale": 0,
+        "mode": "FLOOR"
+      }
+    },
+    {
+      "id": "weekend_premium_overtime",
+      "expr": {
+        "type": "div_const",
+        "arg": {
+          "type": "mul_const",
+          "arg": {
+            "type": "add",
+            "left": {
+              "type": "var",
+              "name": "base_pay"
+            },
+            "right": {
+              "type": "ref",
+              "id": "overtime_premium"
+            }
+          },
+          "factor": 20
+        },
+        "divisor": 100,
+        "target_scale": 0,
+        "mode": "FLOOR"
+      }
+    },
+    {
+      "id": "weekend_premium_base_guarded",
+      "expr": {
+        "type": "ite",
+        "condition": {
+          "type": "var",
+          "name": "weekend"
+        },
+        "then_expr": {
+          "type": "ref",
+          "id": "weekend_premium_base"
+        },
+        "else_expr": {
+          "type": "ref",
+          "id": "zero"
+        }
+      }
+    },
+    {
+      "id": "weekend_premium_overtime_guarded",
+      "expr": {
+        "type": "ite",
+        "condition": {
+          "type": "var",
+          "name": "weekend"
+        },
+        "then_expr": {
+          "type": "ref",
+          "id": "weekend_premium_overtime"
+        },
+        "else_expr": {
+          "type": "ref",
+          "id": "zero"
+        }
+      }
+    },
+    {
+      "id": "total_base",
+      "expr": {
+        "type": "add",
+        "left": {
+          "type": "add",
+          "left": {
+            "type": "var",
+            "name": "base_pay"
+          },
+          "right": {
+            "type": "ref",
+            "id": "overtime_premium"
+          }
+        },
+        "right": {
+          "type": "ref",
+          "id": "weekend_premium_base_guarded"
+        }
+      }
+    },
+    {
+      "id": "total_overtime",
+      "expr": {
+        "type": "add",
+        "left": {
+          "type": "add",
+          "left": {
+            "type": "var",
+            "name": "base_pay"
+          },
+          "right": {
+            "type": "ref",
+            "id": "overtime_premium"
+          }
+        },
+        "right": {
+          "type": "ref",
+          "id": "weekend_premium_overtime_guarded"
+        }
+      }
+    }
+  ],
+  "ambiguities": [
+    {
+      "id": "weekend_basis",
+      "options": [
+        "base_pay",
+        "pay_including_overtime"
+      ],
+      "evidence": [
+        "overtime_rule",
+        "weekend_rule"
+      ]
+    }
+  ],
+  "interpretations": [
+    {
+      "id": "base_basis",
+      "decisions": {
+        "weekend_basis": "base_pay"
+      },
+      "results": {
+        "total_pay": {
+          "type": "ref",
+          "id": "total_base"
+        },
+        "overtime_premium": {
+          "type": "ref",
+          "id": "overtime_premium"
+        },
+        "weekend_premium": {
+          "type": "ref",
+          "id": "weekend_premium_base_guarded"
+        }
+      }
+    },
+    {
+      "id": "overtime_basis",
+      "decisions": {
+        "weekend_basis": "pay_including_overtime"
+      },
+      "results": {
+        "total_pay": {
+          "type": "ref",
+          "id": "total_overtime"
+        },
+        "overtime_premium": {
+          "type": "ref",
+          "id": "overtime_premium"
+        },
+        "weekend_premium": {
+          "type": "ref",
+          "id": "weekend_premium_overtime_guarded"
+        }
+      }
+    }
+  ]
+}

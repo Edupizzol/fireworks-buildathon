@@ -8,13 +8,20 @@ Team HackatonBug uses AI coding assistants transparently during the Fireworks Ul
 - Distinguish clearly between standard AI coding assistants and Nexus-powered workflows.
 - Do not claim Nexus was used for tasks where it was not used.
 - Keep all disclosures public-safe (no credentials, private tokens, or account identifiers).
+- Verify Nexus usage through external telemetry; do not infer it from a coding agent's self-identification.
+- Label estimated session costs as estimates, not actual charges or invoices.
 
 ## Recorded AI Contributions
 
 | Scope | Assistant / Tool | Nexus Used | Summary of Actual Contribution | Human Oversight |
 | --- | --- | --- | --- | --- |
 | Repository initialization | Gemini | No | Created initial repository directory structure, documentation templates, multi-agent instruction files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`), GitHub issue and PR templates, repository hygiene CI workflow, and GitHub labels. | Specification provided and execution verified by `Edupizzol`. |
+| CS-01 CSL v1 contract | Codex (AI coding assistant) via Nexus Auto | Yes | Implemented the versioned Pydantic v2 CSL v1 models, strict JSON validation, structured error taxonomy, deterministic JSON Schema generation, valid/invalid fixtures, oracles, tests, and contract documentation. Verified Nexus telemetry is recorded in [NEXUS_USAGE.md](NEXUS_USAGE.md): 66 requests across DeepSeek V4.1 Flash Ultra-fast (62) and GPT-6.2 Sol (4), 217,196 input tokens, 145,306 output tokens, and 7,840,599 cached tokens read; estimated session cost $0.1816 (not an actual charge). Individual model responsibilities were not attributed. | Pending human review and verification by `Edupizzol`; automated test results are recorded in the CS-01 delivery report. |
+
+> Correction (2026-12-17): The initial CS-01 row stated that Nexus was not used. External Nexus CLI telemetry subsequently verified Nexus Auto routing through Fireworks for the original CS-01 session associated with commit `e04990b` (measurements correspond to the session snapshot before this documentation-only follow-up). The row and [NEXUS_USAGE.md](NEXUS_USAGE.md) have been corrected. Future Nexus usage must be verified through external telemetry rather than inferred from the coding agent's self-identification.
 
 ## Ongoing Log
 
 Add new rows to the table above (or append task entries below) as development progresses.
+
+- **CS-01 contract hardening:** Codex assisted with the review fixes, regression tests, and contract documentation. Nexus routing for this follow-up has not been independently verified; the original session snapshot is unchanged.

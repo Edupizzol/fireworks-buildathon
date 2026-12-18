@@ -1,0 +1,928 @@
+{
+  "csl_version": "csl/1",
+  "source": "All nodes fixture for CSL v1 coverage.",
+  "inputs": {
+    "amount": {
+      "kind": "int",
+      "unit": "USD_cent"
+    },
+    "flag": {
+      "kind": "bool"
+    },
+    "rate": {
+      "kind": "decimal",
+      "unit": "ratio",
+      "scale": 2
+    }
+  },
+  "domains": {
+    "amount": {
+      "min": 0,
+      "max": 100000
+    },
+    "flag": {},
+    "rate": {
+      "min": 0,
+      "max": 1000
+    }
+  },
+  "outputs": {
+    "amount_result": {
+      "kind": "int",
+      "unit": "USD_cent"
+    },
+    "amount_bounds": {
+      "kind": "int",
+      "unit": "USD_cent"
+    },
+    "amount_truncated": {
+      "kind": "int",
+      "unit": "USD_cent"
+    },
+    "amount_arithmetic": {
+      "kind": "int",
+      "unit": "USD_cent"
+    },
+    "boolean_result": {
+      "kind": "bool"
+    },
+    "comparison_result": {
+      "kind": "bool"
+    },
+    "rate_result": {
+      "kind": "decimal",
+      "unit": "ratio",
+      "scale": 2
+    },
+    "rate_comparison": {
+      "kind": "bool"
+    }
+  },
+  "observables": [
+    "amount_result",
+    "boolean_result",
+    "rate_result"
+  ],
+  "assumptions": [],
+  "source_evidence": [
+    {
+      "id": "all",
+      "start": 0,
+      "end": 38,
+      "quote": "All nodes fixture for CSL v1 coverage."
+    }
+  ],
+  "definitions": [
+    {
+      "id": "zero",
+      "expr": {
+        "type": "const",
+        "kind": "int",
+        "unit": "USD_cent",
+        "value": 0
+      }
+    },
+    {
+      "id": "hundred",
+      "expr": {
+        "type": "const",
+        "kind": "int",
+        "unit": "USD_cent",
+        "value": 100
+      }
+    },
+    {
+      "id": "fifty",
+      "expr": {
+        "type": "const",
+        "kind": "int",
+        "unit": "USD_cent",
+        "value": 50
+      }
+    },
+    {
+      "id": "true_const",
+      "expr": {
+        "type": "const",
+        "kind": "bool",
+        "value": true
+      }
+    },
+    {
+      "id": "dec_500",
+      "expr": {
+        "type": "const",
+        "kind": "decimal",
+        "unit": "ratio",
+        "scale": 2,
+        "value": 500
+      }
+    },
+    {
+      "id": "dec_100",
+      "expr": {
+        "type": "const",
+        "kind": "decimal",
+        "unit": "ratio",
+        "scale": 2,
+        "value": 100
+      }
+    },
+    {
+      "id": "sum",
+      "expr": {
+        "type": "add",
+        "left": {
+          "type": "var",
+          "name": "amount"
+        },
+        "right": {
+          "type": "ref",
+          "id": "hundred"
+        }
+      }
+    },
+    {
+      "id": "diff",
+      "expr": {
+        "type": "sub",
+        "left": {
+          "type": "ref",
+          "id": "sum"
+        },
+        "right": {
+          "type": "ref",
+          "id": "hundred"
+        }
+      }
+    },
+    {
+      "id": "scaled",
+      "expr": {
+        "type": "mul_const",
+        "arg": {
+          "type": "ref",
+          "id": "diff"
+        },
+        "factor": 3
+      }
+    },
+    {
+      "id": "divided",
+      "expr": {
+        "type": "div_const",
+        "arg": {
+          "type": "ref",
+          "id": "scaled"
+        },
+        "divisor": 2,
+        "target_scale": 0,
+        "mode": "HALF_UP"
+      }
+    },
+    {
+      "id": "signed",
+      "expr": {
+        "type": "mul_const",
+        "arg": {
+          "type": "ref",
+          "id": "hundred"
+        },
+        "factor": -2
+      }
+    },
+    {
+      "id": "negated",
+      "expr": {
+        "type": "neg",
+        "arg": {
+          "type": "ref",
+          "id": "hundred"
+        }
+      }
+    },
+    {
+      "id": "absolute",
+      "expr": {
+        "type": "abs",
+        "arg": {
+          "type": "ref",
+          "id": "signed"
+        }
+      }
+    },
+    {
+      "id": "min_value",
+      "expr": {
+        "type": "min",
+        "left": {
+          "type": "ref",
+          "id": "absolute"
+        },
+        "right": {
+          "type": "ref",
+          "id": "hundred"
+        }
+      }
+    },
+    {
+      "id": "max_value",
+      "expr": {
+        "type": "max",
+        "left": {
+          "type": "ref",
+          "id": "min_value"
+        },
+        "right": {
+          "type": "ref",
+          "id": "fifty"
+        }
+      }
+    },
+    {
+      "id": "floor_value",
+      "expr": {
+        "type": "floor",
+        "arg": {
+          "type": "ref",
+          "id": "divided"
+        },
+        "step": 10
+      }
+    },
+    {
+      "id": "ceil_value",
+      "expr": {
+        "type": "ceil",
+        "arg": {
+          "type": "ref",
+          "id": "divided"
+        },
+        "step": 10
+      }
+    },
+    {
+      "id": "round_half_up",
+      "expr": {
+        "type": "round",
+        "arg": {
+          "type": "ref",
+          "id": "divided"
+        },
+        "step": 10,
+        "mode": "HALF_UP"
+      }
+    },
+    {
+      "id": "round_half_even",
+      "expr": {
+        "type": "round",
+        "arg": {
+          "type": "ref",
+          "id": "divided"
+        },
+        "step": 10,
+        "mode": "HALF_EVEN"
+      }
+    },
+    {
+      "id": "round_floor",
+      "expr": {
+        "type": "round",
+        "arg": {
+          "type": "ref",
+          "id": "divided"
+        },
+        "step": 10,
+        "mode": "FLOOR"
+      }
+    },
+    {
+      "id": "round_ceil",
+      "expr": {
+        "type": "round",
+        "arg": {
+          "type": "ref",
+          "id": "divided"
+        },
+        "step": 10,
+        "mode": "CEIL"
+      }
+    },
+    {
+      "id": "round_truncate",
+      "expr": {
+        "type": "round",
+        "arg": {
+          "type": "ref",
+          "id": "divided"
+        },
+        "step": 10,
+        "mode": "TRUNCATE"
+      }
+    },
+    {
+      "id": "bool_not",
+      "expr": {
+        "type": "not",
+        "arg": {
+          "type": "ref",
+          "id": "true_const"
+        }
+      }
+    },
+    {
+      "id": "bool_and",
+      "expr": {
+        "type": "and",
+        "left": {
+          "type": "var",
+          "name": "flag"
+        },
+        "right": {
+          "type": "ref",
+          "id": "bool_not"
+        }
+      }
+    },
+    {
+      "id": "bool_or",
+      "expr": {
+        "type": "or",
+        "left": {
+          "type": "var",
+          "name": "flag"
+        },
+        "right": {
+          "type": "ref",
+          "id": "true_const"
+        }
+      }
+    },
+    {
+      "id": "bool_implies",
+      "expr": {
+        "type": "implies",
+        "left": {
+          "type": "var",
+          "name": "flag"
+        },
+        "right": {
+          "type": "ref",
+          "id": "true_const"
+        }
+      }
+    },
+    {
+      "id": "bool_xor",
+      "expr": {
+        "type": "xor",
+        "left": {
+          "type": "var",
+          "name": "flag"
+        },
+        "right": {
+          "type": "ref",
+          "id": "bool_not"
+        }
+      }
+    },
+    {
+      "id": "bool_eq",
+      "expr": {
+        "type": "eq",
+        "left": {
+          "type": "var",
+          "name": "flag"
+        },
+        "right": {
+          "type": "ref",
+          "id": "true_const"
+        }
+      }
+    },
+    {
+      "id": "bool_neq",
+      "expr": {
+        "type": "neq",
+        "left": {
+          "type": "var",
+          "name": "flag"
+        },
+        "right": {
+          "type": "ref",
+          "id": "true_const"
+        }
+      }
+    },
+    {
+      "id": "bool_ite",
+      "expr": {
+        "type": "ite",
+        "condition": {
+          "type": "var",
+          "name": "flag"
+        },
+        "then_expr": {
+          "type": "ref",
+          "id": "true_const"
+        },
+        "else_expr": {
+          "type": "ref",
+          "id": "bool_not"
+        }
+      }
+    },
+    {
+      "id": "cmp_gt",
+      "expr": {
+        "type": "gt",
+        "left": {
+          "type": "ref",
+          "id": "divided"
+        },
+        "right": {
+          "type": "ref",
+          "id": "hundred"
+        }
+      }
+    },
+    {
+      "id": "cmp_gte",
+      "expr": {
+        "type": "gte",
+        "left": {
+          "type": "ref",
+          "id": "divided"
+        },
+        "right": {
+          "type": "ref",
+          "id": "hundred"
+        }
+      }
+    },
+    {
+      "id": "cmp_lt",
+      "expr": {
+        "type": "lt",
+        "left": {
+          "type": "ref",
+          "id": "divided"
+        },
+        "right": {
+          "type": "ref",
+          "id": "hundred"
+        }
+      }
+    },
+    {
+      "id": "cmp_lte",
+      "expr": {
+        "type": "lte",
+        "left": {
+          "type": "ref",
+          "id": "divided"
+        },
+        "right": {
+          "type": "ref",
+          "id": "hundred"
+        }
+      }
+    },
+    {
+      "id": "cmp_eq",
+      "expr": {
+        "type": "eq",
+        "left": {
+          "type": "ref",
+          "id": "divided"
+        },
+        "right": {
+          "type": "ref",
+          "id": "hundred"
+        }
+      }
+    },
+    {
+      "id": "cmp_neq",
+      "expr": {
+        "type": "neq",
+        "left": {
+          "type": "ref",
+          "id": "divided"
+        },
+        "right": {
+          "type": "ref",
+          "id": "hundred"
+        }
+      }
+    },
+    {
+      "id": "rate_scaled",
+      "expr": {
+        "type": "mul_const",
+        "arg": {
+          "type": "var",
+          "name": "rate"
+        },
+        "factor": 3
+      }
+    },
+    {
+      "id": "rate_divided",
+      "expr": {
+        "type": "div_const",
+        "arg": {
+          "type": "ref",
+          "id": "rate_scaled"
+        },
+        "divisor": 2,
+        "target_scale": 2,
+        "mode": "HALF_EVEN"
+      }
+    },
+    {
+      "id": "rate_negated",
+      "expr": {
+        "type": "neg",
+        "arg": {
+          "type": "var",
+          "name": "rate"
+        }
+      }
+    },
+    {
+      "id": "rate_absolute",
+      "expr": {
+        "type": "abs",
+        "arg": {
+          "type": "ref",
+          "id": "rate_negated"
+        }
+      }
+    },
+    {
+      "id": "rate_min",
+      "expr": {
+        "type": "min",
+        "left": {
+          "type": "ref",
+          "id": "rate_absolute"
+        },
+        "right": {
+          "type": "ref",
+          "id": "dec_500"
+        }
+      }
+    },
+    {
+      "id": "rate_max",
+      "expr": {
+        "type": "max",
+        "left": {
+          "type": "ref",
+          "id": "rate_min"
+        },
+        "right": {
+          "type": "ref",
+          "id": "dec_100"
+        }
+      }
+    },
+    {
+      "id": "rate_rounded",
+      "expr": {
+        "type": "round",
+        "arg": {
+          "type": "ref",
+          "id": "rate_divided"
+        },
+        "step": 10,
+        "mode": "HALF_EVEN"
+      }
+    },
+    {
+      "id": "rate_floor",
+      "expr": {
+        "type": "floor",
+        "arg": {
+          "type": "ref",
+          "id": "rate_divided"
+        },
+        "step": 10
+      }
+    },
+    {
+      "id": "rate_ceil",
+      "expr": {
+        "type": "ceil",
+        "arg": {
+          "type": "ref",
+          "id": "rate_divided"
+        },
+        "step": 10
+      }
+    },
+    {
+      "id": "rate_eq",
+      "expr": {
+        "type": "eq",
+        "left": {
+          "type": "ref",
+          "id": "rate_divided"
+        },
+        "right": {
+          "type": "ref",
+          "id": "dec_100"
+        }
+      }
+    },
+    {
+      "id": "rate_neq",
+      "expr": {
+        "type": "neq",
+        "left": {
+          "type": "ref",
+          "id": "rate_divided"
+        },
+        "right": {
+          "type": "ref",
+          "id": "dec_100"
+        }
+      }
+    },
+    {
+      "id": "rate_gt",
+      "expr": {
+        "type": "gt",
+        "left": {
+          "type": "ref",
+          "id": "rate_divided"
+        },
+        "right": {
+          "type": "ref",
+          "id": "dec_100"
+        }
+      }
+    },
+    {
+      "id": "rate_gte",
+      "expr": {
+        "type": "gte",
+        "left": {
+          "type": "ref",
+          "id": "rate_divided"
+        },
+        "right": {
+          "type": "ref",
+          "id": "dec_100"
+        }
+      }
+    },
+    {
+      "id": "rate_lt",
+      "expr": {
+        "type": "lt",
+        "left": {
+          "type": "ref",
+          "id": "rate_divided"
+        },
+        "right": {
+          "type": "ref",
+          "id": "dec_100"
+        }
+      }
+    },
+    {
+      "id": "rate_lte",
+      "expr": {
+        "type": "lte",
+        "left": {
+          "type": "ref",
+          "id": "rate_divided"
+        },
+        "right": {
+          "type": "ref",
+          "id": "dec_100"
+        }
+      }
+    },
+    {
+      "id": "rate_ite",
+      "expr": {
+        "type": "ite",
+        "condition": {
+          "type": "var",
+          "name": "flag"
+        },
+        "then_expr": {
+          "type": "ref",
+          "id": "rate_rounded"
+        },
+        "else_expr": {
+          "type": "ref",
+          "id": "rate_floor"
+        }
+      }
+    }
+  ],
+  "ambiguities": [],
+  "interpretations": [
+    {
+      "id": "A",
+      "decisions": {},
+      "results": {
+        "amount_result": {
+          "type": "ite",
+          "condition": {
+            "type": "ref",
+            "id": "bool_and"
+          },
+          "then_expr": {
+            "type": "ref",
+            "id": "round_half_up"
+          },
+          "else_expr": {
+            "type": "ref",
+            "id": "round_half_even"
+          }
+        },
+        "amount_bounds": {
+          "type": "add",
+          "left": {
+            "type": "ref",
+            "id": "round_floor"
+          },
+          "right": {
+            "type": "ref",
+            "id": "round_ceil"
+          }
+        },
+        "amount_truncated": {
+          "type": "ref",
+          "id": "round_truncate"
+        },
+        "amount_arithmetic": {
+          "type": "add",
+          "left": {
+            "type": "ref",
+            "id": "floor_value"
+          },
+          "right": {
+            "type": "add",
+            "left": {
+              "type": "ref",
+              "id": "ceil_value"
+            },
+            "right": {
+              "type": "add",
+              "left": {
+                "type": "ref",
+                "id": "min_value"
+              },
+              "right": {
+                "type": "ref",
+                "id": "max_value"
+              }
+            }
+          }
+        },
+        "boolean_result": {
+          "type": "and",
+          "left": {
+            "type": "ref",
+            "id": "bool_or"
+          },
+          "right": {
+            "type": "and",
+            "left": {
+              "type": "ref",
+              "id": "bool_implies"
+            },
+            "right": {
+              "type": "and",
+              "left": {
+                "type": "ref",
+                "id": "bool_xor"
+              },
+              "right": {
+                "type": "and",
+                "left": {
+                  "type": "ref",
+                  "id": "bool_eq"
+                },
+                "right": {
+                  "type": "and",
+                  "left": {
+                    "type": "ref",
+                    "id": "bool_neq"
+                  },
+                  "right": {
+                    "type": "ref",
+                    "id": "bool_ite"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "comparison_result": {
+          "type": "and",
+          "left": {
+            "type": "ref",
+            "id": "cmp_gt"
+          },
+          "right": {
+            "type": "and",
+            "left": {
+              "type": "ref",
+              "id": "cmp_gte"
+            },
+            "right": {
+              "type": "and",
+              "left": {
+                "type": "ref",
+                "id": "cmp_lt"
+              },
+              "right": {
+                "type": "and",
+                "left": {
+                  "type": "ref",
+                  "id": "cmp_lte"
+                },
+                "right": {
+                  "type": "and",
+                  "left": {
+                    "type": "ref",
+                    "id": "cmp_eq"
+                  },
+                  "right": {
+                    "type": "ref",
+                    "id": "cmp_neq"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "rate_result": {
+          "type": "add",
+          "left": {
+            "type": "ref",
+            "id": "rate_ite"
+          },
+          "right": {
+            "type": "add",
+            "left": {
+              "type": "ref",
+              "id": "rate_max"
+            },
+            "right": {
+              "type": "ref",
+              "id": "rate_ceil"
+            }
+          }
+        },
+        "rate_comparison": {
+          "type": "and",
+          "left": {
+            "type": "ref",
+            "id": "rate_eq"
+          },
+          "right": {
+            "type": "and",
+            "left": {
+              "type": "ref",
+              "id": "rate_neq"
+            },
+            "right": {
+              "type": "and",
+              "left": {
+                "type": "ref",
+                "id": "rate_gt"
+              },
+              "right": {
+                "type": "and",
+                "left": {
+                  "type": "ref",
+                  "id": "rate_gte"
+                },
+                "right": {
+                  "type": "and",
+                  "left": {
+                    "type": "ref",
+                    "id": "rate_lt"
+                  },
+                  "right": {
+                    "type": "ref",
+                    "id": "rate_lte"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -25,7 +25,7 @@ specification order and marks any beyond `max_pairs` as `UNKNOWN` without
 calling the solver. Invalid arguments raise `ValueError`.
 
 `PairResult` includes `status`, `interpretation_ids`, ordered `observables`,
-`domains` (inclusive raw ticks or implicit Boolean bounds), cumulative Z3
+`domains` (inclusive raw ticks or implicit Boolean bounds), a proof `scope_id`, cumulative Z3
 `check` wall time in `solver_elapsed_ms`, and a `reason` for non-success. Only
 `DIVERGENT` has a `counterexample`. Its read-only `inputs` contain all declared
 names; `evaluations` contains both CS-03 `EvaluationResult`s in pair order,
@@ -111,5 +111,59 @@ all 26 AST variants, exhaustive small signed domains against fractional
 oracles and CS-03, guarded overflow, deadline/unknown handling and corrupted
 witnesses. A witness is not necessarily minimal or stable across Z3 versions.
 Pairwise bounded equivalence is not equivalence outside the stated domains or
-validation of a natural-language interpretation. No CS-17 evaluation,
-grouping, minimization, extraction, HTTP or UI integration is part of CS-05.
+validation of a natural-language interpretation. CS-17 evaluation, minimization,
+extraction, HTTP and UI integration are separate work.
+
+## Bounded equivalence classes (CS-29)
+
+```python
+from counterspec_backend.solver import compare_pairs, group_equivalent
+
+partition = group_equivalent(spec, compare_pairs(spec))
+for cls in partition.classes:
+    print(cls.class_id, cls.representative_id, [member.id for member in cls.members])
+print(partition.unresolved_pairs)
+```
+
+`group_equivalent` accepts any subset of trusted in-process CS-05 results,
+including none, and makes **no solver or interpreter calls**. Pass the same
+validated specification used to produce the results (known-valid fixtures
+until CS-04 is available). Evidence supplied with a missing or mismatched
+scope raises `ValueError`. `scope_id` fingerprints the full specification and a
+versioned comparison-semantics tag; only candidate order, observable order
+and map insertion order are ignored. It is a compatibility check, not proof
+of authenticity. Do not consume client-supplied results as trusted proofs.
+
+The result retains the original specification and candidate models (including
+ASTs and links to source evidence). Keep any upstream provenance sidecar and
+truncation metadata alongside it. Classes and members are sorted by candidate
+ID; the lexicographically smallest member ID is both the representative and
+class ID. IDs are local to the result and can change when more proofs connect
+classes. Each unordered pair has one relationship, with all supplied attempts
+in deterministic order, including duplicate attempts, their original direction,
+replay/witness data, time and reasons:
+
+- `DIRECT_EQUIVALENCE`: the pair has a bounded proof.
+- `TRANSITIVE_EQUIVALENCE`: a path of direct proofs connects the pair; a missing
+  or inconclusive direct comparison is not rewritten as a direct proof.
+- `VERIFIED_DIVERGENCE`: this pair has a directly replayed witness.
+- `UNRESOLVED`: neither equivalence nor direct divergence is established for
+  this pair. An empty `comparisons` tuple means no evidence was supplied;
+  otherwise inspect the original statuses and reasons.
+
+Every union uses a nonempty-domain, safe-evaluation CS-05 equivalence proof.
+Equality of the same observable vector on every allowed input is transitive;
+Union-Find (path compression and union by size) computes exactly the connected
+components of those proof edges, including isolated candidates. It does not prove
+that a singleton is safe, that separate classes differ, that unobserved outputs
+agree, or that any proof holds beyond the declared bounds. A verified divergence
+within a component, or contradictory domain/safety evidence, raises
+`EvidenceConsistencyError` with the offending pair and reason, with no partition
+returned. CS-05 replay errors already propagate before grouping.
+
+CS-09 can regroup with newly obtained evidence and schedule only from
+`unresolved_pairs` within its own retry and time budgets. Recomputing the
+partition after new proofs lets the caller skip pairs resolved by transitivity.
+The existing eager `compare_pairs` API is unchanged in scheduling; grouping
+neither retries unresolved checks nor infers cross-class divergence. No CS-04,
+HTTP or clarification integration is included here.

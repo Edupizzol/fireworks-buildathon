@@ -1,8 +1,10 @@
 """Budgeted pairwise proofs and fail-closed independent replay."""
 
+import json
 from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
+from hashlib import sha256
 from itertools import combinations
 from time import monotonic_ns
 from types import MappingProxyType
@@ -13,6 +15,8 @@ from counterspec_contracts import MAX_INTERPRETATIONS, InputDomain, Specificatio
 from .. import engine
 from ._compile import Compiler, Term, UnsupportedExpression
 
+# Bump when proof semantics change, even if the CSL wire version does not.
+_PROOF_SEMANTICS = "csl-exact-safe-comparison/1"
 _DEFAULT_TIMEOUT_MS = 2_000
 _PAIR_LIMIT = MAX_INTERPRETATIONS * (MAX_INTERPRETATIONS - 1) // 2
 
@@ -54,6 +58,17 @@ class PairResult:
     solver_elapsed_ms: float
     reason: str | None = None
     counterexample: Counterexample | None = None
+    scope_id: str | None = None
+
+
+def _comparison_scope_id(spec: Specification) -> str:
+    payload = spec.model_dump(mode="json", exclude_none=True)
+    # Candidate and observable order do not affect the proof. Other arrays
+    # (including AST operands and definitions) retain their original order.
+    payload["interpretations"].sort(key=lambda item: item["id"])
+    payload["observables"].sort()
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+    return sha256(f"{_PROOF_SEMANTICS}\n{canonical}".encode()).hexdigest()
 
 
 class _Inconclusive(RuntimeError):
@@ -151,7 +166,10 @@ def compare_pair(
     budget = _Budget(timeout_ms)
 
     def finish(status: Status, reason: str | None = None, witness: Counterexample | None = None) -> PairResult:
-        return PairResult(status, ids, spec.domains, spec.observables, budget.solver_ns / 1_000_000, reason, witness)
+        return PairResult(
+            status, ids, spec.domains, spec.observables, budget.solver_ns / 1_000_000,
+            reason, witness, scope_id=_comparison_scope_id(spec),
+        )
 
     try:
         ctx = z3.Context()
@@ -188,8 +206,12 @@ def compare_pairs(
     if type(max_pairs) is not int or not 0 <= max_pairs <= _PAIR_LIMIT:
         raise ValueError(f"max_pairs must be an integer between 0 and {_PAIR_LIMIT}")
     pairs = combinations((item.id for item in spec.interpretations), 2)
+    scope_id = _comparison_scope_id(spec)
     return tuple(
         compare_pair(spec, *ids, timeout_ms=timeout_ms) if i < max_pairs else
-        PairResult(Status.UNKNOWN, ids, spec.domains, spec.observables, 0, "pair comparison budget exhausted")
+        PairResult(
+            Status.UNKNOWN, ids, spec.domains, spec.observables, 0, "pair comparison budget exhausted",
+            scope_id=scope_id,
+        )
         for i, ids in enumerate(pairs)
     )

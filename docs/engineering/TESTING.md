@@ -5,7 +5,7 @@ After [setup](DEVELOPMENT.md#clean-checkout-setup), run these commands from the 
 | Command | Verification |
 | --- | --- |
 | `make test-contracts` | Full CSL v1 suite, including fixtures, structured errors, and schema generation. |
-| `make test-backend` | Reference interpreter tests (including frozen oracles and exhaustive education replay), symbolic solver and replay, app startup, health/CORS, contract import, and native Z3 loading. |
+| `make test-backend` | Reference interpreter tests (including frozen oracles and exhaustive education replay), symbolic solver, replay and proof grouping, app startup, health/CORS, contract import, and native Z3 loading. |
 | `make test` | Both Python suites. |
 | `make schema-check` | Compare generated schemas with tracked files; a difference exits nonzero without rewriting the files. |
 | `make typecheck` | Strict TypeScript checks for the app, configs, and browser tests. |

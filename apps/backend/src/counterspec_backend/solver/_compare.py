@@ -112,6 +112,14 @@ def _decode(model: z3.ModelRef, term: Term) -> int | bool:
     raise ValueError("model did not produce a value of the expected sort")
 
 
+def _safe_outputs(*vectors: Mapping[str, Term]) -> z3.BoolRef:
+    return z3.And(*(term.safe for vector in vectors for term in vector.values()))
+
+
+def _disagrees(spec: Specification, a: Mapping[str, Term], b: Mapping[str, Term]) -> z3.BoolRef:
+    return z3.Or(*(a[name].value != b[name].value for name in spec.observables))
+
+
 def _replay(
     spec: Specification,
     ids: tuple[str, str],
@@ -131,13 +139,16 @@ def _replay(
                 raise VerificationError(ids, f"decoded assignment differs from model for {name}")
         a = engine.evaluate(spec, ids[0], assignment)
         b = engine.evaluate(spec, ids[1], assignment)
-        for vector, replay in ((left, a), (right, b)):
+        for vector, replay, interpretation_id in zip((left, right), (a, b), ids, strict=True):
+            if replay.interpretation_id != interpretation_id or replay.observables != spec.observables:
+                raise VerificationError(ids, "concrete replay scope differs from comparison")
             for name in spec.observables:
                 term = vector[name]
                 kind, unit, scale = term.metadata
                 raw = _decode(model, term)
-                concrete = replay.outputs[name]
-                if type(raw) is not type(concrete.value) or engine.Value(kind, raw, unit, scale) != concrete:
+                concrete = replay.outputs.get(name)
+                if (not isinstance(concrete, engine.Value) or type(raw) is not type(concrete.value)
+                        or engine.Value(kind, raw, unit, scale) != concrete):
                     raise VerificationError(ids, f"symbolic/concrete mismatch for {replay.interpretation_id}.{name}")
     except engine.EvaluationError as exc:
         raise VerificationError(ids, f"concrete replay failed: {exc.issue.code.value} at {exc.issue.path}") from exc
@@ -180,10 +191,10 @@ def compare_pair(
             return finish(Status.EMPTY_DOMAIN, "no legal shared input")
         a = compiler.outputs(interpretations[left_id])
         b = compiler.outputs(interpretations[right_id])
-        safe = z3.And(*(term.safe for vector in (a, b) for term in vector.values()))
+        safe = _safe_outputs(a, b)
         if budget.check(solver, "numerical safety", z3.Not(safe)) == z3.sat:
             return finish(Status.UNSAFE_EVALUATION, "reachable overflow in at least one declared output evaluation")
-        disagree = z3.Or(*(a[name].value != b[name].value for name in spec.observables))
+        disagree = _disagrees(spec, a, b)
         if budget.check(solver, "disagreement", disagree) == z3.unsat:
             return finish(Status.EQUIVALENT_WITHIN_DOMAIN)
     except _Inconclusive as exc:

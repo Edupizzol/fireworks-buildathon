@@ -111,8 +111,9 @@ all 26 AST variants, exhaustive small signed domains against fractional
 oracles and CS-03, guarded overflow, deadline/unknown handling and corrupted
 witnesses. A witness is not necessarily minimal or stable across Z3 versions.
 Pairwise bounded equivalence is not equivalence outside the stated domains or
-validation of a natural-language interpretation. CS-17 evaluation, minimization,
-extraction, HTTP and UI integration are separate work.
+validation of a natural-language interpretation. Optional minimization is
+described below. CS-17 evaluation, extraction, HTTP and UI integration are
+separate work.
 
 ## Bounded equivalence classes (CS-29)
 
@@ -167,3 +168,88 @@ partition after new proofs lets the caller skip pairs resolved by transitivity.
 The existing eager `compare_pairs` API is unchanged in scheduling; grouping
 neither retries unresolved checks nor infers cross-class divergence. No CS-04,
 HTTP or clarification integration is included here.
+
+## Bounded counterexample minimization (CS-30)
+
+```python
+from counterspec_backend.solver import Status, compare_pair, minimize_counterexample
+
+comparison = compare_pair(spec, left_id, right_id)
+if comparison.status is Status.DIVERGENT:
+    result = minimize_counterexample(spec, comparison, reference=None, timeout_ms=2000)
+```
+
+Minimization is optional and has a separate budget from witness discovery.
+Pass a trusted `DIVERGENT` CS-05 `PairResult` in the same comparison scope;
+minimization checks the stored assignment and recorded observables against
+that scope. It does not authenticate evidence or redo CS-05's domain-wide
+safety proof. A reference, if supplied, must be a complete legal CSL input
+assignment (strict bools/ints, decimals in ticks); it need not itself cause
+disagreement. Invalid arguments raise `ValueError` (including CS-03
+`EvaluationError` for invalid input assignments).
+
+### Exact objective
+
+For input assignment `x`, minimize these in order:
+
+1. **Changed inputs:** `Σ_i [x_i != reference_i]`, counting Boolean and
+   numeric inputs equally. Omitted without a reference.
+2. **Threshold distance:** `Σ_j gap_j / max(10^s_j, |t_j|)`. A boundary is a
+   numeric `eq`, `neq`, `gt`, `gte`, `lt`, or `lte` in either interpretation's
+   observable expression trees (following referenced definitions). Exactly
+   one compiled operand must simplify to an integer numeral `t_j` with
+   unconditionally true safety, and the other must not simplify to a numeral.
+   The latter's value in ticks is `v_j(x)`, and `s_j` is the shared operand
+   scale (zero for ints). `gap_j = |v_j(x) - t_j|` where the operand is safe,
+   otherwise `gap_j = 2 * MAX_SAFE_INT` (the largest possible safe tick gap).
+   Duplicate simplified value/safety/threshold/metadata tuples count once,
+   regardless of comparison direction or operator. Omitted if no boundaries
+   qualify. Dividing by the larger of the cutoff magnitude and one unit makes
+   each contribution dimensionless, avoiding addition of raw incompatible
+   units or scales.
+3. **Numerical magnitude:** `Σ_i |x_i| / max(1, |min_i|, |max_i|)` for numeric
+   inputs, in their own ticks. Contributions are fractions of each input's
+   maximum absolute domain extent; a zero-only domain contributes zero.
+   Boolean inputs do not contribute.
+4. **Tie-break:** the signed input values in lexicographic input-name order,
+   with `false = 0`, `true = 1`. This uniquely orders distinct assignments.
+
+Scores are exact, exposed as `ObjectiveScores` (`Fraction` for the two
+normalized scores, `None` for omitted objectives). Internally each rational
+sum is scaled by the LCM of its denominators to give a single integer
+objective, preserving its order exactly. Constants used only for amounts or
+arithmetic, unused definitions, and unobservable expressions are not
+boundaries. This is a static proximity heuristic, not causal attribution:
+comparisons in inactive branches can contribute, rounding discontinuities
+and moving (two nonconstant operand) boundaries aren't inferred, and proximity
+is measured in operand space, not as an input edit distance. CSL v1 assumptions
+are unchanged descriptive records, not extra executable constraints.
+
+### Proof and fallback
+
+The optimizer uses the original bounded domain, CS-05's exact typed symbolic
+outputs and safety predicates, and the same disjunction of observable
+inequalities. The actual differing subset may change; the observable set and
+pair cannot. The optimization model must satisfy those constraints; CS-03
+then independently replays it and checks **every** observable against the
+model, including agreeing ones. A separate Z3 query asks whether any feasible
+assignment has a strictly smaller **complete** lexicographic vector. Only
+UNSAT plus successful replay earns `minimality_proven=True`. Optimize SAT by
+itself is insufficient; the proof covers only the specified finite domain
+and the exact objectives above.
+
+`MinimizationResult` contains `original`, `selected`, `before`, `after`,
+`outcome` (`OPTIMAL`, `TIMEOUT`, or `UNKNOWN`), `minimality_proven`,
+`fallback_reason`, and total `elapsed_ms`. On timeout or unknown, `selected`
+is the exact original witness and `after` equals `before`. No intermediate
+model is returned. If replay mismatches, `VerificationError` is raised with
+`REPLAY_FAILURE`; no minimization result is returned. An already optimal
+original can be returned with `OPTIMAL` and unchanged inputs/scores.
+
+The monotonic per-call deadline includes preparation, optimization, replay
+and the optimality query. Z3 gets only the remaining whole milliseconds at
+each check; late results are discarded. This is cooperative, not a hard
+process watchdog. Bounded synchronous work (e.g. computing original scores
+for fallback, replay, and Z3 timeout delivery) is not preempted mid-operation,
+so observed duration can exceed the budget. CS-05 and CS-29 result types and
+classifications are unchanged. No wire schema or HTTP endpoint is added.

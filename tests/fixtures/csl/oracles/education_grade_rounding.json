@@ -1,0 +1,106 @@
+{
+  "fixture": "education_grade_rounding.json",
+  "csl_version": "csl/1",
+  "domain": {
+    "input": "grade",
+    "min": 0,
+    "max": 1000,
+    "step": 1
+  },
+  "cases": [
+    {
+      "inputs": {
+        "grade": 694
+      },
+      "expected": {
+        "A": {
+          "displayed": 690,
+          "passed": false
+        },
+        "B": {
+          "displayed": 690,
+          "passed": false
+        }
+      }
+    },
+    {
+      "inputs": {
+        "grade": 695
+      },
+      "expected": {
+        "A": {
+          "displayed": 700,
+          "passed": true
+        },
+        "B": {
+          "displayed": 700,
+          "passed": false
+        }
+      }
+    },
+    {
+      "inputs": {
+        "grade": 697
+      },
+      "expected": {
+        "A": {
+          "displayed": 700,
+          "passed": true
+        },
+        "B": {
+          "displayed": 700,
+          "passed": false
+        }
+      }
+    },
+    {
+      "inputs": {
+        "grade": 699
+      },
+      "expected": {
+        "A": {
+          "displayed": 700,
+          "passed": true
+        },
+        "B": {
+          "displayed": 700,
+          "passed": false
+        }
+      }
+    },
+    {
+      "inputs": {
+        "grade": 700
+      },
+      "expected": {
+        "A": {
+          "displayed": 700,
+          "passed": true
+        },
+        "B": {
+          "displayed": 700,
+          "passed": true
+        }
+      }
+    }
+  ],
+  "disagreement_set": [
+    695,
+    696,
+    697,
+    698,
+    699
+  ],
+  "agreement_examples": [
+    694,
+    700
+  ],
+  "domain_size": 1001,
+  "disagreement_count": 5,
+  "agreement_count": 996,
+  "displayed_only_equivalent": true,
+  "notes": [
+    "At 6.97 both branches display 700 (7.00 at scale 2; 7.0 to one decimal place) but disagree on passed.",
+    "If only displayed is observable, the two branches are equivalent over the entire domain."
+  ]
+}

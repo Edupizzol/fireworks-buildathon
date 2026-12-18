@@ -1,0 +1,105 @@
+{
+  "csl_version": "csl/1",
+  "source": "Students pass with a minimum grade of 7.0. Grades are rounded to one decimal place.",
+  "inputs": {
+    "grade": {
+      "kind": "decimal",
+      "unit": "grade",
+      "scale": 2
+    }
+  },
+  "domains": {
+    "grade": {
+      "min": 0,
+      "max": 1000
+    }
+  },
+  "outputs": {
+    "displayed": {
+      "kind": "int",
+      "unit": "USD_cent"
+    },
+    "passed": {
+      "kind": "bool"
+    }
+  },
+  "observables": [
+    "displayed",
+    "passed"
+  ],
+  "assumptions": [
+    {
+      "id": "grade_domain",
+      "origin": "fixture",
+      "text": "Grades range from 0 through 10 in hundredths."
+    },
+    {
+      "id": "ties",
+      "origin": "fixture",
+      "text": "Round nearest, breaking ties away from zero."
+    }
+  ],
+  "source_evidence": [
+    {
+      "id": "limit",
+      "start": 0,
+      "end": 42,
+      "quote": "Students pass with a minimum grade of 7.0."
+    },
+    {
+      "id": "rounding",
+      "start": 43,
+      "end": 83,
+      "quote": "Grades are rounded to one decimal place."
+    }
+  ],
+  "definitions": [
+    {
+      "id": "a",
+      "expr": {
+        "type": "ref",
+        "id": "b"
+      }
+    },
+    {
+      "id": "b",
+      "expr": {
+        "type": "ref",
+        "id": "a"
+      }
+    }
+  ],
+  "ambiguities": [],
+  "interpretations": [
+    {
+      "id": "A",
+      "decisions": {},
+      "results": {
+        "displayed": {
+          "type": "ref",
+          "id": "a"
+        },
+        "passed": {
+          "type": "const",
+          "kind": "bool",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "B",
+      "decisions": {},
+      "results": {
+        "displayed": {
+          "type": "ref",
+          "id": "a"
+        },
+        "passed": {
+          "type": "const",
+          "kind": "bool",
+          "value": false
+        }
+      }
+    }
+  ]
+}

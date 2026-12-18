@@ -1,0 +1,1858 @@
+{
+  "csl_version": "csl/1",
+  "source": "Students pass with a minimum grade of 7.0. Grades are rounded to one decimal place.",
+  "inputs": {
+    "amount": {
+      "kind": "int",
+      "unit": "USD_cent"
+    }
+  },
+  "domains": {
+    "amount": {
+      "min": 0,
+      "max": 100
+    }
+  },
+  "outputs": {
+    "result": {
+      "kind": "int",
+      "unit": "USD_cent"
+    },
+    "passed": {
+      "kind": "bool"
+    }
+  },
+  "observables": [
+    "result"
+  ],
+  "assumptions": [
+    {
+      "id": "grade_domain",
+      "origin": "fixture",
+      "text": "Grades range from 0 through 10 in hundredths."
+    },
+    {
+      "id": "ties",
+      "origin": "fixture",
+      "text": "Round nearest, breaking ties away from zero."
+    }
+  ],
+  "source_evidence": [
+    {
+      "id": "limit",
+      "start": 0,
+      "end": 42,
+      "quote": "Students pass with a minimum grade of 7.0."
+    },
+    {
+      "id": "rounding",
+      "start": 43,
+      "end": 83,
+      "quote": "Grades are rounded to one decimal place."
+    }
+  ],
+  "definitions": [],
+  "ambiguities": [],
+  "interpretations": [
+    {
+      "id": "A",
+      "decisions": {},
+      "results": {
+        "result": {
+          "type": "add",
+          "left": {
+            "type": "add",
+            "left": {
+              "type": "add",
+              "left": {
+                "type": "add",
+                "left": {
+                  "type": "add",
+                  "left": {
+                    "type": "add",
+                    "left": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    }
+                  },
+                  "right": {
+                    "type": "add",
+                    "left": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "type": "add",
+                  "left": {
+                    "type": "add",
+                    "left": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    }
+                  },
+                  "right": {
+                    "type": "add",
+                    "left": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "right": {
+                "type": "add",
+                "left": {
+                  "type": "add",
+                  "left": {
+                    "type": "add",
+                    "left": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    }
+                  },
+                  "right": {
+                    "type": "add",
+                    "left": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "type": "add",
+                  "left": {
+                    "type": "add",
+                    "left": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    }
+                  },
+                  "right": {
+                    "type": "add",
+                    "left": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "right": {
+              "type": "add",
+              "left": {
+                "type": "add",
+                "left": {
+                  "type": "add",
+                  "left": {
+                    "type": "add",
+                    "left": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    }
+                  },
+                  "right": {
+                    "type": "add",
+                    "left": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "type": "add",
+                  "left": {
+                    "type": "add",
+                    "left": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    }
+                  },
+                  "right": {
+                    "type": "add",
+                    "left": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "right": {
+                "type": "add",
+                "left": {
+                  "type": "add",
+                  "left": {
+                    "type": "add",
+                    "left": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    }
+                  },
+                  "right": {
+                    "type": "add",
+                    "left": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "type": "add",
+                  "left": {
+                    "type": "add",
+                    "left": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    }
+                  },
+                  "right": {
+                    "type": "add",
+                    "left": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "right": {
+            "type": "add",
+            "left": {
+              "type": "add",
+              "left": {
+                "type": "add",
+                "left": {
+                  "type": "add",
+                  "left": {
+                    "type": "add",
+                    "left": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    }
+                  },
+                  "right": {
+                    "type": "add",
+                    "left": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "type": "add",
+                  "left": {
+                    "type": "add",
+                    "left": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    }
+                  },
+                  "right": {
+                    "type": "add",
+                    "left": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "right": {
+                "type": "add",
+                "left": {
+                  "type": "add",
+                  "left": {
+                    "type": "add",
+                    "left": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    }
+                  },
+                  "right": {
+                    "type": "add",
+                    "left": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "type": "add",
+                  "left": {
+                    "type": "add",
+                    "left": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    }
+                  },
+                  "right": {
+                    "type": "add",
+                    "left": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "right": {
+              "type": "add",
+              "left": {
+                "type": "add",
+                "left": {
+                  "type": "add",
+                  "left": {
+                    "type": "add",
+                    "left": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    }
+                  },
+                  "right": {
+                    "type": "add",
+                    "left": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "type": "add",
+                  "left": {
+                    "type": "add",
+                    "left": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    }
+                  },
+                  "right": {
+                    "type": "add",
+                    "left": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "right": {
+                "type": "add",
+                "left": {
+                  "type": "add",
+                  "left": {
+                    "type": "add",
+                    "left": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    }
+                  },
+                  "right": {
+                    "type": "add",
+                    "left": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "type": "add",
+                  "left": {
+                    "type": "add",
+                    "left": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    }
+                  },
+                  "right": {
+                    "type": "add",
+                    "left": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "add",
+                      "left": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      },
+                      "right": {
+                        "type": "add",
+                        "left": {
+                          "type": "var",
+                          "name": "amount"
+                        },
+                        "right": {
+                          "type": "var",
+                          "name": "amount"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "passed": {
+          "type": "const",
+          "kind": "bool",
+          "value": true
+        }
+      }
+    }
+  ]
+}

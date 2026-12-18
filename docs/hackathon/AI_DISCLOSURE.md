@@ -14,6 +14,7 @@ Team HackatonBug uses AI coding assistants transparently during the Fireworks Ul
 | Scope | Assistant / Tool | Nexus Used | Summary of Actual Contribution | Human Oversight |
 | --- | --- | --- | --- | --- |
 | Repository initialization | Gemini | No | Created initial repository directory structure, documentation templates, multi-agent instruction files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`), GitHub issue and PR templates, repository hygiene CI workflow, and GitHub labels. | Specification provided and execution verified by `Edupizzol`. |
+| CS-01 CSL v1 contract | Codex (AI coding assistant) | No | Implemented the versioned Pydantic v2 CSL v1 models, strict JSON validation, structured error taxonomy, deterministic JSON Schema generation, valid/invalid fixtures, oracles, tests, and contract documentation. | Pending human review and verification by `Edupizzol`; automated test results are recorded in the CS-01 delivery report. |
 
 ## Ongoing Log
 

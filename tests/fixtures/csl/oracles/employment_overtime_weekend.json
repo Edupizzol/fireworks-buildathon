@@ -1,0 +1,103 @@
+{
+  "fixture": "employment_overtime_weekend.json",
+  "csl_version": "csl/1",
+  "domain": {
+    "input": "base_pay",
+    "min": 1,
+    "max": 10000,
+    "step": 1
+  },
+  "cases": [
+    {
+      "inputs": {
+        "base_pay": 2000,
+        "overtime": true,
+        "weekend": true
+      },
+      "expected": {
+        "base_basis": {
+          "total_pay": 3400,
+          "overtime_premium": 1000,
+          "weekend_premium": 400
+        },
+        "overtime_basis": {
+          "total_pay": 3600,
+          "overtime_premium": 1000,
+          "weekend_premium": 600
+        }
+      }
+    },
+    {
+      "inputs": {
+        "base_pay": 2000,
+        "overtime": true,
+        "weekend": false
+      },
+      "expected": {
+        "base_basis": {
+          "total_pay": 3000,
+          "overtime_premium": 1000,
+          "weekend_premium": 0
+        },
+        "overtime_basis": {
+          "total_pay": 3000,
+          "overtime_premium": 1000,
+          "weekend_premium": 0
+        }
+      }
+    },
+    {
+      "inputs": {
+        "base_pay": 2000,
+        "overtime": false,
+        "weekend": true
+      },
+      "expected": {
+        "base_basis": {
+          "total_pay": 2400,
+          "overtime_premium": 0,
+          "weekend_premium": 400
+        },
+        "overtime_basis": {
+          "total_pay": 2400,
+          "overtime_premium": 0,
+          "weekend_premium": 400
+        }
+      }
+    },
+    {
+      "inputs": {
+        "base_pay": 2000,
+        "overtime": false,
+        "weekend": false
+      },
+      "expected": {
+        "base_basis": {
+          "total_pay": 2000,
+          "overtime_premium": 0,
+          "weekend_premium": 0
+        },
+        "overtime_basis": {
+          "total_pay": 2000,
+          "overtime_premium": 0,
+          "weekend_premium": 0
+        }
+      }
+    }
+  ],
+  "canonical_example": {
+    "inputs": {
+      "base_pay": 2000,
+      "overtime": true,
+      "weekend": true
+    },
+    "results": {
+      "base_basis": 3400,
+      "overtime_basis": 3600
+    }
+  },
+  "notes": [
+    "With only overtime both pay 3000; with only weekend both pay 2400; with neither both pay 2000.",
+    "At 2000 cents with both flags true, applying the weekend premium to base pay gives 3400; applying it to pay including overtime gives 3600."
+  ]
+}

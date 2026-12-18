@@ -1,0 +1,302 @@
+{
+  "fixture": "checkout_discount_shipping.json",
+  "csl_version": "csl/1",
+  "domain": {
+    "input": "subtotal",
+    "min": 0,
+    "max": 100000,
+    "step": 1
+  },
+  "cases": [
+    {
+      "inputs": {
+        "subtotal": 0,
+        "member": true
+      },
+      "expected": {
+        "additive_before": {
+          "total": 1000
+        },
+        "additive_after": {
+          "total": 1000
+        },
+        "sequential_before": {
+          "total": 1000
+        },
+        "sequential_after": {
+          "total": 1000
+        }
+      }
+    },
+    {
+      "inputs": {
+        "subtotal": 9999,
+        "member": true
+      },
+      "expected": {
+        "additive_before": {
+          "total": 10000
+        },
+        "additive_after": {
+          "total": 10000
+        },
+        "sequential_before": {
+          "total": 10000
+        },
+        "sequential_after": {
+          "total": 10000
+        }
+      }
+    },
+    {
+      "inputs": {
+        "subtotal": 10000,
+        "member": false
+      },
+      "expected": {
+        "additive_before": {
+          "total": 11000
+        },
+        "additive_after": {
+          "total": 11000
+        },
+        "sequential_before": {
+          "total": 11000
+        },
+        "sequential_after": {
+          "total": 11000
+        }
+      }
+    },
+    {
+      "inputs": {
+        "subtotal": 10000,
+        "member": true
+      },
+      "expected": {
+        "additive_before": {
+          "total": 10000
+        },
+        "additive_after": {
+          "total": 10000
+        },
+        "sequential_before": {
+          "total": 10000
+        },
+        "sequential_after": {
+          "total": 10000
+        }
+      }
+    },
+    {
+      "inputs": {
+        "subtotal": 10001,
+        "member": false
+      },
+      "expected": {
+        "additive_before": {
+          "total": 8001
+        },
+        "additive_after": {
+          "total": 9001
+        },
+        "sequential_before": {
+          "total": 8001
+        },
+        "sequential_after": {
+          "total": 9001
+        }
+      }
+    },
+    {
+      "inputs": {
+        "subtotal": 10001,
+        "member": true
+      },
+      "expected": {
+        "additive_before": {
+          "total": 7001
+        },
+        "additive_after": {
+          "total": 8001
+        },
+        "sequential_before": {
+          "total": 7201
+        },
+        "sequential_after": {
+          "total": 8201
+        }
+      }
+    },
+    {
+      "inputs": {
+        "subtotal": 10009,
+        "member": true
+      },
+      "expected": {
+        "additive_before": {
+          "total": 7008
+        },
+        "additive_after": {
+          "total": 8008
+        },
+        "sequential_before": {
+          "total": 7208
+        },
+        "sequential_after": {
+          "total": 8208
+        }
+      }
+    },
+    {
+      "inputs": {
+        "subtotal": 11000,
+        "member": false
+      },
+      "expected": {
+        "additive_before": {
+          "total": 8800
+        },
+        "additive_after": {
+          "total": 9800
+        },
+        "sequential_before": {
+          "total": 8800
+        },
+        "sequential_after": {
+          "total": 9800
+        }
+      }
+    },
+    {
+      "inputs": {
+        "subtotal": 11000,
+        "member": true
+      },
+      "expected": {
+        "additive_before": {
+          "total": 7700
+        },
+        "additive_after": {
+          "total": 8700
+        },
+        "sequential_before": {
+          "total": 7920
+        },
+        "sequential_after": {
+          "total": 8920
+        }
+      }
+    },
+    {
+      "inputs": {
+        "subtotal": 12500,
+        "member": false
+      },
+      "expected": {
+        "additive_before": {
+          "total": 10000
+        },
+        "additive_after": {
+          "total": 11000
+        },
+        "sequential_before": {
+          "total": 10000
+        },
+        "sequential_after": {
+          "total": 11000
+        }
+      }
+    },
+    {
+      "inputs": {
+        "subtotal": 12501,
+        "member": false
+      },
+      "expected": {
+        "additive_before": {
+          "total": 10001
+        },
+        "additive_after": {
+          "total": 10001
+        },
+        "sequential_before": {
+          "total": 10001
+        },
+        "sequential_after": {
+          "total": 10001
+        }
+      }
+    },
+    {
+      "inputs": {
+        "subtotal": 14000,
+        "member": true
+      },
+      "expected": {
+        "additive_before": {
+          "total": 9800
+        },
+        "additive_after": {
+          "total": 10800
+        },
+        "sequential_before": {
+          "total": 10080
+        },
+        "sequential_after": {
+          "total": 10080
+        }
+      }
+    },
+    {
+      "inputs": {
+        "subtotal": 15000,
+        "member": true
+      },
+      "expected": {
+        "additive_before": {
+          "total": 10500
+        },
+        "additive_after": {
+          "total": 10500
+        },
+        "sequential_before": {
+          "total": 10800
+        },
+        "sequential_after": {
+          "total": 10800
+        }
+      }
+    }
+  ],
+  "canonical_example": {
+    "inputs": {
+      "subtotal": 11000,
+      "member": true
+    },
+    "totals": {
+      "additive_before": 7700,
+      "additive_after": 8700,
+      "sequential_before": 7920,
+      "sequential_after": 8920
+    }
+  },
+  "interaction_example": {
+    "inputs": {
+      "subtotal": 14000,
+      "member": true
+    },
+    "totals": {
+      "additive_before": 9800,
+      "additive_after": 10800,
+      "sequential_before": 10080,
+      "sequential_after": 10080
+    },
+    "note": "With shipping assessed after discounts, additive discounts leave 9800 plus 1000 shipping; sequential discounts leave 10080 and free shipping. The larger additive discount costs 720 cents more."
+  },
+  "notes": [
+    "Totals are whole cents and are compared as the primary observable.",
+    "Discounts and shipping are exposed as trace outputs in the fixture.",
+    "At 12500 for a nonmember, after-discount eligibility is exactly 10000 and still charges shipping; 12501 crosses the strict threshold."
+  ]
+}

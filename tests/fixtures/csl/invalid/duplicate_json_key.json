@@ -1,0 +1,139 @@
+{
+  "csl_version": "csl/1",
+  "source": "Students pass with a minimum grade of 7.0. Grades are rounded to one decimal place.",
+  "inputs": {
+    "grade": {"kind": "decimal", "unit": "grade", "scale": 2},
+    "grade": {"kind": "decimal", "unit": "grade", "scale": 2}
+  },
+  "domains": {
+    "grade": {
+      "min": 0,
+      "max": 1000
+    }
+  },
+  "outputs": {
+    "displayed": {
+      "kind": "decimal",
+      "unit": "grade",
+      "scale": 2
+    },
+    "passed": {
+      "kind": "bool"
+    }
+  },
+  "observables": [
+    "displayed",
+    "passed"
+  ],
+  "assumptions": [
+    {
+      "id": "grade_domain",
+      "origin": "fixture",
+      "text": "Grades range from 0 through 10 in hundredths."
+    },
+    {
+      "id": "ties",
+      "origin": "fixture",
+      "text": "Round nearest, breaking ties away from zero."
+    }
+  ],
+  "source_evidence": [
+    {
+      "id": "limit",
+      "start": 0,
+      "end": 42,
+      "quote": "Students pass with a minimum grade of 7.0."
+    },
+    {
+      "id": "rounding",
+      "start": 43,
+      "end": 83,
+      "quote": "Grades are rounded to one decimal place."
+    }
+  ],
+  "definitions": [
+    {
+      "id": "shown",
+      "expr": {
+        "type": "round",
+        "arg": {
+          "type": "var",
+          "name": "grade"
+        },
+        "step": 10,
+        "mode": "HALF_UP"
+      }
+    },
+    {
+      "id": "cutoff",
+      "expr": {
+        "type": "const",
+        "kind": "decimal",
+        "unit": "grade",
+        "scale": 2,
+        "value": 700
+      }
+    }
+  ],
+  "ambiguities": [
+    {
+      "id": "timing",
+      "options": [
+        "round_first",
+        "compare_first"
+      ],
+      "evidence": [
+        "limit",
+        "rounding"
+      ]
+    }
+  ],
+  "interpretations": [
+    {
+      "id": "A",
+      "decisions": {
+        "timing": "round_first"
+      },
+      "results": {
+        "displayed": {
+          "type": "ref",
+          "id": "shown"
+        },
+        "passed": {
+          "type": "gte",
+          "left": {
+            "type": "ref",
+            "id": "shown"
+          },
+          "right": {
+            "type": "ref",
+            "id": "cutoff"
+          }
+        }
+      }
+    },
+    {
+      "id": "B",
+      "decisions": {
+        "timing": "compare_first"
+      },
+      "results": {
+        "displayed": {
+          "type": "ref",
+          "id": "shown"
+        },
+        "passed": {
+          "type": "gte",
+          "left": {
+            "type": "var",
+            "name": "grade"
+          },
+          "right": {
+            "type": "ref",
+            "id": "cutoff"
+          }
+        }
+      }
+    }
+  ]
+}

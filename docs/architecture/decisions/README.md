@@ -4,15 +4,13 @@ This directory stores significant architectural decisions made during developmen
 
 ## Index
 
-No architectural decisions have been recorded yet.
-
 | ID | Title | Status | Date |
 | --- | --- | --- | --- |
-| — | *Pending* | — | — |
+| [0001](0001-csl-v1-contract.md) | CSL v1 contract and validation boundary | Accepted | 2026-12-17 |
 
 ## ADR Template
 
-Create new records as `NNNN-short-title.md` (for example, `0001-select-backend-stack.md`) using the structure below:
+Create new records as `NNNN-short-title.md` (for example, `0002-select-backend-stack.md`) using the structure below:
 
 ```markdown
 # NNNN: Short Title

@@ -1,0 +1,194 @@
+{
+  "fixtures": [
+    {
+      "file": "unknown_operator.json",
+      "expected_code": "unknown_operator",
+      "description": "AST node type outside the CSL v1 operator set."
+    },
+    {
+      "file": "unknown_field.json",
+      "expected_code": "unknown_field",
+      "description": "Extra field in a declaration."
+    },
+    {
+      "file": "float_literal.json",
+      "expected_code": "binary_float_literal",
+      "description": "JSON floating-point literal instead of scaled integer ticks."
+    },
+    {
+      "file": "bool_as_integer.json",
+      "expected_code": "invalid_type",
+      "description": "JSON boolean supplied for an integer field."
+    },
+    {
+      "file": "missing_unit.json",
+      "expected_code": "missing_unit",
+      "description": "Numeric input declaration without a unit."
+    },
+    {
+      "file": "invalid_scale.json",
+      "expected_code": "invalid_scale",
+      "description": "Scale outside the 1..6 contract range."
+    },
+    {
+      "file": "missing_scale.json",
+      "expected_code": "invalid_scale",
+      "description": "Decimal constant without an explicit scale."
+    },
+    {
+      "file": "zero_divisor.json",
+      "expected_code": "division_by_zero",
+      "description": "Zero constant divisor."
+    },
+    {
+      "file": "negative_divisor.json",
+      "expected_code": "invalid_divisor",
+      "description": "Negative constant divisor."
+    },
+    {
+      "file": "invalid_step.json",
+      "expected_code": "invalid_step",
+      "description": "Non-positive quantization step."
+    },
+    {
+      "file": "invalid_domain_reversed.json",
+      "expected_code": "invalid_domain",
+      "description": "Domain min greater than max."
+    },
+    {
+      "file": "invalid_domain_bool_bounds.json",
+      "expected_code": "invalid_domain",
+      "description": "Boolean input given numeric bounds."
+    },
+    {
+      "file": "invalid_domain_missing.json",
+      "expected_code": "invalid_domain",
+      "description": "Input without a matching domain entry."
+    },
+    {
+      "file": "duplicate_identifier.json",
+      "expected_code": "duplicate_identifier",
+      "description": "Duplicate definition identifier."
+    },
+    {
+      "file": "undefined_reference.json",
+      "expected_code": "undefined_reference",
+      "description": "Reference to an undeclared definition."
+    },
+    {
+      "file": "forward_reference.json",
+      "expected_code": "forward_reference",
+      "description": "Reference to a later definition."
+    },
+    {
+      "file": "cyclic_reference.json",
+      "expected_code": "cyclic_reference",
+      "description": "Two-definition reference cycle."
+    },
+    {
+      "file": "duplicate_json_key.json",
+      "expected_code": "duplicate_json_key",
+      "description": "Duplicate JSON object key."
+    },
+    {
+      "file": "invalid_evidence_span.json",
+      "expected_code": "invalid_span",
+      "description": "Evidence end offset beyond source length."
+    },
+    {
+      "file": "evidence_quote_mismatch.json",
+      "expected_code": "evidence_quote_mismatch",
+      "description": "Quote does not equal source[start:end]."
+    },
+    {
+      "file": "unknown_version.json",
+      "expected_code": "unknown_version",
+      "description": "Unsupported CSL version."
+    },
+    {
+      "file": "missing_required_field.json",
+      "expected_code": "missing_field",
+      "description": "Missing required top-level field."
+    },
+    {
+      "file": "invalid_observable.json",
+      "expected_code": "invalid_observable",
+      "description": "Observable is not a declared output."
+    },
+    {
+      "file": "incomplete_decisions.json",
+      "expected_code": "invalid_interpretation",
+      "description": "Interpretation does not assign every ambiguity."
+    },
+    {
+      "file": "missing_results.json",
+      "expected_code": "invalid_interpretation",
+      "description": "Interpretation does not produce every output."
+    },
+    {
+      "file": "too_many_inputs.json",
+      "expected_code": "resource_limit",
+      "description": "More than eight input declarations."
+    },
+    {
+      "file": "ast_too_deep.json",
+      "expected_code": "ast_too_deep",
+      "description": "Reference-expanded expression depth above 24."
+    },
+    {
+      "file": "ast_too_large.json",
+      "expected_code": "ast_too_large",
+      "description": "Expression bundle above 256 nodes."
+    },
+    {
+      "file": "missing_ambiguity_evidence.json",
+      "expected_code": "undefined_reference",
+      "description": "Ambiguity references undeclared evidence."
+    },
+    {
+      "file": "invalid_unit.json",
+      "expected_code": "invalid_unit",
+      "description": "Unit contains whitespace."
+    },
+    {
+      "file": "invalid_rounding_mode.json",
+      "expected_code": "invalid_rounding_mode",
+      "description": "Unsupported rounding mode."
+    },
+    {
+      "file": "out_of_safe_integer.json",
+      "expected_code": "out_of_safe_integer_range",
+      "description": "Integer outside the JSON safe range."
+    },
+    {
+      "file": "decimal_string_value.json",
+      "expected_code": "invalid_number",
+      "description": "String supplied for a scaled integer decimal value."
+    },
+    {
+      "file": "bool_with_unit.json",
+      "expected_code": "invalid_unit",
+      "description": "Boolean declaration with a unit."
+    },
+    {
+      "file": "int_with_scale.json",
+      "expected_code": "invalid_scale",
+      "description": "Integer declaration with a scale."
+    },
+    {
+      "file": "invalid_choice_option.json",
+      "expected_code": "invalid_interpretation",
+      "description": "Decision value is not one of the ambiguity options."
+    },
+    {
+      "file": "extra_output.json",
+      "expected_code": "invalid_interpretation",
+      "description": "Interpretation produces an undeclared output."
+    },
+    {
+      "file": "empty_ambiguity_evidence.json",
+      "expected_code": "invalid_ambiguity",
+      "description": "Ambiguity has an empty evidence list."
+    }
+  ]
+}

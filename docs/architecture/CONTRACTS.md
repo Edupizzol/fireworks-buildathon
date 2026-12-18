@@ -1,25 +1,362 @@
 # Shared Contracts
 
-> Status: Pending product definition and technology stack selection.
+> Status: CSL v1 contract established by CS-01. Downstream semantic validation and execution are tracked in CS-03, CS-04, CS-05, and CS-07.
 
-This document defines the shared interfaces between system components. Do not silently modify shared contracts; coordinate changes across affected areas and update this document alongside code changes.
+This document defines the shared interfaces between CounterSpec components. Do not silently modify shared contracts; coordinate changes across affected areas and update this document alongside code changes.
 
-## API Endpoints
+## 1. CSL v1 scope and ownership
 
-*Pending: HTTP/RPC endpoints, methods, paths, authentication requirements, and status codes.*
+CounterSpec Language (CSL) v1 is a bounded, pure, versioned JSON expression language for representing competing formal interpretations of natural-language software requirements. It is deliberately domain-independent: checkout, education, and employment examples all use the same envelope, types, operators, and validation rules. No execution engine may branch on a domain name, fixture name, or UI label.
 
-## Request and Response Schemas
+| Layer | Owner | Responsibility |
+| --- | --- | --- |
+| Structural contract | CS-01 (`packages/contracts/`) | Closed JSON shape, strict scalar types, discriminated AST nodes, local node invariants, reference existence/order, evidence span integrity, explicit resource limits, and deterministic JSON Schema generation. |
+| Semantic analysis | CS-04 (`apps/backend/interpretations/`) | Static type inference, unit/scale compatibility, `ite` arm compatibility, output-expression compatibility, cross-interpretation observable compatibility, source-quote intent, provenance grounding, structural deduplication, and candidate caps. |
+| Concrete execution | CS-03 (`apps/backend/engine/`) | Deterministic evaluation with exact Python integer/rational arithmetic and traces. |
+| Symbolic execution | CS-05 (`apps/backend/solver/`) | Compilation of the same typed AST to Z3, pairwise disagreement queries, domain checks, and independent replay through CS-03. |
+| Tooling and CI | CS-07 | Pinned build toolchains, backend/frontend CI jobs, and schema drift checks. |
 
-*Pending: Canonical request payloads, response shapes, and validation constraints.*
+CS-01 intentionally does not implement a type checker, interpreter, solver, LLM extraction, graph algorithm, API, or frontend. CS-04 must not redefine the models in `packages/contracts/`; it consumes them.
 
-## Shared Types
+## 2. Canonical envelope
 
-*Pending: Domain models, enums, and DTOs shared across `apps/` and `packages/contracts/`.*
+The authoritative Pydantic v2 models live in [`packages/contracts/src/counterspec_contracts/`](../../packages/contracts/src/counterspec_contracts/). The generated schemas are:
 
-## Error Handling
+- [`packages/contracts/schemas/csl-v1.schema.json`](../../packages/contracts/schemas/csl-v1.schema.json)
+- [`packages/contracts/schemas/csl-v1-provenance.schema.json`](../../packages/contracts/schemas/csl-v1-provenance.schema.json)
 
-*Pending: Standard error envelope, error codes, and client-facing vs. internal error semantics.*
+The canonical envelope has these top-level fields:
 
-## Interface Versioning
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `csl_version` | `"csl/1"` | Language and contract version. Unknown versions are rejected. |
+| `source` | string | Original requirement text, preserved exactly. |
+| `inputs` | map `name -> InputDecl` | Typed input declarations (kind, unit, scale). |
+| `domains` | map `name -> InputDomain` | Inclusive bounds for numeric inputs; `{}` for boolean inputs. Keys must match `inputs`. |
+| `outputs` | map `name -> OutputDecl` | Typed observable output declarations. |
+| `observables` | list of output names | Outputs selected for disagreement comparison. Must be unique, non-empty, and declared in `outputs`. |
+| `assumptions` | list of `Assumption` | Shared, visible assumptions. Distinct from candidate interpretations and missing facts. |
+| `source_evidence` | list of `SourceEvidence` | Exact spans in `source` with exact quotes. |
+| `definitions` | ordered list of `Definition` | Shared, acyclic named expressions. |
+| `ambiguities` | list of `Ambiguity` | Explicit interpretation choices, each with options and evidence IDs. |
+| `interpretations` | list of `Interpretation` | Candidate readings. Each assigns every ambiguity and produces every declared output. |
 
-*Pending: Strategy for backwards-compatible changes, breaking changes, and contract synchronization.*
+Every object rejects unknown fields (`additionalProperties: false`). Every model is frozen/immutable after validation. JSON object keys must be unique; duplicate keys are rejected before Pydantic sees the payload.
+
+The CS-01 contract uses the issue-aligned names above. The earlier design draft used `version`, `choices`, `branches`, and `evidence`; those map to `csl_version`, `ambiguities`, `interpretations`, and `source_evidence`. The draft's `op` discriminator is `type`, its `Decimal`/`Int`/`Bool` kinds are `decimal`/`int`/`bool`, and its `ge`/`half_away` spellings are `gte`/`HALF_UP`.
+
+## 3. Primitive types and wire representation
+
+CSL v1 has exactly three primitive kinds: `int`, `decimal`, and `bool`.
+
+### 3.1 `int`
+
+- Exact JSON integer. No floats, no strings, no booleans.
+- Must declare a non-empty `unit`.
+- Must not declare `scale`.
+- Used for exact integer quantities such as money in `USD_cent` or whole cents.
+
+### 3.2 `decimal`
+
+- Fixed-point scaled integer: an exact integer count of ticks plus a `scale` in `1..6` and a `unit`.
+- A value `n` at scale `s` represents `n / 10^s` in the declared unit. For example, `scale: 2`, `value: 697` represents `6.97`.
+- No binary floating-point arithmetic and no JSON floating-point literals are accepted anywhere in the payload.
+- Exact string rendering is available through `counterspec_contracts.format_decimal(ticks, scale)` for display/export. The wire representation remains exact integer ticks; strings are not accepted as decimal values, avoiding coercion ambiguity.
+
+### 3.3 `bool`
+
+- JSON boolean only. Must not declare a `unit` or `scale`.
+- Boolean values are never accepted where an integer is required. Python's `bool` subclassing `int` is neutralized by Pydantic strict mode and explicit checks.
+
+### 3.4 Strict numeric rules
+
+- Reject JSON floating-point literals (`1.0`, `6.97`, `1e3`) with `binary_float_literal`.
+- Reject non-finite literals (`NaN`, `Infinity`, `-Infinity`) with `binary_float_literal`.
+- Reject numeric strings (`"697"`, `"6.97"`) without coercion.
+- Reject numeric values outside the JSON safe integer range `±(2^53 - 1)` with `out_of_safe_integer_range`.
+- Reject booleans in integer positions with `invalid_type`.
+- Reject missing or malformed units and scales as described below.
+
+## 4. Units, scales, and domains
+
+- Units are identifiers matching `^[A-Za-z][A-Za-z0-9_./-]*$`, max 64 characters. Examples: `USD_cent`, `grade`, `ratio`.
+- Numeric declarations (`int`, `decimal`) require a unit. Boolean declarations must omit it.
+- `decimal` declarations require `scale` in `1..6`. `int` and `bool` declarations must omit it.
+- There is no implicit unit conversion and no implicit scale conversion. CS-04 rejects mixed kind/unit/scale operands.
+- Domain bounds are inclusive and expressed in the same representation as the input: raw integers for `int`, ticks for `decimal`. For example, `grade` scale 2 with `min: 0, max: 1000` covers `0.00` through `10.00`.
+- Boolean inputs use the implicit domain `{false, true}` and therefore use `{}` in `domains`. Numeric inputs require both `min` and `max`, with `min <= max`.
+- A numeric domain with `min == max` is valid (a single-point domain).
+- An input without a matching domain entry, an extra domain without an input, a boolean domain with bounds, or reversed bounds is rejected with `invalid_domain`.
+
+## 5. Typed AST and operator set
+
+Every expression node is a discriminated Pydantic model with a `type` field. The discriminated union is closed; an unknown `type` is rejected with `unknown_operator`. Every node rejects unknown fields. The complete v1 node set is:
+
+| `type` | Fields | Result | Structural rule |
+| --- | --- | --- | --- |
+| `const` | `kind`, `unit?`, `scale?`, `value` | `kind` | Metadata must match `kind`; value must be exact and in the safe range. |
+| `var` | `name` | declared input type | `name` must be a declared input. |
+| `ref` | `id` | referenced definition type | Must reference an earlier definition; forward references and cycles are rejected. |
+| `add` | `left`, `right` | numeric | CS-04: same kind, unit, and scale. |
+| `sub` | `left`, `right` | numeric | CS-04: same kind, unit, and scale. |
+| `mul_const` | `arg`, `factor` | same as `arg` | `factor` is a signed dimensionless exact integer. |
+| `div_const` | `arg`, `divisor`, `target_scale`, `mode` | same kind/unit as `arg`, at `target_scale` | `divisor` is a positive integer; exact quotient is rounded with `mode`. CS-04: `int` requires `target_scale: 0`; `decimal` requires `1..6`. |
+| `neg` | `arg` | numeric | CS-04: numeric `arg`. |
+| `abs` | `arg` | numeric | CS-04: numeric `arg`. |
+| `min` | `left`, `right` | numeric | CS-04: same kind, unit, and scale. |
+| `max` | `left`, `right` | numeric | CS-04: same kind, unit, and scale. |
+| `and` | `left`, `right` | bool | CS-04: both bool. |
+| `or` | `left`, `right` | bool | CS-04: both bool. |
+| `not` | `arg` | bool | CS-04: `arg` bool. |
+| `implies` | `left`, `right` | bool | CS-04: both bool; truth table `not(left) or right`. |
+| `xor` | `left`, `right` | bool | CS-04: both bool; exactly one true. |
+| `eq` | `left`, `right` | bool | CS-04: both bool, or both numeric with same kind/unit/scale. |
+| `neq` | `left`, `right` | bool | CS-04: same as `eq`. |
+| `gt`, `gte`, `lt`, `lte` | `left`, `right` | bool | CS-04: both numeric with same kind/unit/scale. |
+| `ite` | `condition`, `then_expr`, `else_expr` | arm type | CS-04: condition bool; both arms have identical kind/unit/scale (or both bool). Both arms are validated structurally. |
+| `round` | `arg`, `step`, `mode` | same numeric type | `step` positive integer ticks; `mode` one of five modes. |
+| `floor` | `arg`, `step` | same numeric type | `step` positive integer ticks; equivalent to `round(..., mode="FLOOR")`. |
+| `ceil` | `arg`, `step` | same numeric type | `step` positive integer ticks; equivalent to `round(..., mode="CEIL")`. |
+
+### 5.1 Definitions and references
+
+- `definitions` is an ordered list. A `ref` inside a definition may only name a definition that appears earlier. This makes the definition graph a DAG by construction and guarantees memoizable evaluation.
+- A `ref` inside an interpretation result may name any declared definition.
+- References to undefined IDs are rejected with `undefined_reference`. Forward references are rejected with `forward_reference`. Self-references and multi-hop cycles are rejected with `cyclic_reference`.
+- Shared definitions are evaluated once per input (memoized). Their AST nodes are counted once toward the bundle budget; reference-expanded depth is counted separately.
+
+### 5.2 Interpretation completeness
+
+- Every interpretation must assign every ambiguity exactly once, using one of that ambiguity's declared options. Missing/extra decisions or invalid options are rejected with `invalid_interpretation`.
+- Every interpretation must produce exactly the declared output names. Missing or extra results are rejected with `invalid_interpretation`.
+- Every ambiguity must cite at least one declared source-evidence ID. Undeclared evidence is rejected with `undefined_reference`.
+- `observables` selects which declared outputs are compared; it does not change the output schema shared by all interpretations. If only `displayed` is observable in the education fixture, the two branches are equivalent over the entire domain even though their `passed` outputs differ.
+
+### 5.3 CS-04 type compatibility (not duplicated by CS-01)
+
+CS-04 implements static type inference over this AST. In particular, CS-04 must reject:
+
+- binary arithmetic/comparison operands with different kinds, units, or scales;
+- boolean operators applied to non-booleans;
+- `ite` arms with different types or a non-boolean condition;
+- `div_const` target scales incompatible with the argument kind;
+- `round`/`floor`/`ceil` applied to booleans;
+- output expressions whose inferred type differs from the shared output declaration;
+- output declarations that cannot be shared across interpretations.
+
+CS-01 defines the stable error codes `invalid_type` and `incompatible_output_schema` for these diagnostics, but deliberately does not duplicate CS-04's type checker. CS-01's `invalid_type` is used for structural scalar violations such as a boolean in an integer position.
+
+## 6. Exact numerical semantics
+
+### 6.1 Exact arithmetic
+
+- All numeric values are exact integers (raw `int` or scaled `decimal` ticks). No binary floating point is used at any stage.
+- `add`, `sub`, `neg`, `abs`, `min`, and `max` operate on exact tick counts and preserve kind, unit, and scale.
+- `mul_const` multiplies exact ticks by a signed dimensionless integer `factor`. It preserves kind, unit, and scale.
+- `div_const` divides by a positive dimensionless integer `divisor` and rounds exactly once to `target_scale` using `mode`. It preserves kind and unit.
+- No variable-by-variable multiplication, variable divisor, nonlinear arithmetic, loops, recursion, mutable state, or arbitrary code execution exists in CSL v1.
+- Intermediate and final results must remain within the JSON safe integer range `±(2^53 - 1)`. CS-03/CS-05 must detect out-of-range results for the entire input domain before comparison, using conservative bounds where necessary. CS-01 rejects out-of-range literals and bounds.
+
+### 6.2 Quantization and rounding modes
+
+`round(arg, step, mode)`, `floor(arg, step)`, and `ceil(arg, step)` quantize an exact tick count `n` to a positive integer multiple `k` of ticks (`step = k`). The quantized result is `k` times the rounded exact quotient `n / k`.
+
+Let `sign(n)` be `-1` for negative `n`, `1` for positive `n`, and `0` for `n = 0`. The five modes are:
+
+| Mode | Definition | Tie behavior |
+| --- | --- | --- |
+| `HALF_UP` | nearest; `sign(n) * k * floor((2|n| + k) / (2k))` | Ties away from zero. This is the draft's `half_away`. |
+| `HALF_EVEN` | nearest; on an exact tie choose the even quotient | Ties to even. |
+| `FLOOR` | `k * floor(n / k)` | Toward negative infinity. |
+| `CEIL` | `k * ceil(n / k)` | Toward positive infinity. |
+| `TRUNCATE` | `k * trunc(n / k)` | Toward zero. |
+
+`floor(arg, step)` is exactly `round(arg, step, "FLOOR")`; `ceil(arg, step)` is exactly `round(arg, step, "CEIL")`. `TRUNCATE` is available through `round` with `mode: "TRUNCATE"`.
+
+Examples at `step = 10`:
+
+| Input ticks `n` | `HALF_UP` | `HALF_EVEN` | `FLOOR` | `CEIL` | `TRUNCATE` |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| `-15` | `-20` | `-20` | `-20` | `-10` | `-10` |
+| `-5` | `-10` | `0` | `-10` | `0` | `0` |
+| `5` | `10` | `0` | `0` | `10` | `0` |
+| `15` | `20` | `20` | `10` | `20` | `10` |
+| `25` | `30` | `20` | `20` | `30` | `20` |
+
+For `-15` ticks at step 10, the design's floor/ceil/nearest expectations are `-20`, `-10`, and `-20`, matching the table.
+
+### 6.3 `div_const` with explicit target precision
+
+`div_const` combines exact division and explicit rounding into one node, preventing bare fractional outputs and satisfying the issue requirement for an explicit target precision and rounding mode. The draft's transient exact fraction plus parent `round`/`floor`/`ceil` constraint is represented by this explicit node instead.
+
+If `arg` has scale `s` and tick count `n`, and `div_const` has positive divisor `d`, target scale `t`, and mode `m`, the exact result in target-scale ticks is:
+
+```text
+n * 10^(t - s) / d
+```
+
+Apply mode `m` to that exact rational value to obtain the integer output ticks at scale `t`. For `int` inputs, `s = t = 0`. For `decimal`, `s` and `t` are in `1..6`. The unit is preserved. No binary floating point is used, and no intermediate rounding occurs before the final mode application.
+
+Examples:
+
+- `div_const(11000, divisor=5, target_scale=0, mode="FLOOR")` on `int` cents gives `2200` cents.
+- `div_const(697, divisor=10, target_scale=1, mode="HALF_UP")` on scale-2 ticks gives exact `6.97` scale-1 ticks, which rounds to `7` ticks (`0.7`).
+- `div_const(697, divisor=10, target_scale=1, mode="FLOOR")` gives `6` ticks (`0.6`).
+
+### 6.4 Boolean and comparison semantics
+
+- `and`, `or`, `not`, `implies`, and `xor` use ordinary Boolean truth tables. `implies(a, b)` is `not(a) or b`; `xor(a, b)` is true exactly when one operand is true.
+- `eq` and `neq` compare exact tick counts for numeric operands (same kind/unit/scale required by CS-04) or Boolean values for Boolean operands.
+- `gt`, `gte`, `lt`, and `lte` compare exact numeric ticks and return Boolean values.
+- `ite` evaluates its Boolean condition and returns the selected arm; both arms must be structurally valid and, per CS-04, have identical types.
+
+### 6.5 Evaluation determinism and resource behavior
+
+- Evaluation is pure and deterministic: identical inputs and AST produce identical outputs and traces.
+- There are no loops, recursion in the expression language, mutable state, or side effects.
+- Shared definitions are memoized. No evaluator may execute arbitrary Python code or call Z3 from the concrete interpreter.
+- The starting per-request budgets are: 8 inputs, 8 outputs, 8 interpretations, 8 ambiguities, 32 assumptions, 64 evidence records, 128 definitions, 256 expression nodes across the bundle, depth 24 including references, and scale 1..6. Oversize input is rejected explicitly. The solver time budget (2 seconds total in the draft) is a CS-05 runtime configuration, not a structural field.
+
+## 7. Source evidence, assumptions, and provenance
+
+### 7.1 Source evidence
+
+`SourceEvidence` records an exact span in `source`:
+
+```json
+{"id": "limit", "start": 0, "end": 42, "quote": "Students pass with a minimum grade of 7.0."}
+```
+
+- `start` and `end` are zero-based **Unicode code point** offsets with an exclusive end. They are not UTF-8 byte offsets and not UTF-16 code units.
+- `0 <= start <= end <= len(source)` and `source[start:end] == quote` are enforced. A mismatch is `evidence_quote_mismatch`; an out-of-range or reversed span is `invalid_span`.
+- `source` is preserved exactly, including Unicode and whitespace. No normalization is performed.
+- Evidence IDs are unique. Ambiguities must cite at least one declared evidence ID.
+
+CS-01 verifies span mechanics and exact quoting. CS-04 verifies that the quoted facts actually support their normalized values; a matching substring alone cannot certify intent.
+
+### 7.2 Assumptions
+
+`Assumption` records a shared, visible assumption with `id`, `origin` (`fixture`, `source`, or `user_confirmed`), and `text`. Assumptions are separate from candidate interpretations and from missing facts. CS-04/CS-08 must not infer a missing percentage, currency, rounding method, or eligibility condition; missing facts belong in extraction diagnostics, not as invented constants.
+
+### 7.3 Provenance sidecar
+
+Live extraction may return an optional `ProvenanceSidecar` (separate from the core envelope, as proposed in the design):
+
+```json
+{
+  "csl_version": "csl/1",
+  "records": [
+    {
+      "id": "threshold_provenance",
+      "kind": "threshold",
+      "evidence_id": "limit",
+      "definition_id": "cutoff",
+      "note": "The 7.0 threshold comes from the pass rule."
+    }
+  ]
+}
+```
+
+`kind` is one of `threshold`, `rate`, `unit`, `condition`, or `assumption`. Each record must target at least one of `definition_id`, `interpretation_id` + `output`, or `ast_path`. `validate_provenance_sidecar` checks record shape, unique IDs, and, when a `Specification` is supplied, that referenced evidence, definitions, interpretations, and outputs exist. CS-04/CS-08 validate that the source fact supports the normalized value.
+
+## 8. Validation errors
+
+`validate_spec` is the authoritative CS-01 entry point. It accepts a JSON string/bytes or a mapping and raises `ContractValidationError` with one or more `ValidationIssue` objects:
+
+```json
+{
+  "error": "contract_validation_failed",
+  "issues": [
+    {
+      "code": "division_by_zero",
+      "path": "$.definitions[3].expr.then_expr.divisor",
+      "message": "divisor must be nonzero",
+      "details": {"pydantic_type": "division_by_zero"}
+    }
+  ]
+}
+```
+
+Stable error codes:
+
+| Code | Stage | Meaning |
+| --- | --- | --- |
+| `invalid_json` | CS-01 | Malformed JSON syntax. |
+| `duplicate_json_key` | CS-01 | Duplicate object key in JSON. |
+| `binary_float_literal` | CS-01 | JSON float or non-finite literal. |
+| `unknown_version` | CS-01 | Unsupported `csl_version`. |
+| `unknown_field` | CS-01 | Extra field in any object. |
+| `unknown_operator` | CS-01 | Unknown AST `type` discriminator. |
+| `missing_field` | CS-01 | Required field missing. |
+| `invalid_type` | CS-01 / CS-04 | Structural scalar type violation (e.g., bool-as-int) or semantic type error from CS-04. |
+| `invalid_number` | CS-01 | Non-integer value supplied for a numeric field. |
+| `out_of_safe_integer_range` | CS-01 | Numeric value outside `±(2^53 - 1)`. |
+| `missing_unit` | CS-01 | Numeric declaration/constant without a unit. |
+| `invalid_unit` | CS-01 | Malformed unit or unit on a boolean. |
+| `invalid_scale` | CS-01 | Missing/out-of-range scale or scale on a non-decimal. |
+| `invalid_rounding_mode` | CS-01 | Rounding mode outside the five v1 modes. |
+| `division_by_zero` | CS-01 | Zero `div_const` divisor. |
+| `invalid_divisor` | CS-01 | Negative `div_const` divisor. |
+| `invalid_step` | CS-01 | Non-positive quantization step. |
+| `invalid_domain` | CS-01 | Missing/mismatched/reversed bounds or bounds on a boolean. |
+| `duplicate_identifier` | CS-01 | Duplicate definition, evidence, ambiguity, assumption, interpretation, or provenance ID. |
+| `undefined_reference` | CS-01 | Undeclared `ref`, evidence ID, or provenance target. |
+| `undefined_input` | CS-01 | `var` names an undeclared input. |
+| `forward_reference` | CS-01 | Definition references a later definition. |
+| `cyclic_reference` | CS-01 | Reference cycle. |
+| `invalid_span` | CS-01 | Invalid evidence offsets or empty quote. |
+| `evidence_quote_mismatch` | CS-01 | Quote differs from `source[start:end]`. |
+| `invalid_observable` | CS-01 | Duplicate or undeclared observable. |
+| `invalid_ambiguity` | CS-01 | Duplicate options/evidence or empty evidence. |
+| `invalid_interpretation` | CS-01 | Missing/extra decisions, invalid option, or missing/extra results. |
+| `incompatible_output_schema` | CS-04 | Output declarations incompatible across interpretations. |
+| `resource_limit` | CS-01 | Collection/declaration count exceeds a limit. |
+| `ast_too_deep` | CS-01 | Reference-expanded depth above 24. |
+| `ast_too_large` | CS-01 | Expression bundle above 256 nodes. |
+| `invalid_provenance` | CS-01 | Provenance record lacks a valid target or pairs fields incorrectly. |
+| `invalid_contract` | CS-01 | Other structural contract violation. |
+
+Pydantic errors are translated into these codes; consumers must not parse Pydantic's native error strings.
+
+## 9. Reference fixtures and oracles
+
+All fixtures use the same CSL v1 envelope. Expected outcomes are frozen test oracles at this stage; CS-01 does not implement an evaluator.
+
+| Domain | Fixture | Oracle |
+| --- | --- | --- |
+| Education | [`tests/fixtures/csl/valid/education_grade_rounding.json`](../../tests/fixtures/csl/valid/education_grade_rounding.json) | [`tests/fixtures/csl/oracles/education_grade_rounding.json`](../../tests/fixtures/csl/oracles/education_grade_rounding.json) |
+| Checkout | [`tests/fixtures/csl/valid/checkout_discount_shipping.json`](../../tests/fixtures/csl/valid/checkout_discount_shipping.json) | [`tests/fixtures/csl/oracles/checkout_discount_shipping.json`](../../tests/fixtures/csl/oracles/checkout_discount_shipping.json) |
+| Employment | [`tests/fixtures/csl/valid/employment_overtime_weekend.json`](../../tests/fixtures/csl/valid/employment_overtime_weekend.json) | [`tests/fixtures/csl/oracles/employment_overtime_weekend.json`](../../tests/fixtures/csl/oracles/employment_overtime_weekend.json) |
+| All nodes | [`tests/fixtures/csl/valid/all_nodes.json`](../../tests/fixtures/csl/valid/all_nodes.json) | — |
+
+- **Education:** grade scale 2 in hundredths, domain `0..1000`, threshold `700` (`7.00`), display rounding step `10` (`0.10`) with `HALF_UP`. At `697` (`6.97`) both branches display `700`; branch A (`round_first`) passes and branch B (`compare_first`) fails. The disagreement set is exactly `695..699` inclusive; `694` and `700` agree. If only `displayed` is observable, the branches are equivalent over the whole domain.
+- **Checkout:** subtotal in `USD_cent` over `0..100000`, member boolean, four interpretations (additive/sequential stacking × shipping before/after discounts). At `11000` cents for a member the totals are `7700`, `8700`, `7920`, and `8920`. At `14000` cents for a member the totals are `9800`, `10800`, `10080`, and `10080`: with after-discount shipping, the larger additive discount costs `720` cents more because sequential discounts cross the free-shipping threshold.
+- **Employment:** base pay in `USD_cent` over `1..10000`, overtime and weekend booleans. At `2000` cents with both flags true, applying the weekend premium to base pay yields `3400`; applying it to pay including overtime yields `3600`. Controls: overtime only `3000`, weekend only `2400`, neither `2000`.
+- **Malformed fixtures:** [`tests/fixtures/csl/invalid/manifest.json`](../../tests/fixtures/csl/invalid/manifest.json) maps each invalid payload to its expected structured error code. These cover unknown operators/fields, floats, bool-as-int, missing units/scales, zero/negative divisors, invalid steps/domains, duplicate identifiers/keys, undefined/forward/cyclic references, bad evidence spans/quotes, unknown versions, missing fields, invalid observables/interpretations, and depth/size limits.
+
+## 10. Schema generation and test commands
+
+The committed JSON Schemas are generated from the Pydantic models, not hand-maintained. Generation sorts keys and writes UTF-8 with a trailing newline for deterministic diffs.
+
+```bash
+# Install the minimal contract package in a Python 3.12 environment
+uv sync --project packages/contracts
+
+# Regenerate committed schemas
+packages/contracts/.venv/bin/python -m counterspec_contracts
+
+# Verify committed schemas are current (suitable for CI)
+packages/contracts/.venv/bin/python -m counterspec_contracts --check
+
+# Run the contract suite
+packages/contracts/.venv/bin/pytest packages/contracts/tests
+```
+
+The JSON Schema describes structural shape and field constraints. Cross-field invariants (reference order/cycles, evidence span equality, interpretation completeness, node/depth budgets) are enforced by `validate_spec`; CI must exercise both the schema drift check and the pytest suite.
+
+## 11. Versioning and change control
+
+- `csl_version` is `"csl/1"` for this contract. Unknown versions are rejected.
+- A breaking change to fields, node semantics, rounding, units, or error codes requires a new version and coordinated updates to CS-03, CS-04, CS-05, CS-07, and fixtures.
+- Any shared-interface change must be documented here and in an ADR before downstream code depends on it.
+- CS-01 does not implement semantic type checking, concrete evaluation, Z3 compilation, graph construction, Union-Find, counterexample minimization, APIs, frontend, or inference. Those remain with their assigned issues.

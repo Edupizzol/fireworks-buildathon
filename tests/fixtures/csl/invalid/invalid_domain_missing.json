@@ -1,0 +1,561 @@
+{
+  "csl_version": "csl/1",
+  "source": "Members get an extra 10% off. All orders over $100 get 20% off and free shipping. Otherwise shipping costs $10.",
+  "inputs": {
+    "subtotal": {
+      "kind": "int",
+      "unit": "USD_cent"
+    },
+    "member": {
+      "kind": "bool"
+    }
+  },
+  "domains": {
+    "subtotal": {
+      "min": 0,
+      "max": 100000
+    }
+  },
+  "outputs": {
+    "total": {
+      "kind": "int",
+      "unit": "USD_cent"
+    },
+    "discount": {
+      "kind": "int",
+      "unit": "USD_cent"
+    },
+    "base_discount": {
+      "kind": "int",
+      "unit": "USD_cent"
+    },
+    "member_discount": {
+      "kind": "int",
+      "unit": "USD_cent"
+    },
+    "shipping": {
+      "kind": "int",
+      "unit": "USD_cent"
+    }
+  },
+  "observables": [
+    "total"
+  ],
+  "assumptions": [
+    {
+      "id": "subtotal_range",
+      "origin": "fixture",
+      "text": "Subtotal ranges from 0 through 100000 cents."
+    },
+    {
+      "id": "member_always",
+      "origin": "fixture",
+      "text": "Members receive the extra discount on every order, including below the threshold."
+    },
+    {
+      "id": "strict_threshold",
+      "origin": "fixture",
+      "text": "The 20% discount threshold is strictly greater than 10000 cents."
+    },
+    {
+      "id": "separate_floor",
+      "origin": "fixture",
+      "text": "Floor each discount separately to whole cents."
+    },
+    {
+      "id": "shipping_basis",
+      "origin": "fixture",
+      "text": "Shipping eligibility is evaluated against the chosen subtotal basis using strict greater-than."
+    },
+    {
+      "id": "shipping_fee",
+      "origin": "fixture",
+      "text": "Shipping costs 1000 cents unless eligible for free shipping."
+    }
+  ],
+  "source_evidence": [
+    {
+      "id": "member",
+      "start": 0,
+      "end": 29,
+      "quote": "Members get an extra 10% off."
+    },
+    {
+      "id": "volume",
+      "start": 30,
+      "end": 81,
+      "quote": "All orders over $100 get 20% off and free shipping."
+    },
+    {
+      "id": "shipping",
+      "start": 82,
+      "end": 111,
+      "quote": "Otherwise shipping costs $10."
+    }
+  ],
+  "definitions": [
+    {
+      "id": "zero",
+      "expr": {
+        "type": "const",
+        "kind": "int",
+        "unit": "USD_cent",
+        "value": 0
+      }
+    },
+    {
+      "id": "threshold",
+      "expr": {
+        "type": "const",
+        "kind": "int",
+        "unit": "USD_cent",
+        "value": 10000
+      }
+    },
+    {
+      "id": "shipping_fee",
+      "expr": {
+        "type": "const",
+        "kind": "int",
+        "unit": "USD_cent",
+        "value": 1000
+      }
+    },
+    {
+      "id": "base_discount",
+      "expr": {
+        "type": "ite",
+        "condition": {
+          "type": "gt",
+          "left": {
+            "type": "var",
+            "name": "subtotal"
+          },
+          "right": {
+            "type": "ref",
+            "id": "threshold"
+          }
+        },
+        "then_expr": {
+          "type": "div_const",
+          "arg": {
+            "type": "var",
+            "name": "subtotal"
+          },
+          "divisor": 5,
+          "target_scale": 0,
+          "mode": "FLOOR"
+        },
+        "else_expr": {
+          "type": "ref",
+          "id": "zero"
+        }
+      }
+    },
+    {
+      "id": "member_discount_additive",
+      "expr": {
+        "type": "ite",
+        "condition": {
+          "type": "var",
+          "name": "member"
+        },
+        "then_expr": {
+          "type": "div_const",
+          "arg": {
+            "type": "var",
+            "name": "subtotal"
+          },
+          "divisor": 10,
+          "target_scale": 0,
+          "mode": "FLOOR"
+        },
+        "else_expr": {
+          "type": "ref",
+          "id": "zero"
+        }
+      }
+    },
+    {
+      "id": "member_discount_sequential",
+      "expr": {
+        "type": "ite",
+        "condition": {
+          "type": "var",
+          "name": "member"
+        },
+        "then_expr": {
+          "type": "div_const",
+          "arg": {
+            "type": "sub",
+            "left": {
+              "type": "var",
+              "name": "subtotal"
+            },
+            "right": {
+              "type": "ref",
+              "id": "base_discount"
+            }
+          },
+          "divisor": 10,
+          "target_scale": 0,
+          "mode": "FLOOR"
+        },
+        "else_expr": {
+          "type": "ref",
+          "id": "zero"
+        }
+      }
+    },
+    {
+      "id": "discount_additive",
+      "expr": {
+        "type": "add",
+        "left": {
+          "type": "ref",
+          "id": "base_discount"
+        },
+        "right": {
+          "type": "ref",
+          "id": "member_discount_additive"
+        }
+      }
+    },
+    {
+      "id": "discount_sequential",
+      "expr": {
+        "type": "add",
+        "left": {
+          "type": "ref",
+          "id": "base_discount"
+        },
+        "right": {
+          "type": "ref",
+          "id": "member_discount_sequential"
+        }
+      }
+    },
+    {
+      "id": "net_additive",
+      "expr": {
+        "type": "sub",
+        "left": {
+          "type": "var",
+          "name": "subtotal"
+        },
+        "right": {
+          "type": "ref",
+          "id": "discount_additive"
+        }
+      }
+    },
+    {
+      "id": "net_sequential",
+      "expr": {
+        "type": "sub",
+        "left": {
+          "type": "var",
+          "name": "subtotal"
+        },
+        "right": {
+          "type": "ref",
+          "id": "discount_sequential"
+        }
+      }
+    },
+    {
+      "id": "free_shipping_before",
+      "expr": {
+        "type": "gt",
+        "left": {
+          "type": "var",
+          "name": "subtotal"
+        },
+        "right": {
+          "type": "ref",
+          "id": "threshold"
+        }
+      }
+    },
+    {
+      "id": "free_shipping_after_additive",
+      "expr": {
+        "type": "gt",
+        "left": {
+          "type": "ref",
+          "id": "net_additive"
+        },
+        "right": {
+          "type": "ref",
+          "id": "threshold"
+        }
+      }
+    },
+    {
+      "id": "free_shipping_after_sequential",
+      "expr": {
+        "type": "gt",
+        "left": {
+          "type": "ref",
+          "id": "net_sequential"
+        },
+        "right": {
+          "type": "ref",
+          "id": "threshold"
+        }
+      }
+    },
+    {
+      "id": "shipping_before",
+      "expr": {
+        "type": "ite",
+        "condition": {
+          "type": "ref",
+          "id": "free_shipping_before"
+        },
+        "then_expr": {
+          "type": "ref",
+          "id": "zero"
+        },
+        "else_expr": {
+          "type": "ref",
+          "id": "shipping_fee"
+        }
+      }
+    },
+    {
+      "id": "shipping_after_additive",
+      "expr": {
+        "type": "ite",
+        "condition": {
+          "type": "ref",
+          "id": "free_shipping_after_additive"
+        },
+        "then_expr": {
+          "type": "ref",
+          "id": "zero"
+        },
+        "else_expr": {
+          "type": "ref",
+          "id": "shipping_fee"
+        }
+      }
+    },
+    {
+      "id": "shipping_after_sequential",
+      "expr": {
+        "type": "ite",
+        "condition": {
+          "type": "ref",
+          "id": "free_shipping_after_sequential"
+        },
+        "then_expr": {
+          "type": "ref",
+          "id": "zero"
+        },
+        "else_expr": {
+          "type": "ref",
+          "id": "shipping_fee"
+        }
+      }
+    },
+    {
+      "id": "total_additive_before",
+      "expr": {
+        "type": "add",
+        "left": {
+          "type": "ref",
+          "id": "net_additive"
+        },
+        "right": {
+          "type": "ref",
+          "id": "shipping_before"
+        }
+      }
+    },
+    {
+      "id": "total_additive_after",
+      "expr": {
+        "type": "add",
+        "left": {
+          "type": "ref",
+          "id": "net_additive"
+        },
+        "right": {
+          "type": "ref",
+          "id": "shipping_after_additive"
+        }
+      }
+    },
+    {
+      "id": "total_sequential_before",
+      "expr": {
+        "type": "add",
+        "left": {
+          "type": "ref",
+          "id": "net_sequential"
+        },
+        "right": {
+          "type": "ref",
+          "id": "shipping_before"
+        }
+      }
+    },
+    {
+      "id": "total_sequential_after",
+      "expr": {
+        "type": "add",
+        "left": {
+          "type": "ref",
+          "id": "net_sequential"
+        },
+        "right": {
+          "type": "ref",
+          "id": "shipping_after_sequential"
+        }
+      }
+    }
+  ],
+  "ambiguities": [
+    {
+      "id": "stacking",
+      "options": [
+        "additive",
+        "sequential"
+      ],
+      "evidence": [
+        "member",
+        "volume"
+      ]
+    },
+    {
+      "id": "shipping_timing",
+      "options": [
+        "before_discounts",
+        "after_discounts"
+      ],
+      "evidence": [
+        "volume",
+        "shipping"
+      ]
+    }
+  ],
+  "interpretations": [
+    {
+      "id": "additive_before",
+      "decisions": {
+        "stacking": "additive",
+        "shipping_timing": "before_discounts"
+      },
+      "results": {
+        "total": {
+          "type": "ref",
+          "id": "total_additive_before"
+        },
+        "discount": {
+          "type": "ref",
+          "id": "discount_additive"
+        },
+        "base_discount": {
+          "type": "ref",
+          "id": "base_discount"
+        },
+        "member_discount": {
+          "type": "ref",
+          "id": "member_discount_additive"
+        },
+        "shipping": {
+          "type": "ref",
+          "id": "shipping_before"
+        }
+      }
+    },
+    {
+      "id": "additive_after",
+      "decisions": {
+        "stacking": "additive",
+        "shipping_timing": "after_discounts"
+      },
+      "results": {
+        "total": {
+          "type": "ref",
+          "id": "total_additive_after"
+        },
+        "discount": {
+          "type": "ref",
+          "id": "discount_additive"
+        },
+        "base_discount": {
+          "type": "ref",
+          "id": "base_discount"
+        },
+        "member_discount": {
+          "type": "ref",
+          "id": "member_discount_additive"
+        },
+        "shipping": {
+          "type": "ref",
+          "id": "shipping_after_additive"
+        }
+      }
+    },
+    {
+      "id": "sequential_before",
+      "decisions": {
+        "stacking": "sequential",
+        "shipping_timing": "before_discounts"
+      },
+      "results": {
+        "total": {
+          "type": "ref",
+          "id": "total_sequential_before"
+        },
+        "discount": {
+          "type": "ref",
+          "id": "discount_sequential"
+        },
+        "base_discount": {
+          "type": "ref",
+          "id": "base_discount"
+        },
+        "member_discount": {
+          "type": "ref",
+          "id": "member_discount_sequential"
+        },
+        "shipping": {
+          "type": "ref",
+          "id": "shipping_before"
+        }
+      }
+    },
+    {
+      "id": "sequential_after",
+      "decisions": {
+        "stacking": "sequential",
+        "shipping_timing": "after_discounts"
+      },
+      "results": {
+        "total": {
+          "type": "ref",
+          "id": "total_sequential_after"
+        },
+        "discount": {
+          "type": "ref",
+          "id": "discount_sequential"
+        },
+        "base_discount": {
+          "type": "ref",
+          "id": "base_discount"
+        },
+        "member_discount": {
+          "type": "ref",
+          "id": "member_discount_sequential"
+        },
+        "shipping": {
+          "type": "ref",
+          "id": "shipping_after_sequential"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,5688 @@
+{
+  "$defs": {
+    "AbsExpr": {
+      "additionalProperties": false,
+      "properties": {
+        "arg": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Arg"
+        },
+        "type": {
+          "const": "abs",
+          "default": "abs",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "arg"
+      ],
+      "title": "AbsExpr",
+      "type": "object"
+    },
+    "AddExpr": {
+      "additionalProperties": false,
+      "properties": {
+        "left": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Left"
+        },
+        "right": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Right"
+        },
+        "type": {
+          "const": "add",
+          "default": "add",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "left",
+        "right"
+      ],
+      "title": "AddExpr",
+      "type": "object"
+    },
+    "Ambiguity": {
+      "additionalProperties": false,
+      "description": "An explicit interpretation choice backed by source evidence.",
+      "properties": {
+        "evidence": {
+          "items": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+            "type": "string"
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "options": {
+          "items": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 2,
+          "title": "Options",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "options",
+        "evidence"
+      ],
+      "title": "Ambiguity",
+      "type": "object"
+    },
+    "AndExpr": {
+      "additionalProperties": false,
+      "properties": {
+        "left": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Left"
+        },
+        "right": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Right"
+        },
+        "type": {
+          "const": "and",
+          "default": "and",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "left",
+        "right"
+      ],
+      "title": "AndExpr",
+      "type": "object"
+    },
+    "Assumption": {
+      "additionalProperties": false,
+      "description": "A shared, visible assumption; distinct from a candidate interpretation.",
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "fixture",
+            "source",
+            "user_confirmed"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "origin",
+        "text"
+      ],
+      "title": "Assumption",
+      "type": "object"
+    },
+    "CeilExpr": {
+      "additionalProperties": false,
+      "properties": {
+        "arg": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Arg"
+        },
+        "step": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Step",
+          "type": "integer"
+        },
+        "type": {
+          "const": "ceil",
+          "default": "ceil",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "arg",
+        "step"
+      ],
+      "title": "CeilExpr",
+      "type": "object"
+    },
+    "ConstExpr": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "int",
+            "decimal",
+            "bool"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "scale": {
+          "anyOf": [
+            {
+              "maximum": 6,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scale"
+        },
+        "type": {
+          "const": "const",
+          "default": "const",
+          "title": "Type",
+          "type": "string"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[A-Za-z][A-Za-z0-9_./-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "maximum": 9007199254740991,
+              "minimum": -9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "kind",
+        "value"
+      ],
+      "title": "ConstExpr",
+      "type": "object"
+    },
+    "Definition": {
+      "additionalProperties": false,
+      "description": "A named, immutable expression definition shared by all interpretations.",
+      "properties": {
+        "expr": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Expr"
+        },
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "expr"
+      ],
+      "title": "Definition",
+      "type": "object"
+    },
+    "DivConstExpr": {
+      "additionalProperties": false,
+      "properties": {
+        "arg": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Arg"
+        },
+        "divisor": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Divisor",
+          "type": "integer"
+        },
+        "mode": {
+          "enum": [
+            "HALF_UP",
+            "HALF_EVEN",
+            "FLOOR",
+            "CEIL",
+            "TRUNCATE"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "target_scale": {
+          "maximum": 6,
+          "minimum": 0,
+          "title": "Target Scale",
+          "type": "integer"
+        },
+        "type": {
+          "const": "div_const",
+          "default": "div_const",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "arg",
+        "divisor",
+        "target_scale",
+        "mode"
+      ],
+      "title": "DivConstExpr",
+      "type": "object"
+    },
+    "EqExpr": {
+      "additionalProperties": false,
+      "properties": {
+        "left": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Left"
+        },
+        "right": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Right"
+        },
+        "type": {
+          "const": "eq",
+          "default": "eq",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "left",
+        "right"
+      ],
+      "title": "EqExpr",
+      "type": "object"
+    },
+    "FloorExpr": {
+      "additionalProperties": false,
+      "properties": {
+        "arg": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Arg"
+        },
+        "step": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Step",
+          "type": "integer"
+        },
+        "type": {
+          "const": "floor",
+          "default": "floor",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "arg",
+        "step"
+      ],
+      "title": "FloorExpr",
+      "type": "object"
+    },
+    "GtExpr": {
+      "additionalProperties": false,
+      "properties": {
+        "left": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Left"
+        },
+        "right": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Right"
+        },
+        "type": {
+          "const": "gt",
+          "default": "gt",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "left",
+        "right"
+      ],
+      "title": "GtExpr",
+      "type": "object"
+    },
+    "GteExpr": {
+      "additionalProperties": false,
+      "properties": {
+        "left": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Left"
+        },
+        "right": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Right"
+        },
+        "type": {
+          "const": "gte",
+          "default": "gte",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "left",
+        "right"
+      ],
+      "title": "GteExpr",
+      "type": "object"
+    },
+    "ImpliesExpr": {
+      "additionalProperties": false,
+      "properties": {
+        "left": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Left"
+        },
+        "right": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Right"
+        },
+        "type": {
+          "const": "implies",
+          "default": "implies",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "left",
+        "right"
+      ],
+      "title": "ImpliesExpr",
+      "type": "object"
+    },
+    "InputDecl": {
+      "additionalProperties": false,
+      "description": "A typed, unit-aware input variable declaration.\n\nBounds live in the top-level ``domains`` map so declarations and domains\nremain separately inspectable by semantic validation (CS-04).",
+      "properties": {
+        "kind": {
+          "enum": [
+            "int",
+            "decimal",
+            "bool"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "scale": {
+          "anyOf": [
+            {
+              "maximum": 6,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scale"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[A-Za-z][A-Za-z0-9_./-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "InputDecl",
+      "type": "object"
+    },
+    "InputDomain": {
+      "additionalProperties": false,
+      "description": "Bounded numeric domain, or an empty object for a boolean input.\n\nNumeric bounds are inclusive and expressed in the same representation as\nthe input: raw integers for ``int`` and scaled ticks for ``decimal``.\nBoolean inputs use the implicit domain ``{false, true}`` and therefore\nomit both bounds.",
+      "properties": {
+        "max": {
+          "anyOf": [
+            {
+              "maximum": 9007199254740991,
+              "minimum": -9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max"
+        },
+        "min": {
+          "anyOf": [
+            {
+              "maximum": 9007199254740991,
+              "minimum": -9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min"
+        }
+      },
+      "title": "InputDomain",
+      "type": "object"
+    },
+    "Interpretation": {
+      "additionalProperties": false,
+      "description": "One candidate formal reading of the shared specification.",
+      "properties": {
+        "decisions": {
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9_.-]*$": {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+              "type": "string"
+            }
+          },
+          "propertyNames": {
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "title": "Decisions",
+          "type": "object"
+        },
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "results": {
+          "minProperties": 1,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9_.-]*$": {
+              "discriminator": {
+                "mapping": {
+                  "abs": "#/$defs/AbsExpr",
+                  "add": "#/$defs/AddExpr",
+                  "and": "#/$defs/AndExpr",
+                  "ceil": "#/$defs/CeilExpr",
+                  "const": "#/$defs/ConstExpr",
+                  "div_const": "#/$defs/DivConstExpr",
+                  "eq": "#/$defs/EqExpr",
+                  "floor": "#/$defs/FloorExpr",
+                  "gt": "#/$defs/GtExpr",
+                  "gte": "#/$defs/GteExpr",
+                  "implies": "#/$defs/ImpliesExpr",
+                  "ite": "#/$defs/IteExpr",
+                  "lt": "#/$defs/LtExpr",
+                  "lte": "#/$defs/LteExpr",
+                  "max": "#/$defs/MaxExpr",
+                  "min": "#/$defs/MinExpr",
+                  "mul_const": "#/$defs/MulConstExpr",
+                  "neg": "#/$defs/NegExpr",
+                  "neq": "#/$defs/NeqExpr",
+                  "not": "#/$defs/NotExpr",
+                  "or": "#/$defs/OrExpr",
+                  "ref": "#/$defs/RefExpr",
+                  "round": "#/$defs/RoundExpr",
+                  "sub": "#/$defs/SubExpr",
+                  "var": "#/$defs/VarExpr",
+                  "xor": "#/$defs/XorExpr"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/ConstExpr"
+                },
+                {
+                  "$ref": "#/$defs/VarExpr"
+                },
+                {
+                  "$ref": "#/$defs/RefExpr"
+                },
+                {
+                  "$ref": "#/$defs/NegExpr"
+                },
+                {
+                  "$ref": "#/$defs/AbsExpr"
+                },
+                {
+                  "$ref": "#/$defs/NotExpr"
+                },
+                {
+                  "$ref": "#/$defs/MulConstExpr"
+                },
+                {
+                  "$ref": "#/$defs/DivConstExpr"
+                },
+                {
+                  "$ref": "#/$defs/RoundExpr"
+                },
+                {
+                  "$ref": "#/$defs/FloorExpr"
+                },
+                {
+                  "$ref": "#/$defs/CeilExpr"
+                },
+                {
+                  "$ref": "#/$defs/AddExpr"
+                },
+                {
+                  "$ref": "#/$defs/SubExpr"
+                },
+                {
+                  "$ref": "#/$defs/MinExpr"
+                },
+                {
+                  "$ref": "#/$defs/MaxExpr"
+                },
+                {
+                  "$ref": "#/$defs/AndExpr"
+                },
+                {
+                  "$ref": "#/$defs/OrExpr"
+                },
+                {
+                  "$ref": "#/$defs/ImpliesExpr"
+                },
+                {
+                  "$ref": "#/$defs/XorExpr"
+                },
+                {
+                  "$ref": "#/$defs/EqExpr"
+                },
+                {
+                  "$ref": "#/$defs/NeqExpr"
+                },
+                {
+                  "$ref": "#/$defs/GtExpr"
+                },
+                {
+                  "$ref": "#/$defs/GteExpr"
+                },
+                {
+                  "$ref": "#/$defs/LtExpr"
+                },
+                {
+                  "$ref": "#/$defs/LteExpr"
+                },
+                {
+                  "$ref": "#/$defs/IteExpr"
+                }
+              ]
+            }
+          },
+          "propertyNames": {
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "title": "Results",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "results"
+      ],
+      "title": "Interpretation",
+      "type": "object"
+    },
+    "IteExpr": {
+      "additionalProperties": false,
+      "properties": {
+        "condition": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Condition"
+        },
+        "else_expr": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Else Expr"
+        },
+        "then_expr": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Then Expr"
+        },
+        "type": {
+          "const": "ite",
+          "default": "ite",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "condition",
+        "then_expr",
+        "else_expr"
+      ],
+      "title": "IteExpr",
+      "type": "object"
+    },
+    "LtExpr": {
+      "additionalProperties": false,
+      "properties": {
+        "left": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Left"
+        },
+        "right": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Right"
+        },
+        "type": {
+          "const": "lt",
+          "default": "lt",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "left",
+        "right"
+      ],
+      "title": "LtExpr",
+      "type": "object"
+    },
+    "LteExpr": {
+      "additionalProperties": false,
+      "properties": {
+        "left": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Left"
+        },
+        "right": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Right"
+        },
+        "type": {
+          "const": "lte",
+          "default": "lte",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "left",
+        "right"
+      ],
+      "title": "LteExpr",
+      "type": "object"
+    },
+    "MaxExpr": {
+      "additionalProperties": false,
+      "properties": {
+        "left": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Left"
+        },
+        "right": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Right"
+        },
+        "type": {
+          "const": "max",
+          "default": "max",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "left",
+        "right"
+      ],
+      "title": "MaxExpr",
+      "type": "object"
+    },
+    "MinExpr": {
+      "additionalProperties": false,
+      "properties": {
+        "left": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Left"
+        },
+        "right": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Right"
+        },
+        "type": {
+          "const": "min",
+          "default": "min",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "left",
+        "right"
+      ],
+      "title": "MinExpr",
+      "type": "object"
+    },
+    "MulConstExpr": {
+      "additionalProperties": false,
+      "properties": {
+        "arg": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Arg"
+        },
+        "factor": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "title": "Factor",
+          "type": "integer"
+        },
+        "type": {
+          "const": "mul_const",
+          "default": "mul_const",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "arg",
+        "factor"
+      ],
+      "title": "MulConstExpr",
+      "type": "object"
+    },
+    "NegExpr": {
+      "additionalProperties": false,
+      "properties": {
+        "arg": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Arg"
+        },
+        "type": {
+          "const": "neg",
+          "default": "neg",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "arg"
+      ],
+      "title": "NegExpr",
+      "type": "object"
+    },
+    "NeqExpr": {
+      "additionalProperties": false,
+      "properties": {
+        "left": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Left"
+        },
+        "right": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Right"
+        },
+        "type": {
+          "const": "neq",
+          "default": "neq",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "left",
+        "right"
+      ],
+      "title": "NeqExpr",
+      "type": "object"
+    },
+    "NotExpr": {
+      "additionalProperties": false,
+      "properties": {
+        "arg": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Arg"
+        },
+        "type": {
+          "const": "not",
+          "default": "not",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "arg"
+      ],
+      "title": "NotExpr",
+      "type": "object"
+    },
+    "OrExpr": {
+      "additionalProperties": false,
+      "properties": {
+        "left": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Left"
+        },
+        "right": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Right"
+        },
+        "type": {
+          "const": "or",
+          "default": "or",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "left",
+        "right"
+      ],
+      "title": "OrExpr",
+      "type": "object"
+    },
+    "OutputDecl": {
+      "additionalProperties": false,
+      "description": "A typed, unit-aware observable output declaration.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "int",
+            "decimal",
+            "bool"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "scale": {
+          "anyOf": [
+            {
+              "maximum": 6,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scale"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[A-Za-z][A-Za-z0-9_./-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "OutputDecl",
+      "type": "object"
+    },
+    "RefExpr": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "ref",
+          "default": "ref",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "RefExpr",
+      "type": "object"
+    },
+    "RoundExpr": {
+      "additionalProperties": false,
+      "properties": {
+        "arg": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Arg"
+        },
+        "mode": {
+          "enum": [
+            "HALF_UP",
+            "HALF_EVEN",
+            "FLOOR",
+            "CEIL",
+            "TRUNCATE"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "step": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Step",
+          "type": "integer"
+        },
+        "type": {
+          "const": "round",
+          "default": "round",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "arg",
+        "step",
+        "mode"
+      ],
+      "title": "RoundExpr",
+      "type": "object"
+    },
+    "SourceEvidence": {
+      "additionalProperties": false,
+      "description": "An exact span in the original source text.\n\n``start`` and ``end`` are zero-based Unicode code point offsets with an\nexclusive end. ``quote`` must equal ``source[start:end]`` exactly.",
+      "properties": {
+        "end": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "End",
+          "type": "integer"
+        },
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "quote": {
+          "maxLength": 10000,
+          "minLength": 1,
+          "title": "Quote",
+          "type": "string"
+        },
+        "start": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Start",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "start",
+        "end",
+        "quote"
+      ],
+      "title": "SourceEvidence",
+      "type": "object"
+    },
+    "SubExpr": {
+      "additionalProperties": false,
+      "properties": {
+        "left": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Left"
+        },
+        "right": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Right"
+        },
+        "type": {
+          "const": "sub",
+          "default": "sub",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "left",
+        "right"
+      ],
+      "title": "SubExpr",
+      "type": "object"
+    },
+    "VarExpr": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "type": {
+          "const": "var",
+          "default": "var",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "VarExpr",
+      "type": "object"
+    },
+    "XorExpr": {
+      "additionalProperties": false,
+      "properties": {
+        "left": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Left"
+        },
+        "right": {
+          "discriminator": {
+            "mapping": {
+              "abs": "#/$defs/AbsExpr",
+              "add": "#/$defs/AddExpr",
+              "and": "#/$defs/AndExpr",
+              "ceil": "#/$defs/CeilExpr",
+              "const": "#/$defs/ConstExpr",
+              "div_const": "#/$defs/DivConstExpr",
+              "eq": "#/$defs/EqExpr",
+              "floor": "#/$defs/FloorExpr",
+              "gt": "#/$defs/GtExpr",
+              "gte": "#/$defs/GteExpr",
+              "implies": "#/$defs/ImpliesExpr",
+              "ite": "#/$defs/IteExpr",
+              "lt": "#/$defs/LtExpr",
+              "lte": "#/$defs/LteExpr",
+              "max": "#/$defs/MaxExpr",
+              "min": "#/$defs/MinExpr",
+              "mul_const": "#/$defs/MulConstExpr",
+              "neg": "#/$defs/NegExpr",
+              "neq": "#/$defs/NeqExpr",
+              "not": "#/$defs/NotExpr",
+              "or": "#/$defs/OrExpr",
+              "ref": "#/$defs/RefExpr",
+              "round": "#/$defs/RoundExpr",
+              "sub": "#/$defs/SubExpr",
+              "var": "#/$defs/VarExpr",
+              "xor": "#/$defs/XorExpr"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConstExpr"
+            },
+            {
+              "$ref": "#/$defs/VarExpr"
+            },
+            {
+              "$ref": "#/$defs/RefExpr"
+            },
+            {
+              "$ref": "#/$defs/NegExpr"
+            },
+            {
+              "$ref": "#/$defs/AbsExpr"
+            },
+            {
+              "$ref": "#/$defs/NotExpr"
+            },
+            {
+              "$ref": "#/$defs/MulConstExpr"
+            },
+            {
+              "$ref": "#/$defs/DivConstExpr"
+            },
+            {
+              "$ref": "#/$defs/RoundExpr"
+            },
+            {
+              "$ref": "#/$defs/FloorExpr"
+            },
+            {
+              "$ref": "#/$defs/CeilExpr"
+            },
+            {
+              "$ref": "#/$defs/AddExpr"
+            },
+            {
+              "$ref": "#/$defs/SubExpr"
+            },
+            {
+              "$ref": "#/$defs/MinExpr"
+            },
+            {
+              "$ref": "#/$defs/MaxExpr"
+            },
+            {
+              "$ref": "#/$defs/AndExpr"
+            },
+            {
+              "$ref": "#/$defs/OrExpr"
+            },
+            {
+              "$ref": "#/$defs/ImpliesExpr"
+            },
+            {
+              "$ref": "#/$defs/XorExpr"
+            },
+            {
+              "$ref": "#/$defs/EqExpr"
+            },
+            {
+              "$ref": "#/$defs/NeqExpr"
+            },
+            {
+              "$ref": "#/$defs/GtExpr"
+            },
+            {
+              "$ref": "#/$defs/GteExpr"
+            },
+            {
+              "$ref": "#/$defs/LtExpr"
+            },
+            {
+              "$ref": "#/$defs/LteExpr"
+            },
+            {
+              "$ref": "#/$defs/IteExpr"
+            }
+          ],
+          "title": "Right"
+        },
+        "type": {
+          "const": "xor",
+          "default": "xor",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "left",
+        "right"
+      ],
+      "title": "XorExpr",
+      "type": "object"
+    }
+  },
+  "$id": "https://counterspec.dev/schemas/csl-v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Closed, versioned CSL v1 envelope. Structural shape is described here; cross-field invariants are enforced by counterspec_contracts.validate_spec.",
+  "properties": {
+    "ambiguities": {
+      "items": {
+        "$ref": "#/$defs/Ambiguity"
+      },
+      "maxItems": 8,
+      "title": "Ambiguities",
+      "type": "array"
+    },
+    "assumptions": {
+      "items": {
+        "$ref": "#/$defs/Assumption"
+      },
+      "maxItems": 32,
+      "title": "Assumptions",
+      "type": "array"
+    },
+    "csl_version": {
+      "const": "csl/1",
+      "title": "Csl Version",
+      "type": "string"
+    },
+    "definitions": {
+      "items": {
+        "$ref": "#/$defs/Definition"
+      },
+      "maxItems": 128,
+      "title": "Definitions",
+      "type": "array"
+    },
+    "domains": {
+      "maxProperties": 8,
+      "minProperties": 1,
+      "patternProperties": {
+        "^[A-Za-z][A-Za-z0-9_.-]*$": {
+          "$ref": "#/$defs/InputDomain"
+        }
+      },
+      "propertyNames": {
+        "maxLength": 64,
+        "minLength": 1
+      },
+      "title": "Domains",
+      "type": "object"
+    },
+    "inputs": {
+      "maxProperties": 8,
+      "minProperties": 1,
+      "patternProperties": {
+        "^[A-Za-z][A-Za-z0-9_.-]*$": {
+          "$ref": "#/$defs/InputDecl"
+        }
+      },
+      "propertyNames": {
+        "maxLength": 64,
+        "minLength": 1
+      },
+      "title": "Inputs",
+      "type": "object"
+    },
+    "interpretations": {
+      "items": {
+        "$ref": "#/$defs/Interpretation"
+      },
+      "maxItems": 8,
+      "minItems": 1,
+      "title": "Interpretations",
+      "type": "array"
+    },
+    "observables": {
+      "items": {
+        "maxLength": 64,
+        "minLength": 1,
+        "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+        "type": "string"
+      },
+      "maxItems": 8,
+      "minItems": 1,
+      "title": "Observables",
+      "type": "array"
+    },
+    "outputs": {
+      "maxProperties": 8,
+      "minProperties": 1,
+      "patternProperties": {
+        "^[A-Za-z][A-Za-z0-9_.-]*$": {
+          "$ref": "#/$defs/OutputDecl"
+        }
+      },
+      "propertyNames": {
+        "maxLength": 64,
+        "minLength": 1
+      },
+      "title": "Outputs",
+      "type": "object"
+    },
+    "source": {
+      "maxLength": 10000,
+      "minLength": 1,
+      "title": "Source",
+      "type": "string"
+    },
+    "source_evidence": {
+      "items": {
+        "$ref": "#/$defs/SourceEvidence"
+      },
+      "maxItems": 64,
+      "title": "Source Evidence",
+      "type": "array"
+    }
+  },
+  "required": [
+    "csl_version",
+    "source",
+    "inputs",
+    "domains",
+    "outputs",
+    "observables",
+    "assumptions",
+    "source_evidence",
+    "definitions",
+    "ambiguities",
+    "interpretations"
+  ],
+  "title": "CounterSpec Language v1 Specification",
+  "type": "object"
+}

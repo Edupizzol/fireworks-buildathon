@@ -1,0 +1,252 @@
+{
+  "csl_version": "csl/1",
+  "source": "Students pass with a minimum grade of 7.0. Grades are rounded to one decimal place.",
+  "inputs": {
+    "grade": {
+      "kind": "decimal",
+      "unit": "grade",
+      "scale": 2
+    }
+  },
+  "domains": {
+    "grade": {
+      "min": 0,
+      "max": 1000
+    }
+  },
+  "outputs": {
+    "result": {
+      "kind": "int",
+      "unit": "USD_cent"
+    },
+    "passed": {
+      "kind": "bool"
+    }
+  },
+  "observables": [
+    "result"
+  ],
+  "assumptions": [
+    {
+      "id": "grade_domain",
+      "origin": "fixture",
+      "text": "Grades range from 0 through 10 in hundredths."
+    },
+    {
+      "id": "ties",
+      "origin": "fixture",
+      "text": "Round nearest, breaking ties away from zero."
+    }
+  ],
+  "source_evidence": [
+    {
+      "id": "limit",
+      "start": 0,
+      "end": 42,
+      "quote": "Students pass with a minimum grade of 7.0."
+    },
+    {
+      "id": "rounding",
+      "start": 43,
+      "end": 83,
+      "quote": "Grades are rounded to one decimal place."
+    }
+  ],
+  "definitions": [
+    {
+      "id": "d0",
+      "expr": {
+        "type": "const",
+        "kind": "int",
+        "unit": "USD_cent",
+        "value": 1
+      }
+    },
+    {
+      "id": "d1",
+      "expr": {
+        "type": "ref",
+        "id": "d0"
+      }
+    },
+    {
+      "id": "d2",
+      "expr": {
+        "type": "ref",
+        "id": "d1"
+      }
+    },
+    {
+      "id": "d3",
+      "expr": {
+        "type": "ref",
+        "id": "d2"
+      }
+    },
+    {
+      "id": "d4",
+      "expr": {
+        "type": "ref",
+        "id": "d3"
+      }
+    },
+    {
+      "id": "d5",
+      "expr": {
+        "type": "ref",
+        "id": "d4"
+      }
+    },
+    {
+      "id": "d6",
+      "expr": {
+        "type": "ref",
+        "id": "d5"
+      }
+    },
+    {
+      "id": "d7",
+      "expr": {
+        "type": "ref",
+        "id": "d6"
+      }
+    },
+    {
+      "id": "d8",
+      "expr": {
+        "type": "ref",
+        "id": "d7"
+      }
+    },
+    {
+      "id": "d9",
+      "expr": {
+        "type": "ref",
+        "id": "d8"
+      }
+    },
+    {
+      "id": "d10",
+      "expr": {
+        "type": "ref",
+        "id": "d9"
+      }
+    },
+    {
+      "id": "d11",
+      "expr": {
+        "type": "ref",
+        "id": "d10"
+      }
+    },
+    {
+      "id": "d12",
+      "expr": {
+        "type": "ref",
+        "id": "d11"
+      }
+    },
+    {
+      "id": "d13",
+      "expr": {
+        "type": "ref",
+        "id": "d12"
+      }
+    },
+    {
+      "id": "d14",
+      "expr": {
+        "type": "ref",
+        "id": "d13"
+      }
+    },
+    {
+      "id": "d15",
+      "expr": {
+        "type": "ref",
+        "id": "d14"
+      }
+    },
+    {
+      "id": "d16",
+      "expr": {
+        "type": "ref",
+        "id": "d15"
+      }
+    },
+    {
+      "id": "d17",
+      "expr": {
+        "type": "ref",
+        "id": "d16"
+      }
+    },
+    {
+      "id": "d18",
+      "expr": {
+        "type": "ref",
+        "id": "d17"
+      }
+    },
+    {
+      "id": "d19",
+      "expr": {
+        "type": "ref",
+        "id": "d18"
+      }
+    },
+    {
+      "id": "d20",
+      "expr": {
+        "type": "ref",
+        "id": "d19"
+      }
+    },
+    {
+      "id": "d21",
+      "expr": {
+        "type": "ref",
+        "id": "d20"
+      }
+    },
+    {
+      "id": "d22",
+      "expr": {
+        "type": "ref",
+        "id": "d21"
+      }
+    },
+    {
+      "id": "d23",
+      "expr": {
+        "type": "ref",
+        "id": "d22"
+      }
+    },
+    {
+      "id": "d24",
+      "expr": {
+        "type": "ref",
+        "id": "d23"
+      }
+    }
+  ],
+  "ambiguities": [],
+  "interpretations": [
+    {
+      "id": "A",
+      "decisions": {},
+      "results": {
+        "result": {
+          "type": "ref",
+          "id": "d24"
+        },
+        "passed": {
+          "type": "const",
+          "kind": "bool",
+          "value": true
+        }
+      }
+    }
+  ]
+}

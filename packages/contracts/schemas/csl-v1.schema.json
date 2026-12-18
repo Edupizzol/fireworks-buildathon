@@ -119,12 +119,12 @@
         },
         "type": {
           "const": "abs",
-          "default": "abs",
           "title": "Type",
           "type": "string"
         }
       },
       "required": [
+        "type",
         "arg"
       ],
       "title": "AbsExpr",
@@ -363,12 +363,12 @@
         },
         "type": {
           "const": "add",
-          "default": "add",
           "title": "Type",
           "type": "string"
         }
       },
       "required": [
+        "type",
         "left",
         "right"
       ],
@@ -652,12 +652,12 @@
         },
         "type": {
           "const": "and",
-          "default": "and",
           "title": "Type",
           "type": "string"
         }
       },
       "required": [
+        "type",
         "left",
         "right"
       ],
@@ -824,12 +824,12 @@
         },
         "type": {
           "const": "ceil",
-          "default": "ceil",
           "title": "Type",
           "type": "string"
         }
       },
       "required": [
+        "type",
         "arg",
         "step"
       ],
@@ -864,7 +864,6 @@
         },
         "type": {
           "const": "const",
-          "default": "const",
           "title": "Type",
           "type": "string"
         },
@@ -898,6 +897,7 @@
         }
       },
       "required": [
+        "type",
         "kind",
         "value"
       ],
@@ -1179,12 +1179,12 @@
         },
         "type": {
           "const": "div_const",
-          "default": "div_const",
           "title": "Type",
           "type": "string"
         }
       },
       "required": [
+        "type",
         "arg",
         "divisor",
         "target_scale",
@@ -1426,12 +1426,12 @@
         },
         "type": {
           "const": "eq",
-          "default": "eq",
           "title": "Type",
           "type": "string"
         }
       },
       "required": [
+        "type",
         "left",
         "right"
       ],
@@ -1563,12 +1563,12 @@
         },
         "type": {
           "const": "floor",
-          "default": "floor",
           "title": "Type",
           "type": "string"
         }
       },
       "required": [
+        "type",
         "arg",
         "step"
       ],
@@ -1808,12 +1808,12 @@
         },
         "type": {
           "const": "gt",
-          "default": "gt",
           "title": "Type",
           "type": "string"
         }
       },
       "required": [
+        "type",
         "left",
         "right"
       ],
@@ -2053,12 +2053,12 @@
         },
         "type": {
           "const": "gte",
-          "default": "gte",
           "title": "Type",
           "type": "string"
         }
       },
       "required": [
+        "type",
         "left",
         "right"
       ],
@@ -2298,12 +2298,12 @@
         },
         "type": {
           "const": "implies",
-          "default": "implies",
           "title": "Type",
           "type": "string"
         }
       },
       "required": [
+        "type",
         "left",
         "right"
       ],
@@ -2410,7 +2410,9 @@
           },
           "propertyNames": {
             "maxLength": 64,
-            "minLength": 1
+            "minLength": 1,
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]*(?![\\s\\S])",
+            "type": "string"
           },
           "title": "Decisions",
           "type": "object"
@@ -2541,7 +2543,9 @@
           },
           "propertyNames": {
             "maxLength": 64,
-            "minLength": 1
+            "minLength": 1,
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]*(?![\\s\\S])",
+            "type": "string"
           },
           "title": "Results",
           "type": "object"
@@ -2901,12 +2905,12 @@
         },
         "type": {
           "const": "ite",
-          "default": "ite",
           "title": "Type",
           "type": "string"
         }
       },
       "required": [
+        "type",
         "condition",
         "then_expr",
         "else_expr"
@@ -3147,12 +3151,12 @@
         },
         "type": {
           "const": "lt",
-          "default": "lt",
           "title": "Type",
           "type": "string"
         }
       },
       "required": [
+        "type",
         "left",
         "right"
       ],
@@ -3392,12 +3396,12 @@
         },
         "type": {
           "const": "lte",
-          "default": "lte",
           "title": "Type",
           "type": "string"
         }
       },
       "required": [
+        "type",
         "left",
         "right"
       ],
@@ -3637,12 +3641,12 @@
         },
         "type": {
           "const": "max",
-          "default": "max",
           "title": "Type",
           "type": "string"
         }
       },
       "required": [
+        "type",
         "left",
         "right"
       ],
@@ -3882,12 +3886,12 @@
         },
         "type": {
           "const": "min",
-          "default": "min",
           "title": "Type",
           "type": "string"
         }
       },
       "required": [
+        "type",
         "left",
         "right"
       ],
@@ -4019,12 +4023,12 @@
         },
         "type": {
           "const": "mul_const",
-          "default": "mul_const",
           "title": "Type",
           "type": "string"
         }
       },
       "required": [
+        "type",
         "arg",
         "factor"
       ],
@@ -4150,12 +4154,12 @@
         },
         "type": {
           "const": "neg",
-          "default": "neg",
           "title": "Type",
           "type": "string"
         }
       },
       "required": [
+        "type",
         "arg"
       ],
       "title": "NegExpr",
@@ -4394,12 +4398,12 @@
         },
         "type": {
           "const": "neq",
-          "default": "neq",
           "title": "Type",
           "type": "string"
         }
       },
       "required": [
+        "type",
         "left",
         "right"
       ],
@@ -4525,12 +4529,12 @@
         },
         "type": {
           "const": "not",
-          "default": "not",
           "title": "Type",
           "type": "string"
         }
       },
       "required": [
+        "type",
         "arg"
       ],
       "title": "NotExpr",
@@ -4769,12 +4773,12 @@
         },
         "type": {
           "const": "or",
-          "default": "or",
           "title": "Type",
           "type": "string"
         }
       },
       "required": [
+        "type",
         "left",
         "right"
       ],
@@ -4842,12 +4846,12 @@
         },
         "type": {
           "const": "ref",
-          "default": "ref",
           "title": "Type",
           "type": "string"
         }
       },
       "required": [
+        "type",
         "id"
       ],
       "title": "RefExpr",
@@ -4989,12 +4993,12 @@
         },
         "type": {
           "const": "round",
-          "default": "round",
           "title": "Type",
           "type": "string"
         }
       },
       "required": [
+        "type",
         "arg",
         "step",
         "mode"
@@ -5274,12 +5278,12 @@
         },
         "type": {
           "const": "sub",
-          "default": "sub",
           "title": "Type",
           "type": "string"
         }
       },
       "required": [
+        "type",
         "left",
         "right"
       ],
@@ -5298,12 +5302,12 @@
         },
         "type": {
           "const": "var",
-          "default": "var",
           "title": "Type",
           "type": "string"
         }
       },
       "required": [
+        "type",
         "name"
       ],
       "title": "VarExpr",
@@ -5542,12 +5546,12 @@
         },
         "type": {
           "const": "xor",
-          "default": "xor",
           "title": "Type",
           "type": "string"
         }
       },
       "required": [
+        "type",
         "left",
         "right"
       ],
@@ -5599,7 +5603,9 @@
       },
       "propertyNames": {
         "maxLength": 64,
-        "minLength": 1
+        "minLength": 1,
+        "pattern": "^[A-Za-z][A-Za-z0-9_.-]*(?![\\s\\S])",
+        "type": "string"
       },
       "title": "Domains",
       "type": "object"
@@ -5614,7 +5620,9 @@
       },
       "propertyNames": {
         "maxLength": 64,
-        "minLength": 1
+        "minLength": 1,
+        "pattern": "^[A-Za-z][A-Za-z0-9_.-]*(?![\\s\\S])",
+        "type": "string"
       },
       "title": "Inputs",
       "type": "object"
@@ -5650,7 +5658,9 @@
       },
       "propertyNames": {
         "maxLength": 64,
-        "minLength": 1
+        "minLength": 1,
+        "pattern": "^[A-Za-z][A-Za-z0-9_.-]*(?![\\s\\S])",
+        "type": "string"
       },
       "title": "Outputs",
       "type": "object"

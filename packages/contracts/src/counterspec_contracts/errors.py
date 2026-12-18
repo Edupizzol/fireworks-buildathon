@@ -67,6 +67,10 @@ class ValidationIssue(BaseModel):
         return self.model_dump(mode="json")
 
 
+def make_issue(code: ErrorCode, path: str, message: str, **details: Any) -> ValidationIssue:
+    return ValidationIssue(code=code, path=path, message=message, details=details)
+
+
 class ContractValidationError(ValueError):
     """Raised when a CSL payload fails structural contract validation."""
 
@@ -110,6 +114,8 @@ def issue_from_pydantic(error: ErrorDetails) -> ValidationIssue:
     msg = str(error.get("msg", "invalid value"))
     ctx = dict(error.get("ctx") or {})
     last = _last_loc(loc)
+    if isinstance(issue := ctx.get("contract_issue"), ValidationIssue):
+        return issue
 
     # Custom errors raised by our model validators use the ErrorCode value as
     # their Pydantic error type.
@@ -124,7 +130,8 @@ def issue_from_pydantic(error: ErrorDetails) -> ValidationIssue:
         elif err_type == "missing":
             code = ErrorCode.MISSING_FIELD
         elif err_type in {"union_tag_invalid", "union_tag_not_found"}:
-            code = ErrorCode.UNKNOWN_OPERATOR
+            code = ErrorCode.MISSING_FIELD if err_type == "union_tag_not_found" else ErrorCode.UNKNOWN_OPERATOR
+            loc += ("type",)
         elif err_type == "literal_error":
             if last == "csl_version":
                 code = ErrorCode.UNKNOWN_VERSION

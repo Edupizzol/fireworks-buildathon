@@ -25,7 +25,7 @@ def test_education_fixture_contract_shape() -> None:
     assert spec.domains["grade"].max == 1000
     assert spec.outputs["displayed"].kind == "decimal"
     assert spec.outputs["passed"].kind == "bool"
-    assert spec.observables == ["displayed", "passed"]
+    assert spec.observables == ("displayed", "passed")
     assert [item.id for item in spec.ambiguities] == ["timing"]
     assert [item.id for item in spec.interpretations] == ["A", "B"]
     assert spec.interpretations[0].decisions == {"timing": "round_first"}
@@ -68,7 +68,7 @@ def test_checkout_fixture_has_four_canonical_interpretations() -> None:
     assert spec.domains["member"].min is None
     assert spec.domains["member"].max is None
     assert set(spec.outputs) == {"total", "discount", "base_discount", "member_discount", "shipping"}
-    assert spec.observables == ["total"]
+    assert spec.observables == ("total",)
     assert [item.id for item in spec.interpretations] == [
         "additive_before",
         "additive_after",
@@ -117,7 +117,7 @@ def test_employment_fixture_and_oracle_match_approved_example() -> None:
     assert spec.domains["base_pay"].max == 10000
     assert spec.inputs["overtime"].kind == "bool"
     assert spec.inputs["weekend"].kind == "bool"
-    assert spec.observables == ["total_pay"]
+    assert spec.observables == ("total_pay",)
     assert [item.id for item in spec.interpretations] == ["base_basis", "overtime_basis"]
 
     oracle = _load_oracle("employment_overtime_weekend.json")

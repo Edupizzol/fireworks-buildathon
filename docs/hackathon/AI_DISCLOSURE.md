@@ -23,3 +23,5 @@ Team HackatonBug uses AI coding assistants transparently during the Fireworks Ul
 ## Ongoing Log
 
 Add new rows to the table above (or append task entries below) as development progresses.
+
+- **CS-01 contract hardening:** Codex assisted with the review fixes, regression tests, and contract documentation. Nexus routing for this follow-up has not been independently verified; the original session snapshot is unchanged.

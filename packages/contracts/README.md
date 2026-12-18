@@ -40,3 +40,8 @@ spec = validate_spec(json_text)  # returns Specification or raises ContractValid
 ```
 
 `validate_spec` is the authoritative structural validation entry point. It parses JSON with duplicate-key and float-literal rejection, applies strict Pydantic validation, and then enforces cross-field invariants and resource limits. CS-04 owns semantic type checking and cross-interpretation output compatibility; see [CONTRACTS.md](../../docs/architecture/CONTRACTS.md).
+
+Validated collections are tuples and read-only mappings in Python. Use
+`Specification.to_json()` for sorted-key serialization with the existing JSON
+array/object shapes. For raw JSON, use the CSL document entry points so lexical
+checks run before Pydantic validation.

@@ -16,7 +16,7 @@ CounterSpec Language (CSL) v1 is a bounded, pure, versioned JSON expression lang
 | Symbolic execution | CS-05 (`apps/backend/solver/`) | Compilation of the same typed AST to Z3, pairwise disagreement queries, domain checks, and independent replay through CS-03. |
 | Tooling and CI | CS-07 | Pinned build toolchains, backend/frontend CI jobs, and schema drift checks. |
 
-CS-01 intentionally does not implement a type checker, interpreter, solver, LLM extraction, graph algorithm, API, or frontend. CS-04 must not redefine the models in `packages/contracts/`; it consumes them.
+CS-01 intentionally does not implement a type checker, interpreter, solver, LLM extraction, graph algorithm, API, or frontend. CS-04 reuses the contract models and structural validation without redefining them. It deduplicates and selects candidates before constructing the final bounded `Specification`, and reports any truncation to its caller. CS-01 rejects an oversized final bundle; it does not silently select candidates.
 
 ## 2. Canonical envelope
 
@@ -41,7 +41,9 @@ The canonical envelope has these top-level fields:
 | `ambiguities` | list of `Ambiguity` | Explicit interpretation choices, each with options and evidence IDs. |
 | `interpretations` | list of `Interpretation` | Candidate readings. Each assigns every ambiguity and produces every declared output. |
 
-Every object rejects unknown fields (`additionalProperties: false`). Every model is frozen/immutable after validation. JSON object keys must be unique; duplicate keys are rejected before Pydantic sees the payload.
+Record objects reject unknown fields (`additionalProperties: false`). Maps such as `inputs` and `results` instead validate every property name against `Identifier`: an ASCII letter followed by zero or more ASCII letters, digits, underscores, periods, or hyphens, at most 64 characters total. The schema expresses this via `propertyNames`.
+
+Validated document models are frozen; nested collections are tuples and read-only mappings in Python, serialized as ordinary JSON arrays and objects. Use `Specification.to_json()` for canonical output: it sorts keys recursively, escapes non-ASCII characters, omits optional null fields, and preserves array order and each expression's operand positions. For a fixed `indent` setting, mapping insertion order does not affect the output. This is structural canonicalization, not proof of semantic equivalence.
 
 The CS-01 contract uses the issue-aligned names above. The earlier design draft used `version`, `choices`, `branches`, and `evidence`; those map to `csl_version`, `ambiguities`, `interpretations`, and `source_evidence`. The draft's `op` discriminator is `type`, its `Decimal`/`Int`/`Bool` kinds are `decimal`/`int`/`bool`, and its `ge`/`half_away` spellings are `gte`/`HALF_UP`.
 
@@ -90,7 +92,7 @@ CSL v1 has exactly three primitive kinds: `int`, `decimal`, and `bool`.
 
 ## 5. Typed AST and operator set
 
-Every expression node is a discriminated Pydantic model with a `type` field. The discriminated union is closed; an unknown `type` is rejected with `unknown_operator`. Every node rejects unknown fields. The complete v1 node set is:
+Every expression node is a discriminated Pydantic model with a required `type` field. The discriminated union is closed: absence is `missing_field`; a present unsupported discriminator is `unknown_operator`. Every node rejects unknown fields. The complete v1 node set is:
 
 | `type` | Fields | Result | Structural rule |
 | --- | --- | --- | --- |
@@ -123,7 +125,7 @@ Every expression node is a discriminated Pydantic model with a `type` field. The
 - `definitions` is an ordered list. A `ref` inside a definition may only name a definition that appears earlier. This makes the definition graph a DAG by construction and guarantees memoizable evaluation.
 - A `ref` inside an interpretation result may name any declared definition.
 - References to undefined IDs are rejected with `undefined_reference`. Forward references are rejected with `forward_reference`. Self-references and multi-hop cycles are rejected with `cyclic_reference`.
-- Shared definitions are evaluated once per input (memoized). Their AST nodes are counted once toward the bundle budget; reference-expanded depth is counted separately.
+- Shared definitions are evaluated on demand when a reachable `ref` is evaluated; memoize demanded definitions per input. Their AST nodes are counted once toward the bundle budget; reference-expanded depth is counted separately.
 
 ### 5.2 Interpretation completeness
 
@@ -155,7 +157,7 @@ CS-01 defines the stable error codes `invalid_type` and `incompatible_output_sch
 - `mul_const` multiplies exact ticks by a signed dimensionless integer `factor`. It preserves kind, unit, and scale.
 - `div_const` divides by a positive dimensionless integer `divisor` and rounds exactly once to `target_scale` using `mode`. It preserves kind and unit.
 - No variable-by-variable multiplication, variable divisor, nonlinear arithmetic, loops, recursion, mutable state, or arbitrary code execution exists in CSL v1.
-- Intermediate and final results must remain within the JSON safe integer range `±(2^53 - 1)`. CS-03/CS-05 must detect out-of-range results for the entire input domain before comparison, using conservative bounds where necessary. CS-01 rejects out-of-range literals and bounds.
+- CS-01 rejects out-of-range literals and bounds. Computed values are subject to the execution-path rules in §6.6.
 
 ### 6.2 Quantization and rounding modes
 
@@ -205,7 +207,7 @@ Examples:
 
 ### 6.4 Boolean and comparison semantics
 
-- `and`, `or`, `not`, `implies`, and `xor` use ordinary Boolean truth tables. `implies(a, b)` is `not(a) or b`; `xor(a, b)` is true exactly when one operand is true.
+- `and`, `or`, `not`, `implies`, and `xor` use ordinary Boolean truth tables on evaluated values. `implies` is false only for true implying false; `xor` is true exactly when one operand is true. Evaluation order and short-circuiting are defined in §6.6.
 - `eq` and `neq` compare exact tick counts for numeric operands (same kind/unit/scale required by CS-04) or Boolean values for Boolean operands.
 - `gt`, `gte`, `lt`, and `lte` compare exact numeric ticks and return Boolean values.
 - `ite` evaluates its Boolean condition and returns the selected arm; both arms must be structurally valid and, per CS-04, have identical types.
@@ -215,7 +217,25 @@ Examples:
 - Evaluation is pure and deterministic: identical inputs and AST produce identical outputs and traces.
 - There are no loops, recursion in the expression language, mutable state, or side effects.
 - Shared definitions are memoized. No evaluator may execute arbitrary Python code or call Z3 from the concrete interpreter.
-- The starting per-request budgets are: 8 inputs, 8 outputs, 8 interpretations, 8 ambiguities, 32 assumptions, 64 evidence records, 128 definitions, 256 expression nodes across the bundle, depth 24 including references, and scale 1..6. Oversize input is rejected explicitly. The solver time budget (2 seconds total in the draft) is a CS-05 runtime configuration, not a structural field.
+- The starting per-request budgets are: 8 inputs, 8 outputs, 8 interpretations, 8 ambiguities, 32 assumptions, 64 evidence records, 128 definitions, 256 expression nodes across the bundle, depth 24 including references, and scale 1..6. The strict JSON document decoder allows at most 64 open object/array levels (root counts as one), separate from the reference-expanded AST limit. Source text and evidence quotes are limited to 10,000 Unicode code points each, assumption text and provenance notes to 2,000 code points each, identifiers and units to 64 characters each, and provenance sidecars to 256 records. Oversize input is rejected explicitly. The solver time budget (2 seconds total in the draft) is a CS-05 runtime configuration, not a structural field.
+
+### 6.6 Reachability and numerical safety
+
+- **Static validation is unconditional.** CS-01 checks structure, and CS-04 checks types, in every definition and both arms/operands even when they cannot execute for any permitted input. In particular, a malformed literal or a non-Boolean guard in dead code still fails validation.
+- **Runtime evaluation follows the actual path.** For `ite`, evaluate the condition first, then only the selected arm. For `and`, evaluate the left operand first and evaluate the right only if the left is true. For `or`, evaluate the left first and evaluate the right only if the left is false. Other binary operators, including `implies` and `xor`, demand both operands. A shared definition is not evaluated solely because it was declared; it must be reached through a `ref`.
+- **Overflow is a runtime failure, not a value.** For any permitted input and interpretation, every evaluated numeric AST node result, intermediate or final, must lie in `[-M, M]`, where `M = 2^53 - 1`. This applies to every declared output; selecting observables changes comparison, not the output contract. Internal exact arithmetic used *within* one node (e.g. a rational numerator in `div_const`) is not a separate AST node result. Do not wrap, saturate, or discard a reachable failure because a later result would fit. Unexecuted arithmetic does not cause runtime overflow.
+- **Domain-wide safety must be established before claiming equivalence.** CS-03 detects overflow on concrete executed paths. CS-05 must check for reachable overflow across the permitted domain, using guards derived from successful preceding evaluations and the actual branch/short-circuit conditions. For example, an `ite` arm's guard includes its parent's reachability and the corresponding value of the condition; a demanded definition inherits the disjunction of the reachability conditions of its references. An unsafe guard that can be reached proves a numerical failure, not a normal output disagreement. A sound proof that no such guard can be reached establishes safety. If the check is inconclusive, report numerical safety as unproven; do not claim safety or semantic equivalence, even if a separate output comparison is unsatisfiable.
+
+Examples use compatible integer units, with `M` as above and `x` bounded to `[0, 1]`:
+
+| Expression | Runtime result |
+| --- | --- |
+| `ite(false, add(M, 1), 0)` | Returns `0`; the addition is unreachable. |
+| `sub(add(M, 1), 1)` | Fails at the inner addition, even though the exact mathematical final value would fit. |
+| `ite(gt(x, 0), ite(eq(x, 1), add(M, 1), 0), 0)` | Returns `0` at `x = 0`. At `x = 1`, both guards select the overflowing arm; the domain is not numerically safe. |
+| `and(false, gt(add(M, 1), 0))` / `or(true, gt(add(M, 1), 0))` | Return `false` and `true`, respectively, without executing the addition. Changing the left operand to require the right operand makes the overflow reachable. |
+
+These are execution requirements for CS-03/CS-05, not runtime checks implemented by CS-01.
 
 ## 7. Source evidence, assumptions, and provenance
 
@@ -261,7 +281,9 @@ Live extraction may return an optional `ProvenanceSidecar` (separate from the co
 
 ## 8. Validation errors
 
-`validate_spec` is the authoritative CS-01 entry point. It accepts a JSON string/bytes or a mapping and raises `ContractValidationError` with one or more `ValidationIssue` objects:
+`validate_spec` and `validate_provenance_sidecar` accept UTF-8 JSON text/bytes or decoded mappings and raise `ContractValidationError` with `ValidationIssue` records. `Specification.from_json` uses the same decoder and validator. The `Specification` model itself enforces bundle invariants, including through normal Pydantic construction, `model_validate`, and `TypeAdapter` validation. Direct model APIs report model validation failures as Pydantic `ValidationError`; the direct document `model_validate_json` methods use the strict decoder and report its failures as `ContractValidationError`. To enforce JSON lexical rules (such as duplicate keys), pass raw JSON through a CSL document decoder; an already decoded mapping or Pydantic's generic JSON adapter cannot recover lexical information it has discarded. Trusted-data APIs such as `model_construct` and `model_copy(update=...)` are not validation entry points.
+
+Example structured rejection:
 
 ```json
 {
@@ -281,7 +303,7 @@ Stable error codes:
 
 | Code | Stage | Meaning |
 | --- | --- | --- |
-| `invalid_json` | CS-01 | Malformed JSON syntax. |
+| `invalid_json` | CS-01 | Invalid UTF-8 bytes or malformed JSON syntax. |
 | `duplicate_json_key` | CS-01 | Duplicate object key in JSON. |
 | `binary_float_literal` | CS-01 | JSON float or non-finite literal. |
 | `unknown_version` | CS-01 | Unsupported `csl_version`. |
@@ -310,13 +332,13 @@ Stable error codes:
 | `invalid_ambiguity` | CS-01 | Duplicate options/evidence or empty evidence. |
 | `invalid_interpretation` | CS-01 | Missing/extra decisions, invalid option, or missing/extra results. |
 | `incompatible_output_schema` | CS-04 | Output declarations incompatible across interpretations. |
-| `resource_limit` | CS-01 | Collection/declaration count exceeds a limit. |
+| `resource_limit` | CS-01 | JSON nesting or collection/declaration count exceeds a limit. |
 | `ast_too_deep` | CS-01 | Reference-expanded depth above 24. |
 | `ast_too_large` | CS-01 | Expression bundle above 256 nodes. |
 | `invalid_provenance` | CS-01 | Provenance record lacks a valid target or pairs fields incorrectly. |
 | `invalid_contract` | CS-01 | Other structural contract violation. |
 
-Pydantic errors are translated into these codes; consumers must not parse Pydantic's native error strings.
+Pydantic errors are translated into these codes; consumers must not parse Pydantic's native error strings. For integer fields, validate scalar type first (a Boolean is not an integer), then the JSON safe range, then field-specific restrictions (e.g. positive divisor/step or valid scale/span), then cross-field rules. Thus an unsafe domain bound reports `out_of_safe_integer_range`, not `invalid_domain`; a reversed pair of safe bounds reports `invalid_domain`. A safe zero divisor reports `division_by_zero`. Before conversion the JSON decoder rejects integer literals with more than 16 digits (excluding the sign) with `out_of_safe_integer_range` at `$`; shorter tokens are converted with bounded work so typed validation can report the field path. Decoder errors precede model validation.
 
 ## 9. Reference fixtures and oracles
 
@@ -357,6 +379,6 @@ The JSON Schema describes structural shape and field constraints. Cross-field in
 ## 11. Versioning and change control
 
 - `csl_version` is `"csl/1"` for this contract. Unknown versions are rejected.
-- A breaking change to fields, node semantics, rounding, units, or error codes requires a new version and coordinated updates to CS-03, CS-04, CS-05, CS-07, and fixtures.
+- A breaking change to fields, node semantics, rounding, units, or error codes requires a new version once the v1 contract is published, and coordinated updates to CS-03, CS-04, CS-05, CS-07, and fixtures.
 - Any shared-interface change must be documented here and in an ADR before downstream code depends on it.
 - CS-01 does not implement semantic type checking, concrete evaluation, Z3 compilation, graph construction, Union-Find, counterexample minimization, APIs, frontend, or inference. Those remain with their assigned issues.

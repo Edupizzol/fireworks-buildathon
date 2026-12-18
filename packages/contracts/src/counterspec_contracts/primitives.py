@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from pydantic import Field, StringConstraints
+from pydantic import BeforeValidator, Field, StringConstraints
+from pydantic_core import PydanticCustomError
 
+from .errors import ErrorCode
 from .limits import (
     MAX_IDENTIFIER_LENGTH,
     MAX_SAFE_INT,
@@ -16,11 +18,23 @@ from .limits import (
 
 PrimitiveKind = Literal["int", "decimal", "bool"]
 
-SafeInt = Annotated[int, Field(strict=True, ge=MIN_SAFE_INT, le=MAX_SAFE_INT)]
-NonNegativeSafeInt = Annotated[int, Field(strict=True, ge=0, le=MAX_SAFE_INT)]
-Scale = Annotated[int, Field(strict=True, ge=1, le=MAX_SCALE)]
-TargetScale = Annotated[int, Field(strict=True, ge=0, le=MAX_SCALE)]
-PositiveSafeInt = Annotated[int, Field(strict=True, ge=1, le=MAX_SAFE_INT)]
+
+def check_safe_integer(value: object) -> object:
+    # Leave strict type validation to Pydantic; never classify bool as an integer.
+    if isinstance(value, int) and not isinstance(value, bool) and not MIN_SAFE_INT <= value <= MAX_SAFE_INT:
+        raise PydanticCustomError(
+            ErrorCode.OUT_OF_SAFE_INTEGER_RANGE.value,
+            f"integer must be within +/-{MAX_SAFE_INT}",
+        )
+    return value
+
+
+_SafeRange = BeforeValidator(check_safe_integer)
+SafeInt = Annotated[int, Field(strict=True, ge=MIN_SAFE_INT, le=MAX_SAFE_INT), _SafeRange]
+NonNegativeSafeInt = Annotated[int, Field(strict=True, ge=0, le=MAX_SAFE_INT), _SafeRange]
+Scale = Annotated[int, Field(strict=True, ge=1, le=MAX_SCALE), _SafeRange]
+TargetScale = Annotated[int, Field(strict=True, ge=0, le=MAX_SCALE), _SafeRange]
+PositiveSafeInt = Annotated[int, Field(strict=True, ge=1, le=MAX_SAFE_INT), _SafeRange]
 
 Identifier = Annotated[
     str,

@@ -13,7 +13,6 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator, 
 from pydantic_core import PydanticCustomError
 
 from .errors import ErrorCode
-from .limits import MAX_SAFE_INT, MIN_SAFE_INT
 from .primitives import (
     Identifier,
     PositiveSafeInt,
@@ -23,6 +22,7 @@ from .primitives import (
     Scale,
     TargetScale,
     Unit,
+    check_safe_integer,
 )
 
 
@@ -31,7 +31,7 @@ class _Node(BaseModel):
 
 
 class ConstExpr(_Node):
-    type: Literal["const"] = "const"
+    type: Literal["const"]
     kind: PrimitiveKind
     unit: Unit | None = None
     scale: Scale | None = None
@@ -59,11 +59,7 @@ class ConstExpr(_Node):
                     ErrorCode.INVALID_NUMBER.value,
                     f"{kind} constants require an exact integer value, not {type(value).__name__}",
                 )
-            if value < MIN_SAFE_INT or value > MAX_SAFE_INT:
-                raise PydanticCustomError(
-                    ErrorCode.OUT_OF_SAFE_INTEGER_RANGE.value,
-                    f"constant value must be within +/-{MAX_SAFE_INT}",
-                )
+            check_safe_integer(value)
         return value
 
     @model_validator(mode="after")
@@ -90,38 +86,38 @@ class ConstExpr(_Node):
 
 
 class VarExpr(_Node):
-    type: Literal["var"] = "var"
+    type: Literal["var"]
     name: Identifier
 
 
 class RefExpr(_Node):
-    type: Literal["ref"] = "ref"
+    type: Literal["ref"]
     id: Identifier
 
 
 class NegExpr(_Node):
-    type: Literal["neg"] = "neg"
+    type: Literal["neg"]
     arg: "Expr"
 
 
 class AbsExpr(_Node):
-    type: Literal["abs"] = "abs"
+    type: Literal["abs"]
     arg: "Expr"
 
 
 class NotExpr(_Node):
-    type: Literal["not"] = "not"
+    type: Literal["not"]
     arg: "Expr"
 
 
 class MulConstExpr(_Node):
-    type: Literal["mul_const"] = "mul_const"
+    type: Literal["mul_const"]
     arg: "Expr"
     factor: SafeInt
 
 
 class DivConstExpr(_Node):
-    type: Literal["div_const"] = "div_const"
+    type: Literal["div_const"]
     arg: "Expr"
     divisor: PositiveSafeInt
     target_scale: TargetScale
@@ -130,6 +126,7 @@ class DivConstExpr(_Node):
     @field_validator("divisor", mode="before")
     @classmethod
     def _check_divisor(cls, value: object) -> object:
+        check_safe_integer(value)
         if isinstance(value, bool) or not isinstance(value, int):
             return value
         if value == 0:
@@ -140,110 +137,110 @@ class DivConstExpr(_Node):
 
 
 class RoundExpr(_Node):
-    type: Literal["round"] = "round"
+    type: Literal["round"]
     arg: "Expr"
     step: PositiveSafeInt
     mode: RoundingMode
 
 
 class FloorExpr(_Node):
-    type: Literal["floor"] = "floor"
+    type: Literal["floor"]
     arg: "Expr"
     step: PositiveSafeInt
 
 
 class CeilExpr(_Node):
-    type: Literal["ceil"] = "ceil"
+    type: Literal["ceil"]
     arg: "Expr"
     step: PositiveSafeInt
 
 
 class AddExpr(_Node):
-    type: Literal["add"] = "add"
+    type: Literal["add"]
     left: "Expr"
     right: "Expr"
 
 
 class SubExpr(_Node):
-    type: Literal["sub"] = "sub"
+    type: Literal["sub"]
     left: "Expr"
     right: "Expr"
 
 
 class MinExpr(_Node):
-    type: Literal["min"] = "min"
+    type: Literal["min"]
     left: "Expr"
     right: "Expr"
 
 
 class MaxExpr(_Node):
-    type: Literal["max"] = "max"
+    type: Literal["max"]
     left: "Expr"
     right: "Expr"
 
 
 class AndExpr(_Node):
-    type: Literal["and"] = "and"
+    type: Literal["and"]
     left: "Expr"
     right: "Expr"
 
 
 class OrExpr(_Node):
-    type: Literal["or"] = "or"
+    type: Literal["or"]
     left: "Expr"
     right: "Expr"
 
 
 class ImpliesExpr(_Node):
-    type: Literal["implies"] = "implies"
+    type: Literal["implies"]
     left: "Expr"
     right: "Expr"
 
 
 class XorExpr(_Node):
-    type: Literal["xor"] = "xor"
+    type: Literal["xor"]
     left: "Expr"
     right: "Expr"
 
 
 class EqExpr(_Node):
-    type: Literal["eq"] = "eq"
+    type: Literal["eq"]
     left: "Expr"
     right: "Expr"
 
 
 class NeqExpr(_Node):
-    type: Literal["neq"] = "neq"
+    type: Literal["neq"]
     left: "Expr"
     right: "Expr"
 
 
 class GtExpr(_Node):
-    type: Literal["gt"] = "gt"
+    type: Literal["gt"]
     left: "Expr"
     right: "Expr"
 
 
 class GteExpr(_Node):
-    type: Literal["gte"] = "gte"
+    type: Literal["gte"]
     left: "Expr"
     right: "Expr"
 
 
 class LtExpr(_Node):
-    type: Literal["lt"] = "lt"
+    type: Literal["lt"]
     left: "Expr"
     right: "Expr"
 
 
 class LteExpr(_Node):
-    type: Literal["lte"] = "lte"
+    type: Literal["lte"]
     left: "Expr"
     right: "Expr"
 
 
 class IteExpr(_Node):
-    type: Literal["ite"] = "ite"
+    type: Literal["ite"]
     condition: "Expr"
     then_expr: "Expr"
     else_expr: "Expr"

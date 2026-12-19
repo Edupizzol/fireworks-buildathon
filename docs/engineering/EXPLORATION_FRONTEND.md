@@ -20,11 +20,17 @@ The static CS-06 workbench lives in `apps/frontend/src/components/`. Components 
 | `RequirementText` | `source`, `source_evidence`, `ambiguities`; optional `selectedEvidenceId`/`onSelectEvidence` and `presentation`. Spans use Unicode code points. |
 | `InterpretationCards` | `specification`, `selectedId`, `onSelect` (wire to `actions.selectCandidate`); optional `comparison`, `viableIds` from `state.acceptedClarification`, `presentation`. |
 | `BranchExplorer` | `specification`, `selectedId`, `onSelect`; optional `comparison`, `presentation`. |
-| `CounterexamplePanel` | `specification`, `inputs`, `evaluations`, `differingObservables`, `observables`; optional `minimized`, `equivalentScope`, case controls, `presentation`. |
-| `ObservableResults` | `specification`, `evaluations` (one or more, e.g. `state.evaluation.result.evaluation` or a witness pair), `selectedId`, `onSelect`, `observables`; optional `presentation`. |
+| `CounterexamplePanel` | `specification`, `inputs`, `evaluations`, `differingObservables`, `observables`; optional `minimized`, `equivalentScope`, case controls, `presentation`, `disagreementSummary`. Renders the hero comparison: question, readable inputs, one outcome per interpretation, verdict and case switcher. |
+| `ObservableResults` | `specification`, `evaluations` (one or more, e.g. `state.evaluation.result.evaluation` or a witness pair), `selectedId`, `onSelect`, `observables`; optional `presentation`. One table of every output (compared first) by interpretation; raw values stay in cell titles. |
 | `ExecutionTrace` | `specification`, `interpretation`, `evaluation`; optional `caseLabel`, `loading`. |
-| `ComparisonPanel` | `specification`, `comparison` (adapt with `toComparisonView(state.analysis.result.comparison)`), optional `scopeOptions`, `selectedId`, `onSelectInterpretation`, `stateSamples`. Keep fresh clarification comparisons separate. |
+| `ComparisonPanel` | `specification`, `comparison` (adapt with `toComparisonView(state.analysis.result.comparison)`), optional `scopeOptions`, `selectedId`, `onSelectInterpretation`, `stateSamples`, `presentation` (readable interpretation names). Keep fresh clarification comparisons separate. |
 | `EvidencePanel` | `specification`; optional `selectedEvidenceId`, `onSelectEvidence`, `onSelectInterpretation`, `presentation`. |
 | `AssumptionsPanel` | `assumptions`; optional `limitations` from CS-09 and fixture/oracle `notes`. |
 
 `toComparisonView` in `apps/frontend/src/prototype/comparison.ts` adapts the full CS-09 `Comparison` to the compact workbench view. `formatDisplayValue` and `displayUnit` apply optional `presentation.unitDisplay` metadata without hardcoding units in components. Static mode is labelled in the header, example bar, footer and state samples; live CS-11 wiring should pass `modeLabel(...)` and server `limitations` instead of the static labels. `useBackendHealth` keeps the existing CS-07 health smoke behavior.
+
+### Presentation metadata and layout
+
+The page leads with the disagreement: requirement and detected ambiguities, then the verified input and one outcome per interpretation. Interpretation cards follow. Traces, solver evidence, equivalence classes, decision branches, source evidence and assumptions/oracle notes sit in collapsed native `<details>` sections (`Disclosure`). Icons are inline SVG (`Icon`), always paired with text.
+
+All optional `presentation` fields are display-only and never inferred from field names: `inputLabels`/`outputLabels` (readable field names), `booleanLabels` keyed `inputs.<name>` or `outputs.<name>` (e.g. Pass/Fail with an optional tone), and `counterexample.question`/`counterexample.reasoning` (canonical case only). Without them components fall back to raw CSL names and `true`/`false`. The example tabs deliberately have no transition on the selected state, so the highlight can never lag the panel content (`tests/e2e/prototype.spec.ts` asserts this).

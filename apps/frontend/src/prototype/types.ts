@@ -13,6 +13,19 @@ export type CounterexamplePresentation = Readonly<{
   detail: string;
   minimized: boolean;
   caseId: string;
+  /** Optional plain-language question that frames the canonical case. */
+  question?: string;
+  /** Optional per-interpretation reasoning for the canonical case only. */
+  reasoning?: Readonly<Record<string, string>>;
+}>;
+
+export type ValueTone = 'positive' | 'negative' | 'neutral';
+
+/** Explicit labels for boolean fields. Without this metadata booleans render as true/false. */
+export type BooleanLabels = Readonly<{
+  true: string;
+  false: string;
+  tones?: Readonly<{ true?: ValueTone; false?: ValueTone }>;
 }>;
 
 export type UnitDisplay = Readonly<{
@@ -30,6 +43,11 @@ export type ExamplePresentation = Readonly<{
   interpretationLabels: Readonly<Record<string, InterpretationPresentation>>;
   counterexample: CounterexamplePresentation;
   notes: readonly string[];
+  /** Optional readable names for input and output fields, keyed by CSL name. */
+  inputLabels?: Readonly<Record<string, string>>;
+  outputLabels?: Readonly<Record<string, string>>;
+  /** Optional boolean labels keyed by `inputs.<name>` or `outputs.<name>`. */
+  booleanLabels?: Readonly<Record<string, BooleanLabels>>;
 }>;
 
 /** A compact view of CS-09 pair evidence for the static workbench. */

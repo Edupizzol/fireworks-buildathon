@@ -16,10 +16,7 @@ export function ExecutionTrace({
   return (
     <section className="panel" aria-labelledby="trace-heading">
       <div className="panel-heading">
-        <div>
-          <p className="panel-kicker">Intermediate calculations</p>
-          <h2 id="trace-heading">Execution trace</h2>
-        </div>
+        <h2 id="trace-heading">Execution trace</h2>
         <span className="panel-meta">
           {interpretation ? `${interpretation.id}${caseLabel ? ` · ${caseLabel}` : ''}` : 'No candidate selected'}
         </span>
@@ -38,8 +35,8 @@ export function ExecutionTrace({
             <span>postorder completion</span>
           </p>
 
-          <details className="disclosure" open>
-            <summary>Step-by-step trace</summary>
+          <div className="trace-block">
+            <h3 className="subheading">Step-by-step trace</h3>
             {evaluation.trace.length ? (
               <div className="trace-scroll">
                 <table className="trace-table">
@@ -93,10 +90,10 @@ export function ExecutionTrace({
             ) : (
               <p className="empty-note">No trace steps are available for this evaluation.</p>
             )}
-          </details>
+          </div>
 
-          <details className="disclosure">
-            <summary>Output expressions ({Object.keys(interpretation.results).length})</summary>
+          <div className="trace-block">
+            <h3 className="subheading">Output expressions ({Object.keys(interpretation.results).length})</h3>
             <ul className="expression-list">
               {Object.entries(interpretation.results).map(([name, expression]) => (
                 <li key={name}>
@@ -106,7 +103,7 @@ export function ExecutionTrace({
                 </li>
               ))}
             </ul>
-          </details>
+          </div>
         </>
       )}
     </section>

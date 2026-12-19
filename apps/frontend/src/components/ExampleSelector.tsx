@@ -39,6 +39,7 @@ export function ExampleSelector({ examples, activeId, onChange }: Props) {
             aria-controls="example-panel"
             tabIndex={active ? 0 : -1}
             className={`example-tab${active ? ' is-active' : ''}`}
+            data-active={active ? 'true' : undefined}
             onClick={() => onChange(example.id)}
             onKeyDown={event => handleKeyDown(event, index)}
           >

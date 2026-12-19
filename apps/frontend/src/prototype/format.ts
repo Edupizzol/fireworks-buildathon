@@ -1,5 +1,5 @@
 import type { Declaration, Domain, Expression, InputValues, Scalar, Specification, Value } from '../exploration/csl.ts';
-import type { ExamplePresentation } from './types.ts';
+import type { ExamplePresentation, ValueTone } from './types.ts';
 import { formatInput } from '../exploration/inputs.ts';
 
 export function formatValue(value: Value): string {
@@ -139,4 +139,70 @@ export function formatExpression(expression: Expression): string {
       return `(${formatExpression(expression.left)} ${symbol[expression.type] ?? expression.type} ${formatExpression(expression.right)})`;
     }
   }
+}
+
+export type FieldScope = 'inputs' | 'outputs';
+
+/** Readable field name from explicit presentation metadata, falling back to the CSL name. */
+export function fieldLabel(presentation: ExamplePresentation | undefined, scope: FieldScope, name: string): string {
+  const labels = scope === 'inputs' ? presentation?.inputLabels : presentation?.outputLabels;
+  return labels?.[name] ?? name;
+}
+
+/** Boolean label and tone, only when presentation metadata declares them for this field. */
+export function booleanLabel(
+  presentation: ExamplePresentation | undefined,
+  scope: FieldScope,
+  name: string,
+  value: boolean,
+): { label: string; tone: ValueTone } | null {
+  const labels = presentation?.booleanLabels?.[`${scope}.${name}`];
+  if (!labels) return null;
+  const key = value ? 'true' : 'false';
+  return { label: labels[key], tone: labels.tones?.[key] ?? 'neutral' };
+}
+
+/** Render an output value for people: boolean labels and unit display metadata when declared. */
+export function formatFieldValue(
+  value: Value,
+  presentation: ExamplePresentation | undefined,
+  scope: FieldScope,
+  name: string,
+): string {
+  if (value.kind === 'bool') return booleanLabel(presentation, scope, name, value.value)?.label ?? formatValue(value);
+  return formatDisplayValue(value, presentation);
+}
+
+/** Convert a declared scalar input into a CSL value so display metadata can be reused. */
+export function inputValue(decl: Declaration, value: Scalar): Value {
+  if (decl.kind === 'bool') return { kind: 'bool', value: Boolean(value) };
+  if (decl.kind === 'decimal') return { kind: 'decimal', unit: decl.unit, scale: decl.scale, value: Number(value) };
+  return { kind: 'int', unit: decl.unit, value: Number(value) };
+}
+
+/** Domain bounds rendered with unit display metadata when declared. */
+export function formatDomainDisplay(decl: Declaration, domain: Domain, presentation?: ExamplePresentation): string {
+  if (decl.kind !== 'int' || domain.min === undefined || domain.max === undefined) return formatDomain(decl, domain);
+  const display = presentation?.unitDisplay?.[decl.unit];
+  if (!display) return formatDomain(decl, domain);
+  const min = formatDisplayValue({ kind: 'int', unit: decl.unit, value: domain.min }, presentation);
+  const max = formatDisplayValue({ kind: 'int', unit: decl.unit, value: domain.max }, presentation);
+  return `${min}–${max}`;
+}
+
+/**
+ * Largest gap between numeric values that share kind, unit and scale.
+ * Returns null for booleans, mixed units or fewer than two distinct values.
+ */
+export function numericSpread(values: readonly Value[], presentation?: ExamplePresentation): string | null {
+  if (values.length < 2) return null;
+  const first = values[0];
+  if (first.kind === 'bool') return null;
+  const compatible = values.every(value => value.kind === first.kind &&
+    value.unit === first.unit && (value.kind !== 'decimal' || first.kind !== 'decimal' || value.scale === first.scale));
+  if (!compatible) return null;
+  const numbers = values.map(value => Number(value.value));
+  const gap = Math.max(...numbers) - Math.min(...numbers);
+  if (gap === 0) return null;
+  return formatDisplayValueWithUnit({ ...first, value: gap } as Value, presentation);
 }

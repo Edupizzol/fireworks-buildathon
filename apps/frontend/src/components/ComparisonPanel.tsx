@@ -1,5 +1,6 @@
+import { Icon } from './Icon.tsx';
 import type { Specification } from '../exploration/csl.ts';
-import type { AlternateScope, ComparisonView, PairStateSample } from '../prototype/types.ts';
+import type { AlternateScope, ComparisonView, ExamplePresentation, PairStateSample } from '../prototype/types.ts';
 import { comparisonTone } from '../prototype/comparison.ts';
 import { formatElapsed, formatInputs } from '../prototype/format.ts';
 import { StatusBadge } from './StatusBadge.tsx';
@@ -15,6 +16,7 @@ type Props = {
   selectedId?: string | null;
   onSelectInterpretation?: (id: string) => void;
   stateSamples?: readonly PairStateSample[];
+  presentation?: ExamplePresentation;
 };
 
 function toneLabel(comparison: ComparisonView): { symbol: string; label: string; tone: string } {
@@ -27,18 +29,16 @@ function toneLabel(comparison: ComparisonView): { symbol: string; label: string;
 
 export function ComparisonPanel({
   specification, comparison, scopeOptions, activeScopeId, onScopeChange,
-  selectedId, onSelectInterpretation, stateSamples,
+  selectedId, onSelectInterpretation, stateSamples, presentation,
 }: Props) {
+  const nameFor = (id: string) => presentation?.interpretationLabels[id]?.name ?? id;
   const summary = toneLabel(comparison);
   const activeScope = scopeOptions?.find(option => option.id === activeScopeId);
 
   return (
     <section className="panel" aria-labelledby="comparison-heading">
       <div className="panel-heading">
-        <div>
-          <p className="panel-kicker">Verification & grouping</p>
-          <h2 id="comparison-heading">Comparison & equivalence</h2>
-        </div>
+        <h2 id="comparison-heading">Comparison & equivalence</h2>
         <span className={`comparison-summary comparison-summary--${summary.tone}`}>
           <span aria-hidden="true">{summary.symbol}</span> {summary.label}
         </span>
@@ -57,7 +57,7 @@ export function ComparisonPanel({
                   aria-pressed={active}
                   onClick={() => onScopeChange(option.id)}
                 >
-                  {active ? <span aria-hidden="true">✓</span> : null}
+                  {active ? <Icon name="check" size={13} /> : null}
                   <span>{option.label}</span>
                   <span className="scope-button__observables">{option.observables.join(' + ')}</span>
                 </button>
@@ -82,13 +82,14 @@ export function ComparisonPanel({
                   type="button"
                   className={`class-chip class-chip--button${selected ? ' is-selected' : ''}`}
                   aria-pressed={selected}
-                  aria-label={`Select interpretation ${id}`}
+                  aria-label={`Select interpretation ${id}: ${nameFor(id)}`}
+                  title={`Interpretation ${id}`}
                   onClick={() => onSelectInterpretation(id)}
                 >
-                  {selected ? <span aria-hidden="true">✓</span> : null} {id}
+                  {selected ? <Icon name="check" size={13} /> : null} {nameFor(id)}
                 </button>
               ) : (
-                <span key={id} className="class-chip">{id}</span>
+                <span key={id} className="class-chip" title={`Interpretation ${id}`}>{nameFor(id)}</span>
               );
             })}
             {group.member_ids.length > 1 ? (
@@ -112,12 +113,12 @@ export function ComparisonPanel({
             <div key={`${left}-${right}-${index}`} className={`pair-row${active ? ' is-active' : ''}`}>
               <span className="pair-ids">
                 {onSelectInterpretation ? (
-                  <button type="button" className="pair-id-button" onClick={() => onSelectInterpretation(left)}>{left}</button>
-                ) : <span>{left}</span>}
+                  <button type="button" className="pair-id-button" title={`Interpretation ${left}`} onClick={() => onSelectInterpretation(left)}>{nameFor(left)}</button>
+                ) : <span>{nameFor(left)}</span>}
                 <span aria-hidden="true">↔</span>
                 {onSelectInterpretation ? (
-                  <button type="button" className="pair-id-button" onClick={() => onSelectInterpretation(right)}>{right}</button>
-                ) : <span>{right}</span>}
+                  <button type="button" className="pair-id-button" title={`Interpretation ${right}`} onClick={() => onSelectInterpretation(right)}>{nameFor(right)}</button>
+                ) : <span>{nameFor(right)}</span>}
               </span>
               <StatusBadge status={pair.status} timedOut={pair.timed_out} />
               <span className="pair-detail">

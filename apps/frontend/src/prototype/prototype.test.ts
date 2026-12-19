@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { toComparisonView } from './comparison.ts';
-import { displayUnit, differingObservables, formatDisplayValue, formatDisplayValueWithUnit, formatDomain, formatValue, sameValue } from './format.ts';
+import {
+  booleanLabel, displayUnit, differingObservables, fieldLabel, formatDisplayValue, formatDisplayValueWithUnit, formatDomain,
+  formatDomainDisplay, formatFieldValue, formatValue, inputValue, numericSpread, sameValue,
+} from './format.ts';
 import { segmentSource } from './source.ts';
 import type { Comparison } from '../exploration/api.ts';
 import type { ExamplePresentation, StaticFixtureData } from './types.ts';
@@ -100,4 +103,55 @@ test('toComparisonView preserves status, grouping, and witness inputs without fu
   assert.deepEqual(view.pairs[0].counterexample_inputs, { x: 1 });
   assert.deepEqual(view.pairs[0].minimization, { outcome: 'OPTIMAL', minimality_proven: true });
   assert.deepEqual(view.classes, comparison.classes);
+});
+
+test('readable labels come only from explicit presentation metadata', () => {
+  const presentation: ExamplePresentation = {
+    unitDisplay: { USD_cent: { divisor: 100, prefix: '$', decimals: 2 } },
+    ambiguityLabels: {}, ambiguityPrompts: {}, optionLabels: {}, interpretationLabels: {},
+    counterexample: { label: '', headline: '', detail: '', minimized: false, caseId: '' }, notes: [],
+    outputLabels: { passed: 'Outcome' },
+    booleanLabels: { 'outputs.passed': { true: 'Pass', false: 'Fail', tones: { true: 'positive' } } },
+  };
+  assert.equal(fieldLabel(presentation, 'outputs', 'passed'), 'Outcome');
+  assert.equal(fieldLabel(presentation, 'outputs', 'total'), 'total');
+  assert.equal(fieldLabel(presentation, 'inputs', 'passed'), 'passed');
+  assert.deepEqual(booleanLabel(presentation, 'outputs', 'passed', true), { label: 'Pass', tone: 'positive' });
+  assert.deepEqual(booleanLabel(presentation, 'outputs', 'passed', false), { label: 'Fail', tone: 'neutral' });
+  assert.equal(booleanLabel(presentation, 'inputs', 'passed', true), null);
+  assert.equal(formatFieldValue({ kind: 'bool', value: false }, presentation, 'outputs', 'passed'), 'Fail');
+  assert.equal(formatFieldValue({ kind: 'bool', value: false }, presentation, 'outputs', 'other'), 'false');
+  assert.equal(formatFieldValue(inputValue({ kind: 'int', unit: 'USD_cent' }, 11000), presentation, 'inputs', 'subtotal'), '$110.00');
+  assert.equal(formatFieldValue(inputValue({ kind: 'decimal', unit: 'grade', scale: 2 }, 699), undefined, 'inputs', 'grade'), '6.99');
+  assert.equal(formatDomainDisplay({ kind: 'int', unit: 'USD_cent' }, { min: 0, max: 100000 }, presentation), '$0.00–$1,000.00');
+  assert.equal(formatDomainDisplay({ kind: 'int', unit: 'USD_cent' }, { min: 0, max: 100000 }), '0–100000 USD_cent');
+});
+
+test('numericSpread reports the largest gap only for compatible numeric values', () => {
+  const presentation: ExamplePresentation = {
+    unitDisplay: { USD_cent: { divisor: 100, prefix: '$', decimals: 2 } },
+    ambiguityLabels: {}, ambiguityPrompts: {}, optionLabels: {}, interpretationLabels: {},
+    counterexample: { label: '', headline: '', detail: '', minimized: false, caseId: '' }, notes: [],
+  };
+  const cents = (value: number) => ({ kind: 'int', value, unit: 'USD_cent' }) as const;
+  assert.equal(numericSpread([cents(7700), cents(8700), cents(7920), cents(8920)], presentation), '$12.20');
+  assert.equal(numericSpread([cents(7700), cents(7700)], presentation), null);
+  assert.equal(numericSpread([cents(7700), { kind: 'int', value: 1, unit: 'other' }], presentation), null);
+  assert.equal(numericSpread([{ kind: 'bool', value: true }, { kind: 'bool', value: false }]), null);
+  assert.equal(numericSpread([
+    { kind: 'decimal', value: 690, unit: 'grade', scale: 2 },
+    { kind: 'decimal', value: 700, unit: 'grade', scale: 2 },
+  ]), '0.10 grade');
+});
+
+test('canonical presentation reasoning only names declared interpretations', () => {
+  for (const example of staticData.examples) {
+    const ids = new Set(example.specification.interpretations.map(item => item.id));
+    for (const id of Object.keys(example.presentation.counterexample.reasoning ?? {})) assert.ok(ids.has(id), id);
+    for (const key of Object.keys(example.presentation.booleanLabels ?? {})) {
+      const [scope, name] = key.split('.');
+      const fields = scope === 'inputs' ? example.specification.inputs : example.specification.outputs;
+      assert.equal(fields[name]?.kind, 'bool', key);
+    }
+  }
 });

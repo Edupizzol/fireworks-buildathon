@@ -1,3 +1,4 @@
+import { Icon } from './Icon.tsx';
 import type { Specification } from '../exploration/csl.ts';
 import type { ComparisonView, ExamplePresentation } from '../prototype/types.ts';
 import { classFor } from '../prototype/comparison.ts';
@@ -19,10 +20,7 @@ export function BranchExplorer({ specification, selectedId, onSelect, comparison
   return (
     <section className="panel" aria-labelledby="branches-heading">
       <div className="panel-heading">
-        <div>
-          <p className="panel-kicker">Decision structure</p>
-          <h2 id="branches-heading">Branching decisions</h2>
-        </div>
+        <h2 id="branches-heading">Branching decisions</h2>
         <span className="panel-meta">{ambiguities.length} ambiguity{ambiguities.length === 1 ? '' : 'ies'}</span>
       </div>
 
@@ -31,7 +29,7 @@ export function BranchExplorer({ specification, selectedId, onSelect, comparison
           {ambiguities.map(ambiguity => (
             <article key={ambiguity.id} className="branch-column" aria-label={presentation?.ambiguityLabels[ambiguity.id] ?? ambiguity.id}>
               <div className="branch-column__title">
-                <span className="ambiguity-symbol" aria-hidden="true">◆</span>
+                <Icon name="split" size={14} />
                 <span>{presentation?.ambiguityLabels[ambiguity.id] ?? ambiguity.id}</span>
               </div>
               <p className="branch-prompt">
@@ -66,9 +64,9 @@ export function BranchExplorer({ specification, selectedId, onSelect, comparison
                               onClick={() => onSelect(interpretation.id)}
                             >
                               <span className="branch-chip__dot" aria-hidden="true" />
-                              <span>{interpretation.id}</span>
-                              {classInfo ? <span className="branch-chip__class">C{classInfo.index + 1}</span> : null}
-                              {selected ? <span aria-hidden="true">✓</span> : null}
+                              <span>{presentation?.interpretationLabels[interpretation.id]?.name ?? interpretation.id}</span>
+                              {classInfo ? <span className="branch-chip__class">class {classInfo.index + 1}</span> : null}
+                              {selected ? <Icon name="check" size={13} /> : null}
                             </button>
                           );
                         }) : (

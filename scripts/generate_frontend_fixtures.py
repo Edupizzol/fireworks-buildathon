@@ -149,7 +149,7 @@ def main() -> None:
             "id": "education",
             "label": "Education",
             "summary": "Grade rounding vs. pass threshold",
-            "domainSummary": "Grade 0.00–10.00 at scale 2 · 1,001 values",
+            "domainSummary": "Grades 0.00–10.00 in hundredths · 1,001 values",
             "disagreementSummary": "Disagrees on 5 of 1,001 grades: 6.95–6.99",
             "specification": education.model_dump(mode="json"),
             "comparison": comparison_payload(education),
@@ -180,9 +180,31 @@ def main() -> None:
                     "headline": "A student with grade 6.99 can pass or fail depending on rounding order.",
                     "detail": "6.99 rounds to 7.0 for display. Rounding before the comparison lifts it to 7.00; comparing first leaves it below the 7.00 threshold.",
                     "minimized": True,
-                    "caseId": "grade-699"
+                    "caseId": "grade-699",
+                    "question": "A student receives 6.99. Do they pass?",
+                    "reasoning": {
+                        "A": "6.99 → 7.0",
+                        "B": "6.99 < 7.0"
+                    }
                 },
-                "notes": education_oracle["notes"]
+                "notes": education_oracle["notes"],
+                "inputLabels": {
+                    "grade": "Grade"
+                },
+                "outputLabels": {
+                    "displayed": "Displayed grade",
+                    "passed": "Outcome"
+                },
+                "booleanLabels": {
+                    "outputs.passed": {
+                        "true": "Pass",
+                        "false": "Fail",
+                        "tones": {
+                            "true": "positive",
+                            "false": "negative"
+                        }
+                    }
+                }
             },
             "cases": education_cases,
             "alternateScopes": [
@@ -199,8 +221,8 @@ def main() -> None:
             "id": "checkout",
             "label": "Checkout",
             "summary": "Discount stacking and shipping timing",
-            "domainSummary": "Subtotal 0–100,000 USD_cent · member true/false",
-            "disagreementSummary": "All 6 interpretation pairs diverge on total within the domain",
+            "domainSummary": "Subtotal $0.00–$1,000.00 · member or non-member",
+            "disagreementSummary": "Every pair of the 4 interpretations disagrees on the total for some order",
             "specification": checkout.model_dump(mode="json"),
             "comparison": comparison_payload(checkout),
             "presentation": {
@@ -244,9 +266,33 @@ def main() -> None:
                     "headline": "The same $110.00 member order totals $77.00, $87.00, $79.20, or $89.20.",
                     "detail": "All four readings agree on the 20% base discount and disagree on how the member discount stacks and when free shipping is assessed.",
                     "minimized": False,
-                    "caseId": "subtotal-11000-member"
+                    "caseId": "subtotal-11000-member",
+                    "question": "A member orders $110.00. What do they pay?",
+                    "reasoning": {
+                        "additive_before": "$110 − 20% − 10% · free shipping",
+                        "additive_after": "$110 − 20% − 10% + $10 shipping",
+                        "sequential_before": "$110 − 20%, then − 10% · free shipping",
+                        "sequential_after": "$110 − 20%, then − 10% + $10 shipping"
+                    }
                 },
-                "notes": checkout_oracle["notes"]
+                "notes": checkout_oracle["notes"],
+                "inputLabels": {
+                    "subtotal": "Subtotal",
+                    "member": "Member"
+                },
+                "outputLabels": {
+                    "total": "Order total",
+                    "discount": "Total discount",
+                    "base_discount": "Base discount",
+                    "member_discount": "Member discount",
+                    "shipping": "Shipping"
+                },
+                "booleanLabels": {
+                    "inputs.member": {
+                        "true": "Yes",
+                        "false": "No"
+                    }
+                }
             },
             "cases": checkout_cases,
             "alternateScopes": []
@@ -255,8 +301,8 @@ def main() -> None:
             "id": "employment",
             "label": "Employment",
             "summary": "Overtime and weekend premium basis",
-            "domainSummary": "Base pay 1–10,000 USD_cent · overtime and weekend flags",
-            "disagreementSummary": "Verified divergence on total_pay when both flags are true",
+            "domainSummary": "Base pay $0.01–$100.00 · overtime and weekend flags",
+            "disagreementSummary": "Verified disagreement on total pay when overtime and weekend both apply",
             "specification": employment.model_dump(mode="json"),
             "comparison": comparison_payload(employment),
             "presentation": {
@@ -288,9 +334,34 @@ def main() -> None:
                     "headline": "The same hour pays $34.00 or $36.00 depending on the weekend premium basis.",
                     "detail": "With both flags true, the overtime premium is $10.00. Applying 20% to base pay adds $4.00; applying it to overtime-inclusive pay adds $6.00.",
                     "minimized": False,
-                    "caseId": "pay-2000-both"
+                    "caseId": "pay-2000-both",
+                    "question": "A $20.00 hour is both overtime and weekend. What does it pay?",
+                    "reasoning": {
+                        "base_basis": "$20 + $10 overtime + 20% of $20",
+                        "overtime_basis": "$20 + $10 overtime + 20% of $30"
+                    }
                 },
-                "notes": employment_oracle["notes"]
+                "notes": employment_oracle["notes"],
+                "inputLabels": {
+                    "base_pay": "Base pay",
+                    "overtime": "Overtime",
+                    "weekend": "Weekend"
+                },
+                "outputLabels": {
+                    "total_pay": "Total pay",
+                    "overtime_premium": "Overtime premium",
+                    "weekend_premium": "Weekend premium"
+                },
+                "booleanLabels": {
+                    "inputs.overtime": {
+                        "true": "Yes",
+                        "false": "No"
+                    },
+                    "inputs.weekend": {
+                        "true": "Yes",
+                        "false": "No"
+                    }
+                }
             },
             "cases": employment_cases,
             "alternateScopes": []

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import type { Specification } from '../exploration/csl.ts';
 import type { ExamplePresentation } from '../prototype/types.ts';
 import { evidenceIndexMap, segmentSource } from '../prototype/source.ts';
+import { Icon } from './Icon.tsx';
 
 type Props = {
   source: string;
@@ -70,7 +71,7 @@ export function RequirementText({
             <ul className="evidence-callout__ambiguities">
               {linkedAmbiguities.map(ambiguity => (
                 <li key={ambiguity.id}>
-                  <span className="ambiguity-symbol" aria-hidden="true">◆</span>
+                  <Icon name="split" size={14} />
                   <strong>{presentation?.ambiguityLabels[ambiguity.id] ?? ambiguity.id}</strong>
                   <span> — {presentation?.ambiguityPrompts[ambiguity.id] ?? `Options: ${ambiguity.options.join(', ')}`}</span>
                 </li>
@@ -81,27 +82,34 @@ export function RequirementText({
       ) : null}
 
       {ambiguities.length ? (
-        <div className="ambiguity-row" aria-label="Declared ambiguities">
+        <ul className="ambiguity-list" aria-label="Detected ambiguities">
           {ambiguities.map(ambiguity => {
             const evidenceIds = ambiguity.evidence;
+            const label = presentation?.ambiguityLabels[ambiguity.id] ?? ambiguity.id;
+            const prompt = presentation?.ambiguityPrompts[ambiguity.id] ?? `Choose one of ${ambiguity.options.length} options.`;
+            const selected = Boolean(selectedEvidenceId && evidenceIds.includes(selectedEvidenceId));
             return (
-              <button
-                key={ambiguity.id}
-                type="button"
-                className="ambiguity-chip"
-                title={presentation?.ambiguityPrompts[ambiguity.id] ?? `Ambiguity ${ambiguity.id}`}
-                onClick={() => onSelectEvidence?.(evidenceIds[0])}
-                disabled={!onSelectEvidence}
-              >
-                <span className="ambiguity-symbol" aria-hidden="true">◆</span>
-                <span>{presentation?.ambiguityLabels[ambiguity.id] ?? ambiguity.id}</span>
-                <span className="ambiguity-chip__evidence">
-                  {evidenceIds.map(id => `[${indexes.get(id) ?? '?'}]`).join(' ')}
-                </span>
-              </button>
+              <li key={ambiguity.id}>
+                <button
+                  type="button"
+                  className={`ambiguity-chip${selected ? ' is-selected' : ''}`}
+                  aria-pressed={selected}
+                  onClick={() => onSelectEvidence?.(evidenceIds[0])}
+                  disabled={!onSelectEvidence}
+                >
+                  <span className="ambiguity-chip__label">
+                    <Icon name="split" size={14} />
+                    Ambiguous: {label}
+                    <span className="ambiguity-chip__evidence" aria-label={`evidence ${evidenceIds.map(id => indexes.get(id) ?? '?').join(' and ')}`}>
+                      {evidenceIds.map(id => `[${indexes.get(id) ?? '?'}]`).join('')}
+                    </span>
+                  </span>
+                  <span className="ambiguity-chip__prompt">{prompt}</span>
+                </button>
+              </li>
             );
           })}
-        </div>
+        </ul>
       ) : null}
     </div>
   );

@@ -39,3 +39,7 @@ This file is the canonical instruction set for all AI coding assistants working 
 - Use short-lived feature branches from `main` following the naming convention in [CONTRIBUTING.md](CONTRIBUTING.md).
 - Use Conventional Commits (`feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `ci`, `perf`).
 - Record AI tool usage transparently in [AI_DISCLOSURE.md](docs/hackathon/AI_DISCLOSURE.md) and, when applicable, public-safe Nexus evidence in [NEXUS_USAGE.md](docs/hackathon/NEXUS_USAGE.md).
+
+## Hackathon Rules Reminder
+
+For work on an issue or pull request, and before preparing the demo or submission, read the project-local [Fireworks Buildathon rules skill](.agents/skills/fireworks-buildathon-rules/SKILL.md). It distinguishes official event requirements from this repository's PR evidence practice.

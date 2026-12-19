@@ -15,6 +15,7 @@ from counterspec_contracts import (
 from ..analysis.adapters import AnalysisFailure, Deadline, ValidatedSpecification
 from ._provenance import verify_provenance
 from ._typing import check_types
+from .transformations import TransformationCandidate, TransformationResult, apply_semantic_transformations
 
 # Independent work budget for the in-process, decoded draft pool (not a CSL wire limit).
 MAX_DRAFT_CANDIDATES = 64

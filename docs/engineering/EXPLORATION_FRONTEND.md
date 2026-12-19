@@ -15,12 +15,23 @@ The workbench reuses the refined CS-06 components from #45 for source highlighti
 ## Focused checks
 
 ```bash
-node --test --test-isolation=none apps/frontend/src/{exploration,prototype}/*.test.ts
+node --test --test-isolation=none apps/frontend/src/{exploration,prototype,components}/*.test.ts
 make typecheck build
-npm run smoke -- tests/e2e/exploration.spec.ts
+npm run smoke -- tests/e2e/exploration.spec.ts tests/e2e/counterexample.spec.ts
 ```
 
-Further browser coverage: `tests/e2e/health.spec.ts` and `tests/e2e/prototype.spec.ts` (the CS-06 snapshot at `?view=fixtures`).
+Further browser coverage: `tests/e2e/health.spec.ts` and `tests/e2e/prototype.spec.ts` (the CS-06 snapshot at `?view=fixtures`). `tests/e2e/counterexample.spec.ts` covers the CS-33 explorer on education and checkout at 1366x768 and 390x844 and saves review screenshots to `test-results/cs-33/`. Component tests render TSX through Vite's SSR loader and `react-dom/server`, so no extra test dependency is needed.
+
+## CS-33 divergence explorer
+
+**Where the readings split** (`DivergenceExplorer`) appears below the hero in both the live workbench and the offline snapshot whenever a divergent pair has a verified witness. It shows the shared input, the outputs of both interpretations, the first difference, and a step navigator over both CS-03 traces. Everything it displays comes from the CS-09 `Comparison` (`pair.counterexample`, `pair.minimization.selected`), the CSL specification and an optional provenance sidecar. It never computes values of its own.
+
+- **Alignment** (`prototype/divergence.ts`) matches steps by expression location, never by position. Shared definitions match by JSON pointer and outputs by name plus relative path. Distinct definitions used at the same structural position (for example `member_discount_additive` and `member_discount_sequential`) are paired by walking both output expressions in parallel and following references. A definition is paired at most once, and only if the other reading never uses it. Steps that only one reading evaluates are kept as one-sided rows, so traces of different lengths stay complete and in their own order.
+- **First difference** is the first aligned step, in the dependency cone of an output that differs, where both readings evaluate the same location to different values. If no such step exists, it falls back to the first non-matching step in that cone. The explanation states only facts: matching steps before the split, the two values and operations, the formula at that CSL node, and the ambiguity decisions on which the interpretations differ, together with their evidence quotes. It does not make causal claims beyond the AST structure.
+- **Evidence**: decision quotes and any provenance records that target a step through `definition_id` or `interpretation_id` + `output` share one selection with the requirement highlights. `ast_path` targets are not interpreted.
+- **Witness switch**: appears only when CS-30 replayed a minimized witness (any outcome except `REPLAY_FAILURE`). It is labelled "Proven minimum" only when `minimality_proven` is true. In the live workbench the hero, the witness select and the explorer share one selection, and a new analysis resets it.
+- **Keyboard**: the aligned steps form a listbox (arrow keys, Home, End). The stepper buttons, the step filter ("Steps behind the difference" or "All steps") and the witness switch are native buttons.
+- **Fixture data**: `scripts/generate_frontend_fixtures.py` now also writes each example's full CS-09 report (`report`) next to the compact `comparison` summary. Solver timings vary between runs; the witnesses do not.
 
 ## CS-06 visual prototype components
 

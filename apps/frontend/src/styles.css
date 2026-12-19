@@ -1899,6 +1899,13 @@ button.evidence-resolution:hover {
     display: none;
   }
 
+  /* Let longer mode labels wrap instead of pushing the header past the viewport. */
+  .mode-badge {
+    min-width: 0;
+    white-space: normal;
+    border-radius: 10px;
+  }
+
   .example-tab {
     flex: 1 1 0;
     justify-content: center;

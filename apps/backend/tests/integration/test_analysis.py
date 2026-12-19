@@ -380,3 +380,26 @@ def test_openapi_describes_typed_requests_responses_and_cors():
     response = asyncio.run(preflight())
     assert response.status_code == 200
     assert response.headers["Access-Control-Allow-Origin"] == "http://localhost:5173"
+
+
+def test_semantic_adapter_remaps_provenance_and_round_trips_stable_ids():
+    from counterspec_backend.interpretations import CSLSemanticValidator
+
+    class FixedExtractor:
+        def extract(self, text, *, deadline):
+            deadline.require_time()
+            return adapters.Extraction(EDUCATION.to_json(), provenance_json='''{
+                "csl_version": "csl/1", "records": [{"id": "cutoff_link", "kind": "threshold",
+                "evidence_id": "limit", "interpretation_id": "A", "output": "passed", "ast_path": [1]}]
+            }''')
+
+    deps = adapters.Adapters(extractor=FixedExtractor(), semantic_validator=CSLSemanticValidator())
+    response = post('/analyze', {'text': EDUCATION.source}, deps=deps)
+    assert response.status_code == 200, response.text
+    body = response.json()
+    stable_id = body['provenance']['records'][0]['interpretation_id']
+    assert stable_id.startswith('candidate-')
+    evaluated = post('/evaluate', {'specification': body['specification'],
+                                   'interpretation_id': stable_id, 'inputs': {'grade': 699}}, deps=deps)
+    assert evaluated.status_code == 200, evaluated.text
+    assert evaluated.json()['evaluation']['outputs']['passed']['value'] is True

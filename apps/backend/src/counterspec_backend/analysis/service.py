@@ -81,7 +81,7 @@ class Analysis:
         if normalized.source != spec.source:
             raise AnalysisFailure("dependency_failure", "Validator changed the original source", dependency="semantic_validation")
         self.deadline.require_time()
-        return ValidatedSpecification(normalized, result.limitations)
+        return ValidatedSpecification(normalized, result.limitations, result.provenance)
 
     def extract(self, text: str) -> tuple[ValidatedSpecification, ProvenanceSidecar | None]:
         extractor = self.adapters.extractor
@@ -97,11 +97,14 @@ class Analysis:
         if extracted.provenance_json is not None:
             provenance = validate_provenance_sidecar(_read_extraction(extracted.provenance_json), spec)
         validated = self.validate(spec, provenance)
+        provenance = validated.provenance if validated.provenance is not None else provenance
         if provenance is not None:
-            # Normalization may deduplicate candidates. Never emit dangling provenance.
-            validate_provenance_sidecar(provenance.model_dump(mode="json", exclude_none=True), validated.specification)
+            # Never emit a dangling link after normalization.
+            provenance = validate_provenance_sidecar(
+                provenance.model_dump(mode="json", exclude_none=True), validated.specification,
+            )
         self.deadline.require_time()
-        return ValidatedSpecification(validated.specification, (*extracted.limitations, *validated.limitations)), provenance
+        return ValidatedSpecification(validated.specification, (*extracted.limitations, *validated.limitations), provenance), provenance
 
     def evaluate(self, spec: Specification, interpretation_id: str, values: InputValues) -> engine.EvaluationResult:
         self.deadline.require_time()

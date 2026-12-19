@@ -96,3 +96,14 @@ Record only observed sanitized results.
   and reproducibility. Other models or reasoning modes may need different
   timeouts or settings; the server still enforces the same strict validation and
   fail-closed behavior.
+
+## Brazilian Portuguese opt-in (CS-26)
+
+The production `/analyze` endpoint accepts an optional `language` field (`"en"` default or `"pt-BR"`). The workbench exposes the same opt-in as **Português (experimental)**; English behavior is unchanged.
+
+- `pt-BR` uses a Portuguese-specific extraction prompt that preserves verbatim Portuguese evidence quotes and original Unicode offsets.
+- A deterministic preflight normalizes Brazilian decimal commas and thousands dots to canonical decimal strings before inference. Ambiguous separators (for example `1,234`, `1.234`, or mixed US-style `1,234.56`) are rejected with HTTP 422 `invalid_request` without calling the provider.
+- Mixed currencies (for example `R$` and `US$` in the same requirement) are rejected with HTTP 422 `invalid_request`; no currency conversion is performed. A single currency/unit is passed through explicitly (`BRL_cent` for `R$` amounts, `USD_cent` for `US$` amounts, or the stated unit for other quantities).
+- The prompt requires exact integer ticks without floating point (for example `8,4` at scale 1 is `84`; `1.234,56` at scale 2 is `123456`).
+
+Live paired evaluation (2026-12-19): six Portuguese/English pairs across checkout, education, and delivery were run with the local Fireworks configuration. Both languages achieved 6/6 interpretation-set matches, 6/6 status and ambiguity-label agreement, and exact source-span preservation on all five successful extractions per language; the missing-fact pair correctly abstained in both languages. No mismatches were observed. The result is recorded in [`evaluation/results/cs26_pt_br.json`](../../evaluation/results/cs26_pt_br.json) and documented in [EVALUATION.md](EVALUATION.md#cs-26-brazilian-portuguese-paired-evaluation). The opt-in remains explicit because the paired set is small and does not establish general Portuguese quality.

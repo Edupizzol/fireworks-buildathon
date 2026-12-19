@@ -123,7 +123,7 @@ def install_analysis(app: FastAPI) -> None:
 
 @router.post("/analyze", response_model_exclude_none=True)
 def analyze(body: m.AnalyzeRequest, analysis: UseAnalysis) -> m.AnalyzeResponse:
-    validated, provenance = analysis.extract(body.text)
+    validated, provenance = analysis.extract(body.text, language=body.language)
     comparisons = analysis.compare(validated.specification, minimize=body.minimize)
     return m.AnalyzeResponse(
         mode=analysis.adapters.mode, specification=validated.specification, provenance=provenance,

@@ -63,6 +63,11 @@ export function App() {
                 ))}
                 <a className="text-link" href="?view=fixtures">Offline fixtures</a>
               </div>
+              <label className="language-toggle">
+                <input type="checkbox" checked={state.language === 'pt-BR'}
+                  onChange={event => actions.setLanguage(event.target.checked ? 'pt-BR' : 'en')} />
+                Português (experimental)
+              </label>
               <button className="button-primary" type="submit" disabled={!state.text.trim() || loading}>Analyze requirement</button>
             </div>
             <p id="requirement-help" className="sr-only">Examples load text only. Analysis runs only when you submit.</p>

@@ -84,13 +84,13 @@ class Analysis:
         self.deadline.require_time()
         return ValidatedSpecification(normalized, result.limitations, result.provenance)
 
-    def extract(self, text: str) -> tuple[ValidatedSpecification, ProvenanceSidecar | None]:
+    def extract(self, text: str, language: str = "en") -> tuple[ValidatedSpecification, ProvenanceSidecar | None]:
         extractor = self.adapters.extractor
         if extractor is None:
             raise unavailable("extraction")
         if self.adapters.semantic_validator is None:
             raise unavailable("semantic_validation")
-        extracted = self._call("extraction", extractor.extract, text)
+        extracted = self._call("extraction", extractor.extract, text, language=language)
         spec = validate_spec(_read_extraction(extracted.specification_json))
         if spec.source != text:
             raise AnalysisFailure("invalid_specification", "Extracted source differs from submitted text", dependency="extraction")

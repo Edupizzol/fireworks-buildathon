@@ -15,6 +15,7 @@ type Operation = RequestOperation | 'download';
 type Drafts = Readonly<Partial<Record<string, InputDraft>>>;
 export type ExplorationState = Readonly<{
   text: string;
+  language: 'en' | 'pt-BR';
   analysis: RequestState<AnalyzeResponse>;
   selectedId: string | null;
   drafts: Drafts;
@@ -27,8 +28,8 @@ export type ExplorationState = Readonly<{
 }>;
 const idle = { status: 'idle' } as const;
 const loading = { status: 'loading' } as const;
-const initial = (text: string): ExplorationState => ({
-  text, analysis: idle, selectedId: null, drafts: {}, inputs: null,
+const initial = (text: string, language: 'en' | 'pt-BR' = 'en'): ExplorationState => ({
+  text, language, analysis: idle, selectedId: null, drafts: {}, inputs: null,
   evaluation: idle, clarification: idle, download: idle, acceptedClarification: null,
 });
 const errorState = (error: unknown) => ({
@@ -89,9 +90,9 @@ export function createExplorationStore(
     if (!text.trim()) return;
     lastMinimize = minimize;
     resetRequests();
-    run('analysis', signal => client.analyze({ text, minimize }, signal), result => {
+    run('analysis', signal => client.analyze({ text, minimize, language: state.language }, signal), result => {
       update({ analysis: { status: 'ready', result }, inputs: parseInputs(result.specification, {}) });
-    }, initial(text));
+    }, initial(text, state.language));
   }
 
   function evaluate(selectedId: string | null, drafts: Drafts, delay = 0) {
@@ -139,7 +140,12 @@ export function createExplorationStore(
     setText(text: string) {
       if (text === state.text) return;
       resetRequests();
-      update(initial(text));
+      update(initial(text, state.language));
+    },
+    setLanguage(language: 'en' | 'pt-BR') {
+      if (language === state.language) return;
+      resetRequests();
+      update(initial(state.text, language));
     },
     analyze,
     selectCandidate: changeSelection,

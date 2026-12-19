@@ -1,0 +1,301 @@
+{
+  "benchmark": "cs26_pt_br",
+  "config": {
+    "analyze_timeout_ms": 45000,
+    "max_tokens": 8192,
+    "model": "accounts/fireworks/models/deepseek-v4p1-flash",
+    "prompt_version": "cs08-live-v2+pt-br-v1",
+    "provider_schema": "csl_v1_grouped_ast_v1",
+    "provider_timeout_ms": 20000,
+    "reasoning_effort": "none",
+    "seed": 0,
+    "solver_timeout_ms": 2000,
+    "temperature": 0
+  },
+  "dataset": {
+    "pair_count": 6,
+    "path": "evaluation/datasets/pt/paired.json",
+    "sha256": "6ae0f5b63d40ba29b1d147c614e577852924ab0b0ade483e760f83e72aa6692c"
+  },
+  "records": [
+    {
+      "domain": "checkout",
+      "en": {
+        "ambiguity_labels": [],
+        "calls": 1,
+        "category_match": true,
+        "failure_category": null,
+        "inferred_category": "explicit",
+        "input_tokens": 5532,
+        "interpretation_set_match": true,
+        "language": "en",
+        "latency_ms": 3550.179,
+        "output_tokens": 305,
+        "pair_results": [],
+        "span_preserved": true,
+        "status": "ok"
+      },
+      "expected_category": "explicit",
+      "expected_labels": [],
+      "id": "pt-01",
+      "label_agreement": true,
+      "pt": {
+        "ambiguity_labels": [],
+        "calls": 1,
+        "category_match": true,
+        "failure_category": null,
+        "inferred_category": "explicit",
+        "input_tokens": 5756,
+        "interpretation_set_match": true,
+        "language": "pt-BR",
+        "latency_ms": 3343.587,
+        "output_tokens": 360,
+        "pair_results": [],
+        "span_preserved": true,
+        "status": "ok"
+      },
+      "status_agreement": true
+    },
+    {
+      "domain": "checkout",
+      "en": {
+        "ambiguity_labels": [
+          "boundary_inclusion"
+        ],
+        "calls": 1,
+        "category_match": true,
+        "failure_category": null,
+        "inferred_category": "single_ambiguity",
+        "input_tokens": 5546,
+        "interpretation_set_match": true,
+        "language": "en",
+        "latency_ms": 2827.618,
+        "output_tokens": 479,
+        "pair_results": [
+          {
+            "status": "DIVERGENT",
+            "witness_valid": true
+          }
+        ],
+        "span_preserved": true,
+        "status": "ok"
+      },
+      "expected_category": "single_ambiguity",
+      "expected_labels": [
+        "boundary_inclusion"
+      ],
+      "id": "pt-02",
+      "label_agreement": true,
+      "pt": {
+        "ambiguity_labels": [
+          "boundary_inclusion"
+        ],
+        "calls": 1,
+        "category_match": true,
+        "failure_category": null,
+        "inferred_category": "single_ambiguity",
+        "input_tokens": 5781,
+        "interpretation_set_match": true,
+        "language": "pt-BR",
+        "latency_ms": 3213.102,
+        "output_tokens": 548,
+        "pair_results": [
+          {
+            "status": "DIVERGENT",
+            "witness_valid": true
+          }
+        ],
+        "span_preserved": true,
+        "status": "ok"
+      },
+      "status_agreement": true
+    },
+    {
+      "domain": "education",
+      "en": {
+        "ambiguity_labels": [],
+        "calls": 2,
+        "category_match": true,
+        "failure_category": null,
+        "inferred_category": "explicit",
+        "input_tokens": 11103,
+        "interpretation_set_match": true,
+        "language": "en",
+        "latency_ms": 5259.779,
+        "output_tokens": 667,
+        "pair_results": [],
+        "span_preserved": true,
+        "status": "ok"
+      },
+      "expected_category": "explicit",
+      "expected_labels": [],
+      "id": "pt-03",
+      "label_agreement": true,
+      "pt": {
+        "ambiguity_labels": [],
+        "calls": 2,
+        "category_match": true,
+        "failure_category": null,
+        "inferred_category": "explicit",
+        "input_tokens": 11634,
+        "interpretation_set_match": true,
+        "language": "pt-BR",
+        "latency_ms": 6681.036,
+        "output_tokens": 851,
+        "pair_results": [],
+        "span_preserved": true,
+        "status": "ok"
+      },
+      "status_agreement": true
+    },
+    {
+      "domain": "education",
+      "en": {
+        "ambiguity_labels": [
+          "rounding_position"
+        ],
+        "calls": 1,
+        "category_match": true,
+        "failure_category": null,
+        "inferred_category": "single_ambiguity",
+        "input_tokens": 5553,
+        "interpretation_set_match": true,
+        "language": "en",
+        "latency_ms": 4187.334,
+        "output_tokens": 546,
+        "pair_results": [
+          {
+            "status": "DIVERGENT",
+            "witness_valid": true
+          }
+        ],
+        "span_preserved": true,
+        "status": "ok"
+      },
+      "expected_category": "single_ambiguity",
+      "expected_labels": [
+        "rounding_position"
+      ],
+      "id": "pt-04",
+      "label_agreement": true,
+      "pt": {
+        "ambiguity_labels": [
+          "rounding_position"
+        ],
+        "calls": 2,
+        "category_match": true,
+        "failure_category": null,
+        "inferred_category": "single_ambiguity",
+        "input_tokens": 11761,
+        "interpretation_set_match": true,
+        "language": "pt-BR",
+        "latency_ms": 8651.15,
+        "output_tokens": 1162,
+        "pair_results": [
+          {
+            "status": "DIVERGENT",
+            "witness_valid": true
+          }
+        ],
+        "span_preserved": true,
+        "status": "ok"
+      },
+      "status_agreement": true
+    },
+    {
+      "domain": "delivery",
+      "en": {
+        "ambiguity_labels": [],
+        "calls": 1,
+        "category_match": true,
+        "failure_category": null,
+        "inferred_category": "explicit",
+        "input_tokens": 5521,
+        "interpretation_set_match": true,
+        "language": "en",
+        "latency_ms": 2547.154,
+        "output_tokens": 313,
+        "pair_results": [],
+        "span_preserved": true,
+        "status": "ok"
+      },
+      "expected_category": "explicit",
+      "expected_labels": [],
+      "id": "pt-05",
+      "label_agreement": true,
+      "pt": {
+        "ambiguity_labels": [],
+        "calls": 2,
+        "category_match": true,
+        "failure_category": null,
+        "inferred_category": "explicit",
+        "input_tokens": 11569,
+        "interpretation_set_match": true,
+        "language": "pt-BR",
+        "latency_ms": 6938.674,
+        "output_tokens": 701,
+        "pair_results": [],
+        "span_preserved": true,
+        "status": "ok"
+      },
+      "status_agreement": true
+    },
+    {
+      "domain": "delivery",
+      "en": {
+        "ambiguity_labels": [],
+        "calls": 1,
+        "category_match": true,
+        "failure_category": null,
+        "inferred_category": "missing_information",
+        "input_tokens": 5522,
+        "interpretation_set_match": true,
+        "language": "en",
+        "latency_ms": 1439.087,
+        "output_tokens": 63,
+        "pair_results": [],
+        "span_preserved": null,
+        "status": "missing_facts"
+      },
+      "expected_category": "missing_information",
+      "expected_labels": [],
+      "id": "pt-06",
+      "label_agreement": true,
+      "pt": {
+        "ambiguity_labels": [],
+        "calls": 1,
+        "category_match": true,
+        "failure_category": null,
+        "inferred_category": "missing_information",
+        "input_tokens": 5760,
+        "interpretation_set_match": true,
+        "language": "pt-BR",
+        "latency_ms": 2348.541,
+        "output_tokens": 92,
+        "pair_results": [],
+        "span_preserved": null,
+        "status": "missing_facts"
+      },
+      "status_agreement": true
+    }
+  ],
+  "schema_version": 1,
+  "summary": {
+    "en_interpretation_match": 6,
+    "en_span_preserved": 5,
+    "en_status_counts": {
+      "missing_facts": 1,
+      "ok": 5
+    },
+    "label_agreement": 6,
+    "mismatches": [],
+    "pairs": 6,
+    "pt_interpretation_match": 6,
+    "pt_span_preserved": 5,
+    "pt_status_counts": {
+      "missing_facts": 1,
+      "ok": 5
+    },
+    "status_agreement": 6
+  }
+}

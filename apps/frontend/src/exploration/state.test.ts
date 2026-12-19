@@ -162,7 +162,7 @@ test('client preserves structured CS-09 errors and retry does not switch to fixt
   const client = createAnalysisClient({ baseUrl: 'http://example.test', fetcher: async (url, init) => {
     assert.equal(String(url), 'http://example.test/analyze');
     assert.equal(init?.method, 'POST');
-    assert.deepEqual(JSON.parse(String(init?.body)), { text: specification.source, minimize: false });
+    assert.deepEqual(JSON.parse(String(init?.body)), { text: specification.source, minimize: false, language: 'en' });
     return ++calls === 1 ? Response.json(failure, { status: 503 }) : Response.json(analysis);
   } });
   const store = createExplorationStore(client, { initialText: specification.source });
@@ -173,6 +173,22 @@ test('client preserves structured CS-09 errors and retry does not switch to fixt
   store.retry('analysis');
   await new Promise<void>(resolve => setImmediate(resolve));
   assert.deepEqual(store.getSnapshot().analysis, { status: 'ready', result: analysis });
+});
+
+test('opt-in Portuguese language is sent with analysis and resets stale results', async () => {
+  const requests: unknown[] = [];
+  const store = setup({ analyze: async (body) => { requests.push(body); return analysis; } });
+  store.analyze();
+  await flush();
+  store.setLanguage('pt-BR');
+  assert.equal(store.getSnapshot().language, 'pt-BR');
+  assert.equal(store.getSnapshot().analysis.status, 'idle');
+  store.analyze();
+  await flush();
+  assert.deepEqual(requests, [
+    { text: specification.source, minimize: true, language: 'en' },
+    { text: specification.source, minimize: true, language: 'pt-BR' },
+  ]);
 });
 
 test('loading a verified witness preserves both versions and never selects a candidate', async () => {

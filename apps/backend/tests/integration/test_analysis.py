@@ -358,6 +358,7 @@ def test_openapi_describes_typed_requests_responses_and_cors():
     expected = {
         "/analyze": ("AnalyzeRequest", "AnalyzeResponse"), "/compare": ("CompareRequest", "CompareResponse"),
         "/interpretations/inspect": ("InspectRequest", "InspectResponse"), "/evaluate": ("EvaluateRequest", "EvaluateResponse"),
+        "/simulate": ("SimulateRequest", "SimulateResponse"),
         "/clarify": ("ClarifyRequest", "ClarifyResponse"), "/export": ("ExportRequest", "ExportResponse"),
     }
     assert schema["paths"].keys() == {"/health", *expected}

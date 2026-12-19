@@ -33,4 +33,7 @@ The HTTP request carries one cooperative deadline into worker-thread orchestrati
 
 ## Security Considerations
 
-*Pending: Authentication, authorization, secret management, input validation, data handling, and threat boundaries.*
+- The container serves the compiled frontend and API from one origin, so deployment does not need cross-origin browser access; `COUNTERSPEC_CORS_ORIGINS` remains an explicit allowlist for local or cross-origin development.
+- The runtime image runs as non-root UID `10001`. `.dockerignore` excludes `.env*`, credentials, local environments, and private evidence. Provider credentials are read only from server-side runtime environment variables, never build arguments, frontend `VITE_` variables, logs, error responses, or container layers.
+- Request bodies are capped at 512 KiB, requirement text at 10,000 code points, and live extraction to at most two provider calls per `/analyze` (20 s per call, 45 s total). Process-level request concurrency and provider-call budgets bound billing exposure; excess requests and provider 402/429 responses return public-safe HTTP 503 `unavailable_dependency` errors.
+- The credential-free fixture demo is static frontend data explicitly labelled "Static example mode (not live)"; missing or failed provider configuration never silently substitutes fixture content.

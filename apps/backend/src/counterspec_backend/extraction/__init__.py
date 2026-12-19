@@ -19,6 +19,7 @@ from .provider import InvalidCompletion, StructuredProvider
 
 DEFAULT_ATTEMPT_TIMEOUT_MS = 20_000
 DEFAULT_ANALYZE_TIMEOUT_MS = 45_000
+MAX_PROVIDER_ATTEMPTS = 2  # One initial structured call plus at most one repair.
 
 
 class _Completion(BaseModel):
@@ -145,7 +146,7 @@ class LiveExtractor:
     def extract(self, text: str, *, deadline: Deadline) -> Extraction:
         user = json.dumps({"requirements": text}, ensure_ascii=True)
         repair = ""
-        for _ in range(2):
+        for _ in range(MAX_PROVIDER_ATTEMPTS):
             try:
                 raw = self.provider.complete(system=SYSTEM + repair, user=user, schema=_response_schema(),
                                              timeout_ms=min(self.attempt_timeout_ms, deadline.require_time()))

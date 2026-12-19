@@ -50,15 +50,21 @@ class StrictJSONRoute(APIRoute):
         handle = super().get_route_handler()
 
         async def bounded(request: Request):
-            timeout_ms = request.app.state.analyze_timeout_ms if self.endpoint is analyze else service.DEFAULT_TIMEOUT_MS
-            request.state.deadline = Deadline.start(timeout_ms)
-            media_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
-            if not (media_type == "application/json" or (media_type.startswith("application/") and media_type.endswith("+json"))):
-                raise AnalysisFailure("unsupported_media_type", "Send an application/json request body")
-            wrapped = StrictRequest(request.scope, request.receive)
-            # Check framing before FastAPI translates body parse exceptions to generic HTTP 400.
-            await wrapped.json()
-            return await handle(wrapped)
+            gate = request.app.state.concurrency_gate
+            if not gate.try_acquire():
+                raise AnalysisFailure("unavailable_dependency", "Server request concurrency limit reached")
+            try:
+                timeout_ms = request.app.state.analyze_timeout_ms if self.endpoint is analyze else service.DEFAULT_TIMEOUT_MS
+                request.state.deadline = Deadline.start(timeout_ms)
+                media_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+                if not (media_type == "application/json" or (media_type.startswith("application/") and media_type.endswith("+json"))):
+                    raise AnalysisFailure("unsupported_media_type", "Send an application/json request body")
+                wrapped = StrictRequest(request.scope, request.receive)
+                # Check framing before FastAPI translates body parse exceptions to generic HTTP 400.
+                await wrapped.json()
+                return await handle(wrapped)
+            finally:
+                gate.release()
 
         return bounded
 

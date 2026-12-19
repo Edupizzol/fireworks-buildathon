@@ -1,3 +1,4 @@
+import { backendUrl } from '../config.ts';
 import type { InputValues, Interpretation, Provenance, Specification, Value } from './csl.ts';
 
 export type Mode = 'live' | 'fixture';
@@ -131,7 +132,7 @@ function isWireError(value: unknown): value is ErrorResponse {
 }
 
 export function createAnalysisClient({
-  baseUrl = import.meta.env?.VITE_BACKEND_URL || 'http://127.0.0.1:8000',
+  baseUrl = backendUrl,
   fetcher = globalThis.fetch,
   timeoutMs,
 }: { baseUrl?: string; fetcher?: typeof fetch; timeoutMs?: number } = {}): AnalysisClient {

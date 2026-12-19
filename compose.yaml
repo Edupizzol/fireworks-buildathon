@@ -1,0 +1,19 @@
+services:
+  counterspec:
+    build: .
+    image: counterspec:local
+    ports:
+      - "${PORT:-8000}:${PORT:-8000}"
+    environment:
+      PORT: "${PORT:-8000}"
+      COUNTERSPEC_MAX_CONCURRENT_REQUESTS: "${COUNTERSPEC_MAX_CONCURRENT_REQUESTS:-4}"
+      COUNTERSPEC_MAX_PROVIDER_CALLS: "${COUNTERSPEC_MAX_PROVIDER_CALLS:-100}"
+      # Optional live inference is runtime-only; leave blank for the credential-free fixture demo.
+      COUNTERSPEC_INFERENCE_API_KEY: "${COUNTERSPEC_INFERENCE_API_KEY:-}"
+      COUNTERSPEC_INFERENCE_MODEL: "${COUNTERSPEC_INFERENCE_MODEL:-}"
+      COUNTERSPEC_INFERENCE_BASE_URL: "${COUNTERSPEC_INFERENCE_BASE_URL:-https://api.fireworks.ai/inference/v1}"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true

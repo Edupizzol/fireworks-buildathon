@@ -41,6 +41,14 @@ program/pair/input counts, disagreement counts, and limitations are recorded in
 These checks are bounded: they do not claim universal correctness outside the
 tested domains or replace the CS-01/CS-04 validators.
 
+## Deployment checks
+
+```bash
+uv run --locked --package counterspec-backend pytest -q apps/backend/tests/test_deployment.py
+```
+
+Covers same-origin compiled-frontend serving and SPA refresh fallback, reserved API routes, configurable `PORT` parsing, request concurrency rejection, the process provider-call budget, provider 402/429 quota mapping, and Dockerfile/`.dockerignore` secret and non-root guards. Building and running the image requires Docker; see [Container deployment](DEVELOPMENT.md#container-deployment-single-origin).
+
 ## CS-13 browser workflow
 
 ```bash

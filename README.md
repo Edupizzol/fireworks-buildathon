@@ -2,9 +2,9 @@
 
 - **Hackathon:** Fireworks Ultra-fast Buildathon 2026
 - **Team:** HackatonBug
-- **Status:** CSL v1 contracts and runnable backend/frontend foundations.
+- **Status:** CSL v1 contracts, runnable backend/frontend foundations, and single-origin container deployment.
 
-Start with the [clean-checkout setup](docs/engineering/DEVELOPMENT.md#clean-checkout-setup). No credentials are needed for the local health check or CI.
+Start with the [clean-checkout setup](docs/engineering/DEVELOPMENT.md#clean-checkout-setup) or [container deployment](docs/engineering/DEVELOPMENT.md#container-deployment-single-origin). No credentials are needed for the local health check, fixture demo, or CI.
 
 ## Repository Structure
 

@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from ..analysis.adapters import Adapters
 from ..analysis.service import DEFAULT_TIMEOUT_MS
 from ..clarification import InformationGainClarifier
+from ..export import AcceptanceExporter
 from ..extraction import DEFAULT_ANALYZE_TIMEOUT_MS, LiveExtractor
 from ..extraction.provider import provider_from_env
 from ..interpretations import CSLSemanticValidator
@@ -35,6 +36,7 @@ def create_app() -> FastAPI:
         extractor=LiveExtractor(provider, validator) if provider is not None else None,
         semantic_validator=validator,
         clarifier=InformationGainClarifier(),
+        exporter=AcceptanceExporter(),
     )
     app.state.analyze_timeout_ms = DEFAULT_ANALYZE_TIMEOUT_MS if provider is not None else DEFAULT_TIMEOUT_MS
     install_analysis(app)

@@ -6,7 +6,7 @@ from typing import Annotated
 
 from counterspec_contracts import ContractValidationError, strict_json_loads
 from counterspec_contracts.errors import issue_from_pydantic
-from fastapi import APIRouter, Depends, FastAPI, Request
+from fastapi import APIRouter, Depends, FastAPI, Header, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import Response
 from fastapi.routing import APIRoute
@@ -14,6 +14,7 @@ from starlette.requests import ClientDisconnect
 
 from ..analysis import service
 from ..analysis.adapters import Adapters, AnalysisFailure, Deadline
+from ..export.archive import acceptance_zip
 from . import models as m
 
 
@@ -168,11 +169,24 @@ def clarify(body: m.ClarifyRequest, analysis: UseAnalysis) -> m.ClarifyResponse:
     )
 
 
-@router.post("/export", response_model_exclude_none=True)
-def export(body: m.ExportRequest, analysis: UseAnalysis) -> m.ExportResponse:
+@router.post(
+    "/export", response_model=m.ExportResponse, response_model_exclude_none=True,
+    responses={200: {"content": {"application/zip": {"schema": {"type": "string", "format": "binary"}}}}},
+)
+def export(
+    body: m.ExportRequest, analysis: UseAnalysis, response: Response, accept: Annotated[str | None, Header()] = None,
+) -> m.ExportResponse | Response:
     if analysis.adapters.exporter is None:
         raise service.unavailable("export")
     validated = analysis.validate(body.specification)
     resolved, bundle = analysis.export(validated.specification, body.interpretation_id, tuple(body.answers))
+    if accept is not None and accept.strip().lower() == "application/zip":
+        content = acceptance_zip(resolved, bundle)
+        analysis.deadline.require_time()
+        return Response(content, media_type="application/zip", headers={
+            "Content-Disposition": 'attachment; filename="counterspec-acceptance.zip"',
+            "Vary": "Accept",
+        })
+    response.headers["Vary"] = "Accept"
     return m.ExportResponse(mode=analysis.adapters.mode, limitations=validated.limitations,
                             specification=resolved, interpretation_id=body.interpretation_id, bundle=bundle)

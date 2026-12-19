@@ -1,0 +1,880 @@
+{
+  "benchmark": "cs16",
+  "config": {
+    "analyze_timeout_ms": 45000,
+    "max_attempts": 2,
+    "max_tokens": 8192,
+    "model": "accounts/fireworks/models/deepseek-v4p1-flash",
+    "prompt_version": "cs08-live-v2",
+    "provider_schema": "csl_v1_grouped_ast_v1",
+    "provider_timeout_ms": 20000,
+    "reasoning_effort": "none",
+    "seed": 0,
+    "solver_timeout_ms": 2000,
+    "temperature": 0
+  },
+  "dataset": {
+    "example_count": 30,
+    "path": "evaluation/datasets/holdout/holdout.json",
+    "scored_count": 30,
+    "sha256": "0b2e0ec9c97715554df442739dd15969b6701cfa0136dfeaa997dbfb582ac350",
+    "subset": "full"
+  },
+  "metrics": {
+    "language_extraction": {
+      "abstention_accuracy": {
+        "count": 11,
+        "rate": 0.9166666666666666,
+        "total": 12
+      },
+      "abstention_by_type": {
+        "missing_information": {
+          "count": 5,
+          "rate": 0.8333333333333334,
+          "total": 6
+        },
+        "unsupported": {
+          "count": 6,
+          "rate": 1.0,
+          "total": 6
+        }
+      },
+      "category_accuracy": {
+        "count": 15,
+        "rate": 0.5,
+        "total": 30
+      },
+      "failure_classifications": {
+        "dependency_failure": 9,
+        "timeout": 1
+      },
+      "false_ambiguity_rate": {
+        "count": 5,
+        "rate": 0.8333333333333334,
+        "total": 6
+      },
+      "interpretation_set_accuracy": {
+        "count": 15,
+        "rate": 0.5,
+        "total": 30
+      },
+      "per_category": {
+        "explicit": {
+          "abstention_accuracy": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "abstention_by_type": {
+            "missing_information": {
+              "count": 0,
+              "rate": null,
+              "total": 0
+            },
+            "unsupported": {
+              "count": 0,
+              "rate": null,
+              "total": 0
+            }
+          },
+          "category_accuracy": {
+            "count": 1,
+            "rate": 0.16666666666666666,
+            "total": 6
+          },
+          "false_ambiguity_rate": {
+            "count": 5,
+            "rate": 0.8333333333333334,
+            "total": 6
+          },
+          "interpretation_set_accuracy": {
+            "count": 1,
+            "rate": 0.16666666666666666,
+            "total": 6
+          },
+          "status_counts": {
+            "ok": 1,
+            "provider_error": 4,
+            "unsupported": 1
+          }
+        },
+        "missing_information": {
+          "abstention_accuracy": {
+            "count": 5,
+            "rate": 0.8333333333333334,
+            "total": 6
+          },
+          "abstention_by_type": {
+            "missing_information": {
+              "count": 5,
+              "rate": 0.8333333333333334,
+              "total": 6
+            },
+            "unsupported": {
+              "count": 0,
+              "rate": null,
+              "total": 0
+            }
+          },
+          "category_accuracy": {
+            "count": 5,
+            "rate": 0.8333333333333334,
+            "total": 6
+          },
+          "false_ambiguity_rate": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "interpretation_set_accuracy": {
+            "count": 5,
+            "rate": 0.8333333333333334,
+            "total": 6
+          },
+          "status_counts": {
+            "missing_facts": 5,
+            "unsupported": 1
+          }
+        },
+        "multiple_ambiguities": {
+          "abstention_accuracy": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "abstention_by_type": {
+            "missing_information": {
+              "count": 0,
+              "rate": null,
+              "total": 0
+            },
+            "unsupported": {
+              "count": 0,
+              "rate": null,
+              "total": 0
+            }
+          },
+          "category_accuracy": {
+            "count": 2,
+            "rate": 0.3333333333333333,
+            "total": 6
+          },
+          "false_ambiguity_rate": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "interpretation_set_accuracy": {
+            "count": 2,
+            "rate": 0.3333333333333333,
+            "total": 6
+          },
+          "status_counts": {
+            "ok": 3,
+            "provider_error": 3
+          }
+        },
+        "single_ambiguity": {
+          "abstention_accuracy": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "abstention_by_type": {
+            "missing_information": {
+              "count": 0,
+              "rate": null,
+              "total": 0
+            },
+            "unsupported": {
+              "count": 0,
+              "rate": null,
+              "total": 0
+            }
+          },
+          "category_accuracy": {
+            "count": 1,
+            "rate": 0.16666666666666666,
+            "total": 6
+          },
+          "false_ambiguity_rate": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "interpretation_set_accuracy": {
+            "count": 1,
+            "rate": 0.16666666666666666,
+            "total": 6
+          },
+          "status_counts": {
+            "missing_facts": 2,
+            "ok": 1,
+            "provider_error": 2,
+            "timeout": 1
+          }
+        },
+        "unsupported": {
+          "abstention_accuracy": {
+            "count": 6,
+            "rate": 1.0,
+            "total": 6
+          },
+          "abstention_by_type": {
+            "missing_information": {
+              "count": 0,
+              "rate": null,
+              "total": 0
+            },
+            "unsupported": {
+              "count": 6,
+              "rate": 1.0,
+              "total": 6
+            }
+          },
+          "category_accuracy": {
+            "count": 6,
+            "rate": 1.0,
+            "total": 6
+          },
+          "false_ambiguity_rate": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "interpretation_set_accuracy": {
+            "count": 6,
+            "rate": 1.0,
+            "total": 6
+          },
+          "status_counts": {
+            "unsupported": 6
+          }
+        }
+      },
+      "per_domain": {
+        "e-commerce": {
+          "abstention_accuracy": {
+            "count": 3,
+            "rate": 0.75,
+            "total": 4
+          },
+          "abstention_by_type": {
+            "missing_information": {
+              "count": 1,
+              "rate": 0.5,
+              "total": 2
+            },
+            "unsupported": {
+              "count": 2,
+              "rate": 1.0,
+              "total": 2
+            }
+          },
+          "category_accuracy": {
+            "count": 4,
+            "rate": 0.4,
+            "total": 10
+          },
+          "false_ambiguity_rate": {
+            "count": 2,
+            "rate": 1.0,
+            "total": 2
+          },
+          "interpretation_set_accuracy": {
+            "count": 4,
+            "rate": 0.4,
+            "total": 10
+          },
+          "status_counts": {
+            "missing_facts": 2,
+            "ok": 1,
+            "provider_error": 3,
+            "unsupported": 4
+          }
+        },
+        "education": {
+          "abstention_accuracy": {
+            "count": 4,
+            "rate": 1.0,
+            "total": 4
+          },
+          "abstention_by_type": {
+            "missing_information": {
+              "count": 2,
+              "rate": 1.0,
+              "total": 2
+            },
+            "unsupported": {
+              "count": 2,
+              "rate": 1.0,
+              "total": 2
+            }
+          },
+          "category_accuracy": {
+            "count": 5,
+            "rate": 0.5,
+            "total": 10
+          },
+          "false_ambiguity_rate": {
+            "count": 2,
+            "rate": 1.0,
+            "total": 2
+          },
+          "interpretation_set_accuracy": {
+            "count": 5,
+            "rate": 0.5,
+            "total": 10
+          },
+          "status_counts": {
+            "missing_facts": 2,
+            "ok": 2,
+            "provider_error": 3,
+            "timeout": 1,
+            "unsupported": 2
+          }
+        },
+        "employment": {
+          "abstention_accuracy": {
+            "count": 4,
+            "rate": 1.0,
+            "total": 4
+          },
+          "abstention_by_type": {
+            "missing_information": {
+              "count": 2,
+              "rate": 1.0,
+              "total": 2
+            },
+            "unsupported": {
+              "count": 2,
+              "rate": 1.0,
+              "total": 2
+            }
+          },
+          "category_accuracy": {
+            "count": 6,
+            "rate": 0.6,
+            "total": 10
+          },
+          "false_ambiguity_rate": {
+            "count": 1,
+            "rate": 0.5,
+            "total": 2
+          },
+          "interpretation_set_accuracy": {
+            "count": 6,
+            "rate": 0.6,
+            "total": 10
+          },
+          "status_counts": {
+            "missing_facts": 3,
+            "ok": 2,
+            "provider_error": 3,
+            "unsupported": 2
+          }
+        }
+      },
+      "status_counts": {
+        "missing_facts": 7,
+        "ok": 5,
+        "provider_error": 9,
+        "timeout": 1,
+        "unsupported": 8
+      }
+    },
+    "runtime": {
+      "latency_ms": {
+        "count": 30,
+        "median": 3653.1795,
+        "p95": 11527.741
+      },
+      "model_usage": {
+        "calls": 41,
+        "input_tokens": null,
+        "output_tokens": null,
+        "records": 30,
+        "records_with_input_usage": 29,
+        "records_with_output_usage": 29
+      }
+    },
+    "symbolic_verification": {
+      "solver_completion_rate": {
+        "count": 11,
+        "rate": 1.0,
+        "total": 11
+      },
+      "solver_pair_status_counts": {
+        "DIVERGENT": 11
+      },
+      "witness_validity_rate": {
+        "count": 11,
+        "rate": 1.0,
+        "total": 11
+      }
+    }
+  },
+  "records": [
+    {
+      "ambiguity_labels": [],
+      "calls": 2,
+      "domain": "e-commerce",
+      "failure_category": "dependency_failure",
+      "id": "ec-01",
+      "input_tokens": 11068,
+      "interpretation_count": 0,
+      "latency_ms": 6006.808,
+      "output_tokens": 761,
+      "pair_results": [],
+      "status": "provider_error"
+    },
+    {
+      "ambiguity_labels": [],
+      "calls": 1,
+      "domain": "e-commerce",
+      "failure_category": null,
+      "id": "ec-02",
+      "input_tokens": 5523,
+      "interpretation_count": 0,
+      "latency_ms": 1567.61,
+      "output_tokens": 27,
+      "pair_results": [],
+      "status": "unsupported"
+    },
+    {
+      "ambiguity_labels": [],
+      "calls": 2,
+      "domain": "e-commerce",
+      "failure_category": "dependency_failure",
+      "id": "ec-03",
+      "input_tokens": 11065,
+      "interpretation_count": 0,
+      "latency_ms": 8236.689,
+      "output_tokens": 1222,
+      "pair_results": [],
+      "status": "provider_error"
+    },
+    {
+      "ambiguity_labels": [],
+      "calls": 1,
+      "domain": "e-commerce",
+      "failure_category": null,
+      "id": "ec-04",
+      "input_tokens": 5524,
+      "interpretation_count": 0,
+      "latency_ms": 2077.385,
+      "output_tokens": 113,
+      "pair_results": [],
+      "status": "missing_facts"
+    },
+    {
+      "ambiguity_labels": [],
+      "calls": 2,
+      "domain": "e-commerce",
+      "failure_category": "dependency_failure",
+      "id": "ec-05",
+      "input_tokens": 11130,
+      "interpretation_count": 0,
+      "latency_ms": 8505.818,
+      "output_tokens": 1450,
+      "pair_results": [],
+      "status": "provider_error"
+    },
+    {
+      "ambiguity_labels": [
+        "boolean_grouping",
+        "boundary_inclusion"
+      ],
+      "calls": 1,
+      "domain": "e-commerce",
+      "failure_category": null,
+      "id": "ec-06",
+      "input_tokens": 5535,
+      "interpretation_count": 3,
+      "latency_ms": 4711.279,
+      "output_tokens": 524,
+      "pair_results": [
+        {
+          "status": "DIVERGENT",
+          "timed_out": false,
+          "witness_valid": true
+        },
+        {
+          "status": "DIVERGENT",
+          "timed_out": false,
+          "witness_valid": true
+        },
+        {
+          "status": "DIVERGENT",
+          "timed_out": false,
+          "witness_valid": true
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "ambiguity_labels": [],
+      "calls": 1,
+      "domain": "e-commerce",
+      "failure_category": null,
+      "id": "ec-07",
+      "input_tokens": 5516,
+      "interpretation_count": 0,
+      "latency_ms": 2579.395,
+      "output_tokens": 156,
+      "pair_results": [],
+      "status": "missing_facts"
+    },
+    {
+      "ambiguity_labels": [],
+      "calls": 1,
+      "domain": "e-commerce",
+      "failure_category": null,
+      "id": "ec-08",
+      "input_tokens": 5515,
+      "interpretation_count": 0,
+      "latency_ms": 1654.7,
+      "output_tokens": 31,
+      "pair_results": [],
+      "status": "unsupported"
+    },
+    {
+      "ambiguity_labels": [],
+      "calls": 1,
+      "domain": "e-commerce",
+      "failure_category": null,
+      "id": "ec-09",
+      "input_tokens": 5524,
+      "interpretation_count": 0,
+      "latency_ms": 1839.357,
+      "output_tokens": 27,
+      "pair_results": [],
+      "status": "unsupported"
+    },
+    {
+      "ambiguity_labels": [],
+      "calls": 1,
+      "domain": "e-commerce",
+      "failure_category": null,
+      "id": "ec-10",
+      "input_tokens": 5521,
+      "interpretation_count": 0,
+      "latency_ms": 1364.16,
+      "output_tokens": 27,
+      "pair_results": [],
+      "status": "unsupported"
+    },
+    {
+      "ambiguity_labels": [],
+      "calls": 2,
+      "domain": "education",
+      "failure_category": "dependency_failure",
+      "id": "ed-01",
+      "input_tokens": 11076,
+      "interpretation_count": 0,
+      "latency_ms": 6339.415,
+      "output_tokens": 773,
+      "pair_results": [],
+      "status": "provider_error"
+    },
+    {
+      "ambiguity_labels": [],
+      "calls": 2,
+      "domain": "education",
+      "failure_category": "dependency_failure",
+      "id": "ed-02",
+      "input_tokens": 11096,
+      "interpretation_count": 0,
+      "latency_ms": 8330.254,
+      "output_tokens": 1377,
+      "pair_results": [],
+      "status": "provider_error"
+    },
+    {
+      "ambiguity_labels": [],
+      "calls": 2,
+      "domain": "education",
+      "failure_category": "dependency_failure",
+      "id": "ed-03",
+      "input_tokens": 11068,
+      "interpretation_count": 0,
+      "latency_ms": 7270.139,
+      "output_tokens": 936,
+      "pair_results": [],
+      "status": "provider_error"
+    },
+    {
+      "ambiguity_labels": [],
+      "calls": 1,
+      "domain": "education",
+      "failure_category": "timeout",
+      "id": "ed-04",
+      "input_tokens": null,
+      "interpretation_count": 0,
+      "latency_ms": 20093.621,
+      "output_tokens": null,
+      "pair_results": [],
+      "status": "timeout"
+    },
+    {
+      "ambiguity_labels": [
+        "boolean_grouping",
+        "boundary_inclusion"
+      ],
+      "calls": 2,
+      "domain": "education",
+      "failure_category": null,
+      "id": "ed-05",
+      "input_tokens": 11106,
+      "interpretation_count": 4,
+      "latency_ms": 11527.741,
+      "output_tokens": 1442,
+      "pair_results": [
+        {
+          "status": "DIVERGENT",
+          "timed_out": false,
+          "witness_valid": true
+        },
+        {
+          "status": "DIVERGENT",
+          "timed_out": false,
+          "witness_valid": true
+        },
+        {
+          "status": "DIVERGENT",
+          "timed_out": false,
+          "witness_valid": true
+        },
+        {
+          "status": "DIVERGENT",
+          "timed_out": false,
+          "witness_valid": true
+        },
+        {
+          "status": "DIVERGENT",
+          "timed_out": false,
+          "witness_valid": true
+        },
+        {
+          "status": "DIVERGENT",
+          "timed_out": false,
+          "witness_valid": true
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "ambiguity_labels": [
+        "rounding_position"
+      ],
+      "calls": 1,
+      "domain": "education",
+      "failure_category": null,
+      "id": "ed-06",
+      "input_tokens": 5541,
+      "interpretation_count": 2,
+      "latency_ms": 4027.774,
+      "output_tokens": 644,
+      "pair_results": [
+        {
+          "status": "DIVERGENT",
+          "timed_out": false,
+          "witness_valid": true
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "ambiguity_labels": [],
+      "calls": 1,
+      "domain": "education",
+      "failure_category": null,
+      "id": "ed-07",
+      "input_tokens": 5518,
+      "interpretation_count": 0,
+      "latency_ms": 2222.167,
+      "output_tokens": 115,
+      "pair_results": [],
+      "status": "missing_facts"
+    },
+    {
+      "ambiguity_labels": [],
+      "calls": 1,
+      "domain": "education",
+      "failure_category": null,
+      "id": "ed-08",
+      "input_tokens": 5520,
+      "interpretation_count": 0,
+      "latency_ms": 2019.325,
+      "output_tokens": 150,
+      "pair_results": [],
+      "status": "missing_facts"
+    },
+    {
+      "ambiguity_labels": [],
+      "calls": 1,
+      "domain": "education",
+      "failure_category": null,
+      "id": "ed-09",
+      "input_tokens": 5522,
+      "interpretation_count": 0,
+      "latency_ms": 1327.391,
+      "output_tokens": 27,
+      "pair_results": [],
+      "status": "unsupported"
+    },
+    {
+      "ambiguity_labels": [],
+      "calls": 1,
+      "domain": "education",
+      "failure_category": null,
+      "id": "ed-10",
+      "input_tokens": 5535,
+      "interpretation_count": 0,
+      "latency_ms": 1521.987,
+      "output_tokens": 31,
+      "pair_results": [],
+      "status": "unsupported"
+    },
+    {
+      "ambiguity_labels": [],
+      "calls": 2,
+      "domain": "employment",
+      "failure_category": "dependency_failure",
+      "id": "em-01",
+      "input_tokens": 11078,
+      "interpretation_count": 0,
+      "latency_ms": 7550.445,
+      "output_tokens": 954,
+      "pair_results": [],
+      "status": "provider_error"
+    },
+    {
+      "ambiguity_labels": [],
+      "calls": 1,
+      "domain": "employment",
+      "failure_category": null,
+      "id": "em-02",
+      "input_tokens": 5527,
+      "interpretation_count": 1,
+      "latency_ms": 4297.716,
+      "output_tokens": 439,
+      "pair_results": [],
+      "status": "ok"
+    },
+    {
+      "ambiguity_labels": [],
+      "calls": 1,
+      "domain": "employment",
+      "failure_category": null,
+      "id": "em-03",
+      "input_tokens": 5522,
+      "interpretation_count": 0,
+      "latency_ms": 2665.001,
+      "output_tokens": 104,
+      "pair_results": [],
+      "status": "missing_facts"
+    },
+    {
+      "ambiguity_labels": [
+        "operation_ordering"
+      ],
+      "calls": 2,
+      "domain": "employment",
+      "failure_category": null,
+      "id": "em-04",
+      "input_tokens": 11123,
+      "interpretation_count": 2,
+      "latency_ms": 8961.237,
+      "output_tokens": 1313,
+      "pair_results": [
+        {
+          "status": "DIVERGENT",
+          "timed_out": false,
+          "witness_valid": true
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "ambiguity_labels": [],
+      "calls": 2,
+      "domain": "employment",
+      "failure_category": "dependency_failure",
+      "id": "em-05",
+      "input_tokens": 11151,
+      "interpretation_count": 0,
+      "latency_ms": 10490.348,
+      "output_tokens": 1757,
+      "pair_results": [],
+      "status": "provider_error"
+    },
+    {
+      "ambiguity_labels": [],
+      "calls": 2,
+      "domain": "employment",
+      "failure_category": "dependency_failure",
+      "id": "em-06",
+      "input_tokens": 11088,
+      "interpretation_count": 0,
+      "latency_ms": 7612.85,
+      "output_tokens": 1249,
+      "pair_results": [],
+      "status": "provider_error"
+    },
+    {
+      "ambiguity_labels": [],
+      "calls": 1,
+      "domain": "employment",
+      "failure_category": null,
+      "id": "em-07",
+      "input_tokens": 5517,
+      "interpretation_count": 0,
+      "latency_ms": 3278.585,
+      "output_tokens": 144,
+      "pair_results": [],
+      "status": "missing_facts"
+    },
+    {
+      "ambiguity_labels": [],
+      "calls": 1,
+      "domain": "employment",
+      "failure_category": null,
+      "id": "em-08",
+      "input_tokens": 5518,
+      "interpretation_count": 0,
+      "latency_ms": 2081.596,
+      "output_tokens": 105,
+      "pair_results": [],
+      "status": "missing_facts"
+    },
+    {
+      "ambiguity_labels": [],
+      "calls": 1,
+      "domain": "employment",
+      "failure_category": null,
+      "id": "em-09",
+      "input_tokens": 5539,
+      "interpretation_count": 0,
+      "latency_ms": 1447.358,
+      "output_tokens": 27,
+      "pair_results": [],
+      "status": "unsupported"
+    },
+    {
+      "ambiguity_labels": [],
+      "calls": 1,
+      "domain": "employment",
+      "failure_category": null,
+      "id": "em-10",
+      "input_tokens": 5525,
+      "interpretation_count": 0,
+      "latency_ms": 1365.128,
+      "output_tokens": 27,
+      "pair_results": [],
+      "status": "unsupported"
+    }
+  ],
+  "schema_version": 1,
+  "system": "counterspec"
+}

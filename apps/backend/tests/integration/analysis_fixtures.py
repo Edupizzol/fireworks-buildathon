@@ -17,7 +17,7 @@ EXPLICIT = validate_spec({**EDUCATION.model_dump(mode="json"), "interpretations"
 
 
 class FixtureExtractor:
-    def extract(self, text, *, deadline):
+    def extract(self, text, *, deadline, language="en"):
         deadline.require_time()
         for spec in DOCUMENTS.values():
             if text == spec.source:

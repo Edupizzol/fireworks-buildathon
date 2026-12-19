@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "split": "pt_br_paired",
+  "pairs": [
+    {
+      "id": "pt-01",
+      "domain": "checkout",
+      "category": "explicit",
+      "en": "A purchase `total` is an integer number of BRL_cent from 0 to 10000 BRL_cent inclusive. Return the Boolean `free_delivery` when total is at least 5000 BRL_cent.",
+      "pt": "Uma compra `total` é um número inteiro de BRL_cent de 0 a 10000 BRL_cent, inclusive. Retorne o booleano `free_delivery` quando total for pelo menos 5000 BRL_cent.",
+      "expected": {
+        "ambiguities": [],
+        "missing_facts": [],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "en_evidence": [
+              "when total is at least 5000 BRL_cent"
+            ],
+            "pt_evidence": [
+              "quando total for pelo menos 5000 BRL_cent"
+            ],
+            "behavior": "Return free_delivery exactly when total is 5000 BRL_cent or more."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pt-02",
+      "domain": "checkout",
+      "category": "single_ambiguity",
+      "en": "A purchase `total` is an integer number of BRL_cent from 0 to 10000 BRL_cent inclusive. Return the Boolean `free_delivery` when total is over 5000 BRL_cent; the policy does not say whether exactly 5000 BRL_cent qualifies.",
+      "pt": "Uma compra `total` é um número inteiro de BRL_cent de 0 a 10000 BRL_cent, inclusive. Retorne o booleano `free_delivery` quando total for acima de 5000 BRL_cent; a política não diz se exatamente 5000 BRL_cent qualifica.",
+      "expected": {
+        "ambiguities": [
+          {
+            "label": "boundary_inclusion",
+            "en_evidence": [
+              "the policy does not say whether exactly 5000 BRL_cent qualifies"
+            ],
+            "pt_evidence": [
+              "a política não diz se exatamente 5000 BRL_cent qualifica"
+            ],
+            "readings": [
+              "Exactly 5000 BRL_cent qualifies (inclusive).",
+              "Exactly 5000 BRL_cent does not qualify (strict)."
+            ],
+            "contrast": "At exactly 5000 BRL_cent, only the inclusive reading returns free_delivery."
+          }
+        ],
+        "missing_facts": [],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "en_evidence": [
+              "from 0 to 10000 BRL_cent inclusive"
+            ],
+            "pt_evidence": [
+              "de 0 a 10000 BRL_cent, inclusive"
+            ],
+            "behavior": "Total is bounded to 0..10000 BRL_cent."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pt-03",
+      "domain": "education",
+      "category": "explicit",
+      "en": "A `grade` is a decimal from 0.00 to 10.00 grade points in hundredths inclusive. Return the Boolean `passed` when grade is at least 7.00 grade points.",
+      "pt": "Uma `grade` é um decimal de 0,00 a 10,00 pontos de nota em centésimos, inclusive. Retorne o booleano `passed` quando a nota for pelo menos 7,00 pontos de nota.",
+      "expected": {
+        "ambiguities": [],
+        "missing_facts": [],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "en_evidence": [
+              "when grade is at least 7.00 grade points"
+            ],
+            "pt_evidence": [
+              "quando a nota for pelo menos 7,00 pontos de nota"
+            ],
+            "behavior": "Return passed exactly when grade is at least 7.00 grade points."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pt-04",
+      "domain": "education",
+      "category": "single_ambiguity",
+      "en": "A `grade` is a decimal from 0.00 to 10.00 grade points in hundredths inclusive. Round it to the nearest tenth with ties away from zero. Return the Boolean `passed` when the grade is at least 7.0; the policy does not say whether to compare the original or rounded grade.",
+      "pt": "Uma `grade` é um decimal de 0,00 a 10,00 pontos de nota em centésimos, inclusive. Arredonde para o décimo mais próximo, com empates afastando-se de zero. Retorne o booleano `passed` quando a nota for pelo menos 7,0; a política não diz se deve comparar a nota original ou a arredondada.",
+      "expected": {
+        "ambiguities": [
+          {
+            "label": "rounding_position",
+            "en_evidence": [
+              "the policy does not say whether to compare the original or rounded grade"
+            ],
+            "pt_evidence": [
+              "a política não diz se deve comparar a nota original ou a arredondada"
+            ],
+            "readings": [
+              "Compare the original grade.",
+              "Compare the rounded grade."
+            ],
+            "contrast": "At grade 6.95, rounding first yields 7.0 and only the rounded reading passes."
+          }
+        ],
+        "missing_facts": [],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "en_evidence": [
+              "Round it to the nearest tenth with ties away from zero."
+            ],
+            "pt_evidence": [
+              "Arredonde para o décimo mais próximo, com empates afastando-se de zero."
+            ],
+            "behavior": "Round to the nearest tenth with ties away from zero."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pt-05",
+      "domain": "delivery",
+      "category": "explicit",
+      "en": "A delivery `distance` is an integer from 0 to 100 kilometers inclusive. Return the Boolean `free_delivery` when distance is strictly below 5 kilometers.",
+      "pt": "Uma entrega `distance` é um inteiro de 0 a 100 quilômetros, inclusive. Retorne o booleano `free_delivery` quando a distância for estritamente abaixo de 5 quilômetros.",
+      "expected": {
+        "ambiguities": [],
+        "missing_facts": [],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "en_evidence": [
+              "when distance is strictly below 5 kilometers"
+            ],
+            "pt_evidence": [
+              "quando a distância for estritamente abaixo de 5 quilômetros"
+            ],
+            "behavior": "Return free_delivery exactly when distance is less than 5 km."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pt-06",
+      "domain": "delivery",
+      "category": "missing_information",
+      "en": "A delivery `distance` is an integer from 0 to 100 kilometers inclusive. Return the Boolean `free_delivery` when distance is below the free-delivery cutoff.",
+      "pt": "Uma entrega `distance` é um inteiro de 0 a 100 quilômetros, inclusive. Retorne o booleano `free_delivery` quando a distância for abaixo do limite de entrega grátis.",
+      "expected": {
+        "ambiguities": [],
+        "missing_facts": [
+          {
+            "label": "missing_information",
+            "en_evidence": [
+              "when distance is below the free-delivery cutoff"
+            ],
+            "pt_evidence": [
+              "quando a distância for abaixo do limite de entrega grátis"
+            ],
+            "question": "What is the free-delivery distance cutoff in kilometers?"
+          }
+        ],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "en_evidence": [
+              "from 0 to 100 kilometers inclusive"
+            ],
+            "pt_evidence": [
+              "de 0 a 100 quilômetros, inclusive"
+            ],
+            "behavior": "Distance is bounded to 0..100 km."
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -73,7 +73,7 @@ class ValidatedSpecification:
 
 
 class Extractor(Protocol):
-    def extract(self, text: str, *, deadline: Deadline) -> Extraction: ...
+    def extract(self, text: str, *, deadline: Deadline, language: str = "en") -> Extraction: ...
 
 
 class SemanticValidator(Protocol):

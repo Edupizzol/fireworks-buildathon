@@ -2906,3 +2906,14 @@ button.evidence-quotes__button:hover,
 .typed-field select, .export-controls select { width: 100%; min-width: 0; text-overflow: ellipsis; }
 .export-controls .typed-field { width: min(100%, 28rem); }
 .impact form .typed-field input { width: 100%; min-width: 0; }
+
+/* CS-26 opt-in Brazilian Portuguese extraction toggle. */
+.language-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-soft);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.language-toggle input { accent-color: var(--emerald); }

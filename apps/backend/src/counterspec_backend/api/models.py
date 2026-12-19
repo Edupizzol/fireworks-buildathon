@@ -31,6 +31,7 @@ class ErrorResponse(Message):
 class AnalyzeRequest(Message):
     text: Annotated[str, Field(min_length=1, max_length=MAX_SOURCE_LENGTH)]
     minimize: bool = False
+    language: Literal["en", "pt-BR"] = "en"
 
     @field_validator("text")
     @classmethod

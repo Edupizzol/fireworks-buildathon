@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from ..analysis.adapters import AnalysisFailure, Deadline, Extraction
 from ..analysis.service import MAX_PAYLOAD_BYTES
-from ..interpretations import CSLSemanticValidator
+from ..interpretations import CSLSemanticValidator, apply_semantic_transformations
 from ._prompt import AMBIGUITY_LABELS, SYSTEM
 from .provider import InvalidCompletion, StructuredProvider
 
@@ -137,6 +137,23 @@ def _validate(raw: str, text: str, validator: CSLSemanticValidator, deadline: De
                       checked.limitations)
 
 
+def _apply_semantic_transformations(checked: Extraction, deadline: Deadline) -> Extraction:
+    """Add deterministic alternatives without mutating the extracted AST."""
+
+    specification = validate_spec(checked.specification_json)
+    transformed = apply_semantic_transformations(specification)
+    if not transformed.candidates:
+        return checked
+    deadline.require_time()
+    if checked.provenance_json is not None:
+        validate_provenance_sidecar(checked.provenance_json, transformed.specification)
+    return Extraction(
+        transformed.specification.to_json(indent=None),
+        checked.provenance_json,
+        (*checked.limitations, *transformed.limitations),
+    )
+
+
 @dataclass(frozen=True, slots=True)
 class LiveExtractor:
     provider: StructuredProvider
@@ -152,6 +169,7 @@ class LiveExtractor:
                                              timeout_ms=min(self.attempt_timeout_ms, deadline.require_time()))
                 deadline.require_time()
                 checked = _validate(raw, text, self.validator, deadline)
+                checked = _apply_semantic_transformations(checked, deadline)
                 deadline.require_time()
                 return checked
             except TimeoutError:

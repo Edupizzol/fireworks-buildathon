@@ -99,6 +99,8 @@ export type StaticExample = Readonly<{
   presentation: ExamplePresentation;
   cases: readonly StaticCase[];
   alternateScopes: readonly AlternateScope[];
+  /** Full CS-09 report with verified original and minimized witnesses, including CS-03 traces. */
+  report?: Comparison;
 }>;
 
 export type PairStateSample = Readonly<{

@@ -6,6 +6,7 @@ import { BranchExplorer } from './components/BranchExplorer.tsx';
 import { ComparisonPanel, type ScopeOption } from './components/ComparisonPanel.tsx';
 import { Disclosure } from './components/Disclosure.tsx';
 import { CounterexamplePanel } from './components/CounterexamplePanel.tsx';
+import { DivergenceExplorer } from './components/DivergenceExplorer.tsx';
 import { EvidencePanel } from './components/EvidencePanel.tsx';
 import { ExampleSelector } from './components/ExampleSelector.tsx';
 import { ExecutionTrace } from './components/ExecutionTrace.tsx';
@@ -14,6 +15,7 @@ import { ObservableResults } from './components/ObservableResults.tsx';
 import { RequirementText } from './components/RequirementText.tsx';
 import { examples, fixtureData, findExample } from './fixtures/index.ts';
 import { useBackendHealth } from './health.ts';
+import { witnessChoices } from './prototype/divergence.ts';
 import { differingObservables, fieldLabel } from './prototype/format.ts';
 import type { StaticExample } from './prototype/types.ts';
 
@@ -30,6 +32,7 @@ export default function StaticExamples() {
   const [selectedEvidenceId, setSelectedEvidenceId] = useState<string | null>(null);
 
   const example = useMemo(() => findExample(exampleId), [exampleId]);
+  const choices = useMemo(() => (example.report ? witnessChoices(example.report) : []), [example]);
   const scopeOptions = useMemo<ScopeOption[]>(() => [
     {
       id: 'primary',
@@ -132,6 +135,11 @@ export default function StaticExamples() {
               disagreementSummary={example.disagreementSummary}
             />
           </div>
+
+          {choices.length ? (
+            <DivergenceExplorer key={example.id} specification={example.specification} choices={choices}
+              presentation={example.presentation} selectedEvidenceId={selectedEvidenceId} onSelectEvidence={toggleEvidence} />
+          ) : null}
 
           <InterpretationCards
             specification={example.specification}

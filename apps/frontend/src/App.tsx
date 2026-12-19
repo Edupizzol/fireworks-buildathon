@@ -4,6 +4,7 @@ import { AssumptionsPanel } from './components/AssumptionsPanel.tsx';
 import { BranchExplorer } from './components/BranchExplorer.tsx';
 import { ComparisonPanel } from './components/ComparisonPanel.tsx';
 import { Disclosure } from './components/Disclosure.tsx';
+import { DivergenceExplorer } from './components/DivergenceExplorer.tsx';
 import { EvidencePanel } from './components/EvidencePanel.tsx';
 import { ExecutionTrace } from './components/ExecutionTrace.tsx';
 import { RequestNotice, TypedInputs, type ExplorationActions } from './components/ExplorationControls.tsx';
@@ -17,11 +18,20 @@ import type { ExplorationState } from './exploration/state.ts';
 import { useExploration } from './exploration/useExploration.ts';
 import { useBackendHealth } from './health.ts';
 import { toComparisonView } from './prototype/comparison.ts';
+import { witnessChoices, type WitnessVersion } from './prototype/divergence.ts';
 
 export function App() {
   const health = useBackendHealth();
   const { state, actions } = useExploration({ initialText: presets[0].text });
   const result = state.analysis.status === 'ready' ? state.analysis.result : null;
+  // Witness and evidence selection are shared by the hero, the divergence explorer and the requirement text.
+  // They are tied to the analysis they were made for, so a new analysis starts from the defaults.
+  const [selection, setSelection] = useState<{ result: AnalyzeResponse | null; pair: number; version: WitnessVersion; evidence: string | null }>(
+    { result: null, pair: 0, version: 'original', evidence: null });
+  const current = selection.result === result ? selection : { result, pair: 0, version: 'original' as WitnessVersion, evidence: null };
+  const update = (patch: Partial<Omit<typeof current, 'result'>>) => setSelection({ ...current, ...patch });
+  const toggleEvidence = (id: string) => update({ evidence: current.evidence === id ? null : id });
+  const choices = result ? witnessChoices(result.comparison) : [];
   return (
     <div className="app">
       <a className="skip-link" href="#requirement">Skip to requirement</a>
@@ -46,10 +56,11 @@ export function App() {
                 <textarea id="requirement" rows={5} value={state.text} onChange={event => actions.setText(event.target.value)} />
                 <button className="case-button" type="submit" disabled={!state.text.trim() || state.analysis.status === 'loading'}>Analyze requirement</button>
               </form>
-              {result ? <HighlightedSource result={result} /> : null}
+              {result ? <HighlightedSource result={result} selected={current.evidence} onSelect={toggleEvidence} /> : null}
             </section>
             {result ? (
-              <VerifiedWitnesses specification={result.specification} comparison={result.comparison} onLoad={actions.loadInputs} />
+              <VerifiedWitnesses specification={result.specification} comparison={result.comparison} onLoad={actions.loadInputs}
+                pairIndex={current.pair} onPairChange={pair => update({ pair })} version={current.version} />
             ) : (
               <section className="panel">
                 <h2>Explore possible interpretations</h2>
@@ -58,6 +69,12 @@ export function App() {
               </section>
             )}
           </div>
+          {result && choices.length ? (
+            <DivergenceExplorer specification={result.specification} choices={choices} provenance={result.provenance}
+              pairIndex={current.pair} onPairChange={pair => update({ pair })} showPairPicker={false}
+              version={current.version} onVersionChange={version => update({ version })}
+              selectedEvidenceId={current.evidence} onSelectEvidence={toggleEvidence} />
+          ) : null}
           {result ? <AnalysisDetails result={result} state={state} actions={actions} /> : null}
         </div>
       </main>
@@ -66,9 +83,9 @@ export function App() {
   );
 }
 
-function HighlightedSource({ result }: { result: AnalyzeResponse }) {
-  const [selected, setSelected] = useState<string | null>(null);
-  const toggle = (id: string) => setSelected(previous => previous === id ? null : id);
+function HighlightedSource({ result, selected, onSelect: toggle }: {
+  result: AnalyzeResponse; selected: string | null; onSelect: (id: string) => void;
+}) {
   const spec = result.specification;
   return (
     <>

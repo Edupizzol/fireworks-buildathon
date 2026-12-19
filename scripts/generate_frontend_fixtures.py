@@ -28,6 +28,11 @@ def evaluation_payload(spec: Specification, interpretation_id: str, inputs: dict
 
 
 def comparison_payload(spec: Specification) -> dict:
+    return comparison_reports(spec)[0]
+
+
+def comparison_reports(spec: Specification) -> tuple[dict, dict]:
+    """Return the compact static summary and the full CS-09 report with verified witnesses and traces."""
     pairs = solver.compare_pairs(spec, timeout_ms=2_000)
     partition = solver.group_equivalent(spec, pairs)
     optimizations: dict[tuple[str, str], Optimization] = {}
@@ -39,8 +44,8 @@ def comparison_payload(spec: Specification) -> dict:
             )
     report = api_models.ComparisonReport.from_comparisons(Comparisons(partition, pairs, optimizations))
     full = report.model_dump(mode="json", exclude_none=True)
-    # The static UI only needs comparison status, scope and grouping metadata.
-    # Full witness evaluations and traces live in the case explorer instead.
+    # The compact summary feeds the static comparison panels; the full report keeps the
+    # verified original and minimized witnesses (with CS-03 traces) for the CS-33 visualization.
     summary = {
         "scope_id": full["scope_id"],
         "domains": full["domains"],
@@ -67,7 +72,7 @@ def comparison_payload(spec: Specification) -> dict:
                 "minimality_proven": pair["minimization"]["minimality_proven"],
             }
         summary["pairs"].append(item)
-    return summary
+    return summary, full
 
 
 def differing_observables(spec: Specification, evaluations: dict[str, dict]) -> list[str]:
@@ -113,6 +118,10 @@ def main() -> None:
     checkout_oracle = load_oracle("checkout_discount_shipping")
     employment_oracle = load_oracle("employment_overtime_weekend")
 
+    education_summary, education_report = comparison_reports(education)
+    checkout_summary, checkout_report = comparison_reports(checkout)
+    employment_summary, employment_report = comparison_reports(employment)
+
     education_cases = [
         build_case(education, "grade-694", "6.94 · below", {"grade": 694}),
         build_case(education, "grade-695", "6.95 · boundary", {"grade": 695}),
@@ -152,7 +161,8 @@ def main() -> None:
             "domainSummary": "Grades 0.00–10.00 in hundredths · 1,001 values",
             "disagreementSummary": "Disagrees on 5 of 1,001 grades: 6.95–6.99",
             "specification": education.model_dump(mode="json"),
-            "comparison": comparison_payload(education),
+            "comparison": education_summary,
+            "report": education_report,
             "presentation": {
                 "unitDisplay": {},
                 "ambiguityLabels": {
@@ -224,7 +234,8 @@ def main() -> None:
             "domainSummary": "Subtotal $0.00–$1,000.00 · member or non-member",
             "disagreementSummary": "Every pair of the 4 interpretations disagrees on the total for some order",
             "specification": checkout.model_dump(mode="json"),
-            "comparison": comparison_payload(checkout),
+            "comparison": checkout_summary,
+            "report": checkout_report,
             "presentation": {
                 "unitDisplay": {
                     "USD_cent": {"divisor": 100, "prefix": "$", "decimals": 2}
@@ -304,7 +315,8 @@ def main() -> None:
             "domainSummary": "Base pay $0.01–$100.00 · overtime and weekend flags",
             "disagreementSummary": "Verified disagreement on total pay when overtime and weekend both apply",
             "specification": employment.model_dump(mode="json"),
-            "comparison": comparison_payload(employment),
+            "comparison": employment_summary,
+            "report": employment_report,
             "presentation": {
                 "unitDisplay": {
                     "USD_cent": {"divisor": 100, "prefix": "$", "decimals": 2}

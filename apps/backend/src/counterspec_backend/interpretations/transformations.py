@@ -458,10 +458,12 @@ _RULES: tuple[_Rule, ...] = (
             re.IGNORECASE,
         ),
         re.compile(
-            r"\b(?:round\s+(?:at\s+the\s+end|after|before|only\s+for\s+display)|after\s+rounding|"
+            r"\b(?:round\s+(?:at\s+the\s+end|after|before|only\s+for\s+display|first)|after\s+rounding|"
             r"before\s+rounding|compare\s+(?:the\s+)?(?:raw|unrounded|rounded)|use\s+(?:the\s+)?"
-            r"(?:raw|unrounded|rounded)|rounded\s+(?:value|grade|amount|rate)\s+(?:is|for)\s+"
-            r"(?:used|compared)|raw\s+(?:value|grade|amount|rate)\s+(?:is|for)\s+(?:used|compared))\b",
+            r"(?:raw|unrounded|rounded)|(?:raw|unrounded|rounded)\s+(?:value|grade|amount|rate|result|score|"
+            r"total|price|number|figure)\s+(?:(?:is|are)\s+(?:used|compared|checked|tested|at\s+least|at\s+"
+            r"most|greater|less|above|below|over|under|equal)|(?:qualifies|meets|determines|controls|decides|"
+            r"drives|must|should)))\b",
             re.IGNORECASE,
         ),
     ),
@@ -545,7 +547,9 @@ def _selected_evidence(spec: Specification, pattern: re.Pattern[str]) -> tuple[s
 
 def _explicitly_settled(spec: Specification, evidence_ids: Sequence[str], pattern: re.Pattern[str]) -> bool:
     by_id = {evidence.id: evidence.quote for evidence in spec.source_evidence}
-    return any(pattern.search(by_id.get(evidence_id, "")) for evidence_id in evidence_ids)
+    return bool(pattern.search(spec.source)) or any(
+        pattern.search(by_id.get(evidence_id, "")) for evidence_id in evidence_ids
+    )
 
 
 def _candidate_spec(spec: Specification, candidate: _PendingCandidate) -> Specification:

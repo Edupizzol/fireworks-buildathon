@@ -10,15 +10,21 @@ from counterspec_backend.extraction.provider import ChatCompletionsProvider, pro
 from test_extraction import CHECKOUT, EDUCATION, checkout, completion, education
 
 
-def configure(monkeypatch, handler):
+def configure(monkeypatch, handler, *, reasoning_effort=None, seed=None):
     monkeypatch.setenv("COUNTERSPEC_INFERENCE_API_KEY", "inference-test-key")
     monkeypatch.setenv("COUNTERSPEC_INFERENCE_MODEL", "accounts/example/models/mock")
     monkeypatch.delenv("COUNTERSPEC_INFERENCE_BASE_URL", raising=False)
+    for key, value in (("COUNTERSPEC_INFERENCE_REASONING_EFFORT", reasoning_effort),
+                       ("COUNTERSPEC_INFERENCE_SEED", seed)):
+        if value is None:
+            monkeypatch.delenv(key, raising=False)
+        else:
+            monkeypatch.setenv(key, str(value))
 
     def provider(env):
         configured = provider_from_env(env)
         return ChatCompletionsProvider(configured.model, configured.api_key, configured.base_url,
-                                       httpx.MockTransport(handler))
+                                       httpx.MockTransport(handler), configured.reasoning_effort, configured.seed)
 
     monkeypatch.setattr(main, "provider_from_env", provider)
     return main.create_app()
@@ -57,6 +63,7 @@ def test_production_factory_calls_structured_provider_semantics_and_solver(monke
     payload = json.loads(request.content)
     assert payload["response_format"]["type"] == "json_schema"
     assert payload["response_format"]["json_schema"]["schema"]["$defs"]["specification"]
+    assert "Trusted output JSON Schema" not in payload["messages"][0]["content"]
     assert payload["model"] == "accounts/example/models/mock"
     assert "tools" not in payload
     assert [message["role"] for message in payload["messages"]] == ["system", "user"]
@@ -131,3 +138,41 @@ def test_inference_credentials_are_explicit_and_separate():
     assert configured.base_url == "https://inference.example/v1" and "private" not in repr(configured)
     with pytest.raises(ValueError, match="HTTPS base URL"):
         provider_from_env(options | {"COUNTERSPEC_INFERENCE_BASE_URL": "http://inference.example/v1"})
+    with pytest.raises(ValueError, match="REASONING_EFFORT"):
+        provider_from_env(options | {"COUNTERSPEC_INFERENCE_REASONING_EFFORT": "extreme"})
+    configured = provider_from_env(options | {"COUNTERSPEC_INFERENCE_REASONING_EFFORT": "LOW"})
+    assert configured.reasoning_effort == "low"
+    with pytest.raises(ValueError, match="SEED"):
+        provider_from_env(options | {"COUNTERSPEC_INFERENCE_SEED": "abc"})
+    with pytest.raises(ValueError, match="SEED"):
+        provider_from_env(options | {"COUNTERSPEC_INFERENCE_SEED": "-1"})
+    configured = provider_from_env(options | {"COUNTERSPEC_INFERENCE_SEED": "0"})
+    assert configured.seed == 0
+
+
+def test_optional_reasoning_effort_is_forwarded(monkeypatch):
+    calls = []
+
+    async def handle(request):
+        calls.append(request)
+        return reply(checkout())
+
+    app = configure(monkeypatch, handle, reasoning_effort="low")
+    assert post(app, "/analyze", {"text": CHECKOUT}).status_code == 200
+    request, = calls
+    payload = json.loads(request.content)
+    assert payload["reasoning_effort"] == "low"
+    assert "seed" not in payload
+
+
+def test_optional_seed_is_forwarded(monkeypatch):
+    calls = []
+
+    async def handle(request):
+        calls.append(request)
+        return reply(checkout())
+
+    app = configure(monkeypatch, handle, seed=0)
+    assert post(app, "/analyze", {"text": CHECKOUT}).status_code == 200
+    request, = calls
+    assert json.loads(request.content)["seed"] == 0

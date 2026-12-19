@@ -13,6 +13,7 @@ from ..analysis.adapters import AnalysisFailure
 from ..analysis.service import MAX_PAYLOAD_BYTES
 
 DEFAULT_BASE_URL = "https://api.fireworks.ai/inference/v1"
+REASONING_EFFORTS = frozenset({"none", "minimal", "low", "medium", "high", "xhigh", "max"})
 
 
 class StructuredProvider(Protocol):
@@ -45,6 +46,8 @@ class ChatCompletionsProvider:
     api_key: str = field(repr=False)
     base_url: str = DEFAULT_BASE_URL
     transport: httpx.AsyncBaseTransport | None = field(default=None, repr=False)
+    reasoning_effort: str | None = None
+    seed: int | None = None
 
     def complete(self, *, system: str, user: str, schema: dict, timeout_ms: int) -> str:
         # Called synchronously on a CS-09 worker thread. Close rather than join
@@ -63,21 +66,27 @@ class ChatCompletionsProvider:
 
     async def _complete(self, system: str, user: str, schema: dict, timeout_ms: int) -> str:
         seconds = timeout_ms / 1000
-        system += "\nTrusted output JSON Schema: " + json.dumps(schema, separators=(",", ":"))
+        # The schema is sent once in response_format. Duplicating it in the
+        # system prompt inflated input tokens and reasoning latency on Fireworks.
         async with asyncio.timeout(seconds):
             async with httpx.AsyncClient(
                 timeout=seconds, follow_redirects=False, trust_env=False, transport=self.transport,
             ) as client:
+                payload = {
+                    "model": self.model, "temperature": 0, "max_tokens": 8192,
+                    "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+                    "response_format": {"type": "json_schema", "json_schema": {
+                        "name": "csl_v1_extraction", "schema": schema,
+                    }},
+                }
+                if self.reasoning_effort is not None:
+                    payload["reasoning_effort"] = self.reasoning_effort
+                if self.seed is not None:
+                    payload["seed"] = self.seed
                 async with client.stream(
                     "POST", self.base_url.rstrip("/") + "/chat/completions",
                     headers={"Authorization": f"Bearer {self.api_key}", "Accept-Encoding": "identity"},
-                    json={
-                        "model": self.model, "temperature": 0, "max_tokens": 8192,
-                        "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
-                        "response_format": {"type": "json_schema", "json_schema": {
-                            "name": "csl_v1_extraction", "schema": schema,
-                        }},
-                    },
+                    json=payload,
                 ) as response:
                     if response.status_code in {408, 504}:
                         raise TimeoutError("Inference timed out")
@@ -119,7 +128,21 @@ def provider_from_env(env: Mapping[str, str]) -> ChatCompletionsProvider | None:
     # Do not send credentials over plaintext, embed them in URLs, or follow redirects.
     if url.scheme != "https" or not url.host or url.userinfo or url.query or url.fragment:
         raise ValueError("COUNTERSPEC_INFERENCE_BASE_URL must be an HTTPS base URL")
-    return ChatCompletionsProvider(model, key, str(url))
+    effort = env.get("COUNTERSPEC_INFERENCE_REASONING_EFFORT", "").strip().lower()
+    if effort and effort not in REASONING_EFFORTS:
+        raise ValueError(
+            "COUNTERSPEC_INFERENCE_REASONING_EFFORT must be one of: " + ", ".join(sorted(REASONING_EFFORTS)),
+        )
+    raw_seed = env.get("COUNTERSPEC_INFERENCE_SEED", "").strip()
+    seed = None
+    if raw_seed:
+        try:
+            seed = int(raw_seed)
+        except ValueError:
+            raise ValueError("COUNTERSPEC_INFERENCE_SEED must be an integer") from None
+        if not 0 <= seed <= 2**31 - 1:
+            raise ValueError("COUNTERSPEC_INFERENCE_SEED must be between 0 and 2147483647")
+    return ChatCompletionsProvider(model, key, str(url), reasoning_effort=effort or None, seed=seed)
 
 
 class ProviderBudget:

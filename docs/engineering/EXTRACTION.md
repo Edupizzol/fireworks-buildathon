@@ -10,6 +10,8 @@ not commit a key or put it in a command-line argument, logs, or evidence.
 | `COUNTERSPEC_INFERENCE_API_KEY` | Dedicated runtime inference key (required). |
 | `COUNTERSPEC_INFERENCE_MODEL` | Model ID available to your inference account, with recursive JSON Schema structured output support (required). |
 | `COUNTERSPEC_INFERENCE_BASE_URL` | Optional HTTPS Chat Completions base URL; default `https://api.fireworks.ai/inference/v1`. The adapter appends `/chat/completions`. |
+| `COUNTERSPEC_INFERENCE_REASONING_EFFORT` | Optional provider reasoning effort (`none`, `minimal`, `low`, `medium`, `high`, `xhigh`, or `max`). For Fireworks reasoning models, `none` keeps extraction within the 20-second call budget; `low`/`high` may require a provider-specific budget. |
+| `COUNTERSPEC_INFERENCE_SEED` | Optional integer seed (0–2147483647) forwarded to the provider for reproducible sampling. |
 
 A provider override must support Fireworks-style `response_format: json_schema`,
 including in-document recursive references and typed maps. There is no plain
@@ -18,6 +20,16 @@ configured HTTPS provider; send requirements you are allowed to disclose to it.
 Without the key or model ID, `/analyze` returns 503. CS-04 is still installed for
 submitted CSL. The [test-only fixture app](ANALYSIS_API.md#reproduce-locally-no-credentials)
 keeps its separate exact-document allowlist; client input cannot select it.
+
+The provider-facing schema groups the 26 CSL AST operators by required-field
+shape into one recursive 10-way `CslExpr` union (about 11.5 KB compact JSON)
+instead of repeating a 26-way recursive `oneOf` at every operand (about 45 KB,
+which Fireworks-compatible structured-output compilers can reject as an
+expansion limit). Each branch keeps its operator enum, required fields, and
+closed object shape. The schema is sent once in `response_format`, not duplicated
+in the system prompt. Per-operator field associations, exact AST validation, type
+and scale compatibility, grounding, and CS-04 semantic checks remain authoritative
+on the server before any CSL reaches the engine.
 
 ## Validation and limits
 
@@ -70,5 +82,17 @@ unset COUNTERSPEC_INFERENCE_API_KEY
 
 A successful run prints one sanitized line per domain (live CSL accepted,
 number of grounded spans, and boundary behavior verified), plus `2 passed`.
-Record only observed sanitized results. The CS-08 implementation session did
-not have runtime inference credentials, so live acceptance evidence is pending.
+Record only observed sanitized results.
+
+### Live verification evidence (2026-12-19)
+
+- Model: `accounts/fireworks/models/deepseek-v4p1-flash`; `temperature=0`,
+  `COUNTERSPEC_INFERENCE_REASONING_EFFORT=none`, `COUNTERSPEC_INFERENCE_SEED=0`.
+- Command: `COUNTERSPEC_LIVE_SMOKE=1 uv run --locked --package counterspec-backend pytest -q -s apps/backend/tests/extraction/test_live_provider.py`.
+- Observed (repeated twice): checkout and education both returned live CSL v1
+  with grounded spans and verified boundary outputs; `2 passed` in 8.27 s and
+  12.01 s. Raw completions and credentials were not printed or stored.
+- Limitation: the live run uses the provider's non-reasoning mode for latency
+  and reproducibility. Other models or reasoning modes may need different
+  timeouts or settings; the server still enforces the same strict validation and
+  fail-closed behavior.

@@ -28,6 +28,8 @@ type Props = {
   onSelectCase?: (id: string) => void;
   /** Optional one-line summary of how widely the readings disagree over the domain. */
   disagreementSummary?: string;
+  /** What the shown input is: an authored verified example (default) or an independent solver witness. */
+  flag?: string;
 };
 
 function ValueText({ value, name, presentation }: { value: Value; name: string; presentation?: ExamplePresentation }) {
@@ -62,9 +64,11 @@ export function CounterexamplePanel({
   selectedCaseId,
   onSelectCase,
   disagreementSummary,
+  flag = 'Verified example',
 }: Props) {
-  const canonicalCaseId = presentation?.counterexample.caseId;
-  const isCanonical = !cases || !selectedCaseId || !canonicalCaseId || selectedCaseId === canonicalCaseId;
+  const authored = presentation?.counterexample;
+  const isCanonical = !cases || !selectedCaseId || !authored || selectedCaseId === authored.caseId;
+  const canonical = isCanonical ? authored : undefined;
   const differs = differingObservables.length > 0 && !equivalentScope;
   const readableInputs = Object.entries(specification.inputs).map(([name, declaration]) => {
     const value = inputs[name];
@@ -78,13 +82,18 @@ export function CounterexamplePanel({
 
   const headline = equivalentScope
     ? 'No counterexample in the active scope'
-    : isCanonical && presentation
-      ? (presentation.counterexample.question ?? presentation.counterexample.headline)
-      : readableInputs.map(item => `${item.label} ${item.value}`).join(' · ') || 'Disagreement without input variables';
+    : canonical
+      ? (canonical.question ?? canonical.headline)
+      : (() => {
+        const at = readableInputs
+          .map(item => `${item.label}${specification.inputs[item.name]?.kind === 'bool' ? ':' : ''} ${item.value}`).join(', ');
+        if (!at) return differs ? 'The readings disagree' : 'The readings agree';
+        return differs ? `At ${at}, the readings disagree` : `At ${at}, the readings agree`;
+      })();
   const detail = equivalentScope
     ? `The interpretations are equivalent over the whole domain for ${observables.map(name => fieldLabel(presentation, 'outputs', name)).join(', ') || 'the selected outputs'}.`
-    : isCanonical && presentation
-      ? presentation.counterexample.detail
+    : canonical
+      ? canonical.detail
       : differs
         ? `${differingObservables.map(name => fieldLabel(presentation, 'outputs', name)).join(', ')} differs at this input.`
         : 'All interpretations produce the same compared values at this input.';
@@ -100,7 +109,7 @@ export function CounterexamplePanel({
     ? ordered.map(evaluation => evaluation.outputs[primary]).filter((value): value is Value => Boolean(value))
     : [];
   const spread = differs ? numericSpread(primaryValues, presentation) : null;
-  const reasoning = isCanonical && !equivalentScope ? presentation?.counterexample.reasoning : undefined;
+  const reasoning = !equivalentScope ? canonical?.reasoning : undefined;
 
   return (
     <section className="disagreement" aria-label="Verified counterexample">
@@ -119,7 +128,7 @@ export function CounterexamplePanel({
             ))}
             {!equivalentScope ? (
               <span className="verify-flag" title="Replayed by the reference interpreter and confirmed by the solver.">
-                <Icon name="check" size={14} /> Verified example
+                <Icon name="check" size={14} /> {flag}
               </span>
             ) : (
               <span className="verify-flag verify-flag--equivalent">

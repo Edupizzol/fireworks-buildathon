@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { AppHeader } from './components/AppHeader.tsx';
 import { AssumptionsPanel } from './components/AssumptionsPanel.tsx';
 import { BranchExplorer } from './components/BranchExplorer.tsx';
@@ -8,6 +8,7 @@ import { DivergenceExplorer } from './components/DivergenceExplorer.tsx';
 import { EvidencePanel } from './components/EvidencePanel.tsx';
 import { ExecutionTrace } from './components/ExecutionTrace.tsx';
 import { RequestNotice, TypedInputs, type ExplorationActions } from './components/ExplorationControls.tsx';
+import { Icon } from './components/Icon.tsx';
 import { InterpretationCards } from './components/InterpretationCards.tsx';
 import { ObservableResults } from './components/ObservableResults.tsx';
 import { RequirementText } from './components/RequirementText.tsx';
@@ -20,11 +21,17 @@ import { useBackendHealth } from './health.ts';
 import { ImpactPanel } from './impact/ImpactPanel.tsx';
 import { toComparisonView } from './prototype/comparison.ts';
 import { witnessChoices, type WitnessVersion } from './prototype/divergence.ts';
+import { derivePresentation } from './prototype/presentation.ts';
+import type { ExamplePresentation } from './prototype/types.ts';
+
+// Loaded on demand so committed fixtures never ship in the main bundle.
+const OpeningPreview = lazy(() => import('./components/OpeningPreview.tsx'));
 
 export function App() {
   const health = useBackendHealth();
   const { state, actions } = useExploration({ initialText: presets[0].text });
   const result = state.analysis.status === 'ready' ? state.analysis.result : null;
+  const presentation = useMemo(() => (result ? derivePresentation(result.specification) : undefined), [result]);
   // Witness and evidence selection are shared by the hero, the divergence explorer and the requirement text.
   // They are tied to the analysis they were made for, so a new analysis starts from the defaults.
   const [selection, setSelection] = useState<{ result: AnalyzeResponse | null; pair: number; version: WitnessVersion; evidence: string | null }>(
@@ -33,113 +40,143 @@ export function App() {
   const update = (patch: Partial<Omit<typeof current, 'result'>>) => setSelection({ ...current, ...patch });
   const toggleEvidence = (id: string) => update({ evidence: current.evidence === id ? null : id });
   const choices = result ? witnessChoices(result.comparison) : [];
+  const loading = state.analysis.status === 'loading';
   return (
     <div className="app">
       <a className="skip-link" href="#requirement">Skip to requirement</a>
       <AppHeader health={health} mode={result?.mode} />
       <main className="page">
-        <div className="toolbar workbench-actions">
-          <div className="preset-buttons" role="group" aria-label="Requirement presets">
-          {presets.map(preset => (
-            <button type="button" className="case-button" key={preset.label} aria-pressed={preset.text === state.text}
-              onClick={() => actions.setText(preset.text)}>{preset.label}</button>
-          ))}
-          </div>
-          <a className="case-button" href="?view=fixtures">Offline fixtures</a>
-        </div>
-        <div className="example-panel">
-          <div className="hero">
-            <section className="requirement" aria-labelledby="requirement-heading">
-              <div className="requirement__bar">
-                <h2 id="requirement-heading" className="requirement__label"><label htmlFor="requirement">Requirement</label></h2>
+        <section className="workbench" aria-labelledby="requirement-heading">
+          <form className="requirement-editor" onSubmit={event => { event.preventDefault(); actions.analyze(); }}>
+            <div className="workbench__head">
+              <h2 id="requirement-heading" className="requirement__label"><label htmlFor="requirement">Requirement</label></h2>
+              <p className="workbench__lede">Paste a rule. CounterSpec finds readings that disagree and proves it with one concrete input.</p>
+            </div>
+            <textarea id="requirement" rows={3} value={state.text} aria-describedby="requirement-help"
+              onChange={event => actions.setText(event.target.value)} />
+            <div className="workbench__actions">
+              <div className="preset-buttons" role="group" aria-labelledby="preset-label">
+                <span id="preset-label" className="preset-buttons__label">Examples</span>
+                {presets.map(preset => (
+                  <button type="button" className="case-button" key={preset.label} aria-pressed={preset.text === state.text}
+                    onClick={() => actions.setText(preset.text)}>{preset.label}</button>
+                ))}
+                <a className="text-link" href="?view=fixtures">Offline fixtures</a>
               </div>
-              <form className="requirement-editor" onSubmit={event => { event.preventDefault(); actions.analyze(); }}>
-                <textarea id="requirement" rows={5} value={state.text} onChange={event => actions.setText(event.target.value)} />
-                <button className="case-button" type="submit" disabled={!state.text.trim() || state.analysis.status === 'loading'}>Analyze requirement</button>
-              </form>
-              {result ? <HighlightedSource result={result} selected={current.evidence} onSelect={toggleEvidence} /> : null}
-            </section>
-            {result ? (
-              <VerifiedWitnesses specification={result.specification} comparison={result.comparison} onLoad={actions.loadInputs}
-                pairIndex={current.pair} onPairChange={pair => update({ pair })} version={current.version} />
-            ) : (
-              <section className="panel">
-                <h2>Explore possible interpretations</h2>
-                <p>Analyze the requirement to see what the backend can verify. Presets load text only.</p>
-                <RequestNotice request={state.analysis} operation="Analysis" onRetry={() => actions.retry('analysis')} />
-              </section>
-            )}
-          </div>
-          {result && choices.length ? (
-            <DivergenceExplorer specification={result.specification} choices={choices} provenance={result.provenance}
-              pairIndex={current.pair} onPairChange={pair => update({ pair })} showPairPicker={false}
-              version={current.version} onVersionChange={version => update({ version })}
-              selectedEvidenceId={current.evidence} onSelectEvidence={toggleEvidence} />
+              <button className="button-primary" type="submit" disabled={!state.text.trim() || loading}>Analyze requirement</button>
+            </div>
+            <p id="requirement-help" className="sr-only">Examples load text only. Analysis runs only when you submit.</p>
+          </form>
+          <RequestNotice request={state.analysis} operation="Analysis" onRetry={() => actions.retry('analysis')} />
+          {result ? (
+            <div className="workbench__source">
+              <p className="workbench__source-label">{modeLabel(result.mode)} · wording behind each ambiguity</p>
+              <RequirementText source={result.specification.source} evidence={result.specification.source_evidence}
+                ambiguities={result.specification.ambiguities} selectedEvidenceId={current.evidence}
+                onSelectEvidence={toggleEvidence} presentation={presentation} />
+            </div>
           ) : null}
-          {result ? <AnalysisDetails result={result} state={state} actions={actions} /> : null}
-        </div>
+        </section>
+        {result && presentation ? (
+          <>
+            {result.limitations.length ? (
+              <ul className="notice-list" aria-label="Analysis limitations">
+                {result.limitations.map((note, i) => <li key={i}>{note}</li>)}
+              </ul>
+            ) : null}
+            <VerifiedWitnesses specification={result.specification} comparison={result.comparison} onLoad={actions.loadInputs}
+              pairIndex={current.pair} onPairChange={pair => update({ pair })} version={current.version} presentation={presentation} />
+            <NextSteps result={result} />
+            {choices.length ? (
+              <DivergenceExplorer specification={result.specification} choices={choices} provenance={result.provenance}
+                pairIndex={current.pair} onPairChange={pair => update({ pair })} showPairPicker={false}
+                version={current.version} onVersionChange={version => update({ version })} presentation={presentation}
+                hint="The solver witness shown above, replayed step by step through both readings."
+                selectedEvidenceId={current.evidence} onSelectEvidence={toggleEvidence} />
+            ) : null}
+            <AnalysisDetails result={result} state={state} actions={actions} presentation={presentation}
+              selectedEvidence={current.evidence} onSelectEvidence={toggleEvidence} />
+          </>
+        ) : (
+          <Suspense fallback={null}>
+            <OpeningPreview text={state.text} />
+          </Suspense>
+        )}
       </main>
       <footer className="app-footer"><p>CSL v1 · Interpretations are never chosen automatically.</p></footer>
     </div>
   );
 }
 
-function HighlightedSource({ result, selected, onSelect: toggle }: {
-  result: AnalyzeResponse; selected: string | null; onSelect: (id: string) => void;
-}) {
-  const spec = result.specification;
+/** In-page shortcuts to the follow-up actions, so they are discoverable without scrolling blind. */
+function NextSteps({ result }: { result: AnalyzeResponse }) {
   return (
-    <>
-      <RequirementText source={spec.source} evidence={spec.source_evidence} ambiguities={spec.ambiguities}
-        selectedEvidenceId={selected} onSelectEvidence={toggle} />
-      <Disclosure title="Source evidence" hint={`${spec.source_evidence.length} highlighted spans`}>
-        <EvidencePanel specification={spec} selectedEvidenceId={selected} onSelectEvidence={toggle} />
-      </Disclosure>
-    </>
+    <nav className="next-steps" aria-label="Next steps">
+      <span className="next-steps__label">Next</span>
+      <a className="text-link" href="#clarification-title">Clarify intent</a>
+      {result.specification.interpretations.length >= 2 ? <a className="text-link" href="#impact-title">Simulate impact</a> : null}
+      <a className="text-link" href="#evaluate-title">Try your own inputs</a>
+      <a className="text-link" href="#export-title"><Icon name="download" size={14} /> Acceptance tests</a>
+    </nav>
   );
 }
 
-function AnalysisDetails({ result, state, actions }: {
-  result: AnalyzeResponse; state: ExplorationState; actions: ExplorationActions;
+function AnalysisDetails({ result, state, actions, presentation, selectedEvidence, onSelectEvidence }: {
+  result: AnalyzeResponse; state: ExplorationState; actions: ExplorationActions; presentation: ExamplePresentation;
+  selectedEvidence: string | null; onSelectEvidence: (id: string) => void;
 }) {
   const spec = result.specification;
   const comparison = toComparisonView(result.comparison);
   const viableIds = state.acceptedClarification?.clarification.viable_ids;
   const interpretation = spec.interpretations.find(item => item.id === state.selectedId) ?? null;
+  const interpretationName = interpretation ? presentation.interpretationLabels[interpretation.id]?.name ?? interpretation.id : null;
   const evaluated = state.evaluation.status === 'ready' ? state.evaluation.result : null;
   return (
     <>
-      {result.limitations.length ? <ul>{result.limitations.map((note, i) => <li key={i}>{note}</li>)}</ul> : null}
       <InterpretationCards specification={spec} selectedId={state.selectedId} onSelect={actions.selectCandidate}
-        comparison={comparison} viableIds={viableIds} />
-      {spec.interpretations.length >= 2 ? <ImpactPanel specification={spec} onLoad={actions.loadInputs} /> : null}
-      <ClarificationPanel result={result} state={state} actions={actions} />
-      <section className="section" aria-labelledby="evaluate-title">
-        <div className="section-heading"><h2 id="evaluate-title">Try concrete inputs</h2></div>
-        <TypedInputs specification={spec} state={state} actions={actions} />
-        {!interpretation ? <p>Select a candidate to evaluate. Loading a witness only fills the inputs.</p> : <p>Selected candidate: {interpretation.id}</p>}
+        comparison={comparison} viableIds={viableIds} presentation={presentation} />
+      <ClarificationPanel result={result} state={state} actions={actions} presentation={presentation} />
+      {spec.interpretations.length >= 2 ? <ImpactPanel specification={spec} onLoad={actions.loadInputs} presentation={presentation} /> : null}
+      <section className="section card" aria-labelledby="evaluate-title">
+        <div className="card__heading">
+          <h2 id="evaluate-title">Try concrete inputs</h2>
+          <p className="section-hint">Your own inputs, evaluated by one selected interpretation. Independent of the solver witness above.</p>
+        </div>
+        <TypedInputs specification={spec} state={state} actions={actions} presentation={presentation} />
+        <p className="card__status">
+          {!interpretationName
+            ? 'Select an interpretation under Possible interpretations to evaluate. Using a witness only fills these inputs.'
+            : <>Evaluating with <strong>{interpretationName}</strong> <code title="Interpretation ID">{interpretation!.id}</code></>}
+        </p>
         <RequestNotice request={state.evaluation} operation="Evaluation" onRetry={() => actions.retry('evaluation')} />
         {evaluated ? (
           <>
-            <p>{modeLabel(evaluated.mode)} · Concrete evaluation</p>
-            {evaluated.limitations.map((note, i) => <p key={i}>{note}</p>)}
+            <p className="card__status">{modeLabel(evaluated.mode)} · Concrete evaluation</p>
+            {evaluated.limitations.map((note, i) => <p className="card__status" key={i}>{note}</p>)}
             <ObservableResults specification={spec} evaluations={[evaluated.evaluation]} selectedId={state.selectedId}
-              observables={evaluated.evaluation.observables} />
-            <Disclosure title="Execution trace" hint={interpretation?.id ?? ''}>
+              observables={evaluated.evaluation.observables} presentation={presentation} />
+            <Disclosure title="Execution trace" hint={interpretationName ?? ''}>
               <ExecutionTrace specification={spec} interpretation={interpretation} evaluation={evaluated.evaluation} />
             </Disclosure>
           </>
         ) : null}
       </section>
       <section className="section details" aria-labelledby="details-heading">
-        <div className="section-heading"><h2 id="details-heading">Technical details</h2></div>
+        <div className="section-heading">
+          <h2 id="details-heading">Technical details</h2>
+          <p className="section-hint">Raw CSL names and values, solver evidence and assumptions.</p>
+        </div>
         <div className="detail-list">
-          <Disclosure title="Solver verification and equivalence" hint={`${comparison.pairs.length} pair comparisons`}>
-            <ComparisonPanel specification={spec} comparison={comparison} />
+          <Disclosure title="Solver verification and equivalence" hint={`${comparison.pairs.length} pair comparison${comparison.pairs.length === 1 ? '' : 's'}`}>
+            <ComparisonPanel specification={spec} comparison={comparison} presentation={presentation} />
           </Disclosure>
-          <Disclosure title="Decision branches" hint={`${spec.ambiguities.length} ambiguities`}>
+          <Disclosure title="Decision branches" hint={`${spec.ambiguities.length} ambiguit${spec.ambiguities.length === 1 ? 'y' : 'ies'}`}>
             <BranchExplorer specification={spec} selectedId={state.selectedId} onSelect={actions.selectCandidate}
-              comparison={comparison} viableIds={viableIds} />
+              comparison={comparison} viableIds={viableIds} presentation={presentation} />
+          </Disclosure>
+          <Disclosure title="Source evidence" hint={`${spec.source_evidence.length} highlighted span${spec.source_evidence.length === 1 ? '' : 's'}`}>
+            <EvidencePanel specification={spec} selectedEvidenceId={selectedEvidence} onSelectEvidence={onSelectEvidence}
+              presentation={presentation} />
           </Disclosure>
           <Disclosure title="Assumptions" hint={`${spec.assumptions.length} recorded`}>
             <AssumptionsPanel assumptions={spec.assumptions} />
@@ -150,8 +187,8 @@ function AnalysisDetails({ result, state, actions }: {
   );
 }
 
-function ClarificationPanel({ result, state, actions }: {
-  result: AnalyzeResponse; state: ExplorationState; actions: ExplorationActions;
+function ClarificationPanel({ result, state, actions, presentation }: {
+  result: AnalyzeResponse; state: ExplorationState; actions: ExplorationActions; presentation: ExamplePresentation;
 }) {
   const accepted = state.acceptedClarification;
   const current = accepted?.clarification;
@@ -160,48 +197,61 @@ function ClarificationPanel({ result, state, actions }: {
   const pair = accepted?.comparison.pairs.find(pair => pair.status === 'DIVERGENT' && question?.witness_pair?.every(
     id => pair.interpretation_ids.includes(id),
   ));
+  const name = (id: string) => presentation.interpretationLabels[id]?.name ?? id;
+  const names = (ids: readonly string[]) => ids.map(name).join(', ') || 'none';
   return (
-    <section className="section panel" aria-labelledby="clarification-title">
-      <div className="panel-heading"><h2 id="clarification-title">Clarification</h2></div>
+    <section className="section card" aria-labelledby="clarification-title">
+      <div className="card__heading">
+        <h2 id="clarification-title">Clarification</h2>
+        <p className="section-hint">Answer one question at a time. Every decision can be undone.</p>
+      </div>
       <RequestNotice request={state.clarification} operation="Clarification" onRetry={() => actions.retry('clarification')} />
       {!accepted || !current ? (
-        state.clarification.status === 'idle' ? <button className="case-button" type="button" onClick={actions.startClarification}>Start clarification</button> : null
+        state.clarification.status === 'idle' ? (
+          <button className="button-primary" type="button" onClick={actions.startClarification}>Start clarification</button>
+        ) : null
       ) : (
         <>
-          <p>{modeLabel(accepted.mode)} · {current.status === 'RESOLVED' ? 'Resolved behavior' : current.status === 'INCONCLUSIVE' ? 'Inconclusive' : 'Question'}</p>
-          <p>Remaining candidates: {current.viable_ids.join(', ') || 'none'}</p>
-          {[...accepted.limitations, ...current.limitations].map((note, i) => <p key={i}>{note}</p>)}
+          <p className="card__status">{modeLabel(accepted.mode)} · {current.status === 'RESOLVED' ? 'Resolved behavior' : current.status === 'INCONCLUSIVE' ? 'Inconclusive' : 'Question'}</p>
+          <p className="card__status">Remaining: {names(current.viable_ids)}</p>
+          {[...accepted.limitations, ...current.limitations].map((note, i) => <p className="card__status" key={i}>{note}</p>)}
           {question ? (
-            <>
-              <p><strong>{question.prompt}</strong></p>
-              {pair ? <Disclosure title="Question witness" hint={pair.interpretation_ids.join(' ↔ ')}>
-                <VerifiedWitnesses specification={result.specification} comparison={{ ...accepted.comparison, pairs: [pair] }} onLoad={actions.loadInputs} />
-              </Disclosure> : null}
+            <div className="clarify-question">
+              <p className="clarify-question__prompt">{question.prompt}</p>
               <div className="workbench-actions" role="group" aria-label="Clarification options">
                 {question.options.map(option => <button className="case-button" type="button" key={option}
                   disabled={pending} onClick={() => actions.answer(option)}>{option}</button>)}
               </div>
-            </>
+              {pair ? <Disclosure title="Question witness" hint={pair.interpretation_ids.map(name).join(' vs ')}>
+                <VerifiedWitnesses specification={result.specification} comparison={{ ...accepted.comparison, pairs: [pair] }}
+                  onLoad={actions.loadInputs} presentation={presentation} />
+              </Disclosure> : null}
+            </div>
           ) : null}
-          <h3>Decision history</h3>
+          <h3 className="card__subheading">Decision history</h3>
           {current.history.length ? (
             <>
-              <ol>{current.history.map(({ answer, rationale, eliminated_ids, remaining_ids }, i) => (
-                <li key={i}><strong>{answer.ambiguity_id}: {answer.option_id}</strong> — {rationale}
-                  <br />Eliminated: {eliminated_ids.join(', ') || 'none'} · Remaining: {remaining_ids.join(', ') || 'none'}</li>
+              <ol className="decision-history">{current.history.map(({ answer, rationale, eliminated_ids, remaining_ids }, i) => (
+                <li key={i}><strong>{presentation.ambiguityLabels[answer.ambiguity_id] ?? answer.ambiguity_id}: {answer.option_id}</strong> — {rationale}
+                  <br /><span className="card__status">Eliminated: {names(eliminated_ids)} · Remaining: {names(remaining_ids)}</span></li>
               ))}</ol>
-              <button className="case-button" type="button" disabled={pending} onClick={actions.undo}>Undo last decision</button>
+              <button className="case-button" type="button" disabled={pending} onClick={actions.undo}>
+                <Icon name="undo" size={14} /> Undo last decision
+              </button>
             </>
-          ) : <p>No accepted decisions yet.</p>}
+          ) : <p className="card__status">No accepted decisions yet.</p>}
         </>
       )}
-      {state.clarification.status === 'ready' && current?.status === 'RESOLVED' && current.viable_ids.length > 0 ? (
-        current.viable_ids.length > 1 && result.specification.observables.length !== Object.keys(result.specification.outputs).length ?
-          <p>Export is blocked: equivalence was not proved across all outputs. Revise the requirement and analyze again.</p> :
-          <ExportControls ids={current.viable_ids} result={result} state={state} actions={actions} />
-      ) : <p>{current?.status === 'INCONCLUSIVE' ?
-        'Export is blocked: clarification could not establish a single behavior. Revise the requirement and analyze again.' :
-        'Resolve the requirement before exporting acceptance tests.'}</p>}
+      <div className="export-block">
+        <h3 id="export-title" className="card__subheading">Export acceptance tests</h3>
+        {state.clarification.status === 'ready' && current?.status === 'RESOLVED' && current.viable_ids.length > 0 ? (
+          current.viable_ids.length > 1 && result.specification.observables.length !== Object.keys(result.specification.outputs).length ?
+            <p className="card__status">Export is blocked: equivalence was not proved across all outputs. Revise the requirement and analyze again.</p> :
+            <ExportControls ids={current.viable_ids} result={result} state={state} actions={actions} presentation={presentation} />
+        ) : <p className="card__status">{current?.status === 'INCONCLUSIVE' ?
+          'Export is blocked: clarification could not establish a single behavior. Revise the requirement and analyze again.' :
+          'Resolve the requirement before exporting acceptance tests.'}</p>}
+      </div>
     </section>
   );
 }
@@ -214,31 +264,29 @@ function saveAcceptanceZip(archive: Blob) {
   try { link.click(); } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
 }
 
-function ExportControls({ ids, result, state, actions }: {
-  ids: readonly string[]; result: AnalyzeResponse; state: ExplorationState; actions: ExplorationActions;
+function ExportControls({ ids, result, state, actions, presentation }: {
+  ids: readonly string[]; result: AnalyzeResponse; state: ExplorationState; actions: ExplorationActions; presentation: ExamplePresentation;
 }) {
   const [choice, setChoice] = useState('');
   const id = ids.length === 1 ? ids[0] : ids.includes(choice) ? choice : '';
   const pending = state.download.status === 'loading';
   const label = (candidate: string) => {
     const index = result.specification.interpretations.findIndex(item => item.id === candidate);
-    const decisions = Object.values(result.specification.interpretations[index]?.decisions ?? {});
-    return `Interpretation ${index + 1}${decisions.length ? ` · ${decisions.join(', ')}` : ''}`;
+    return `Interpretation ${index + 1} · ${presentation.interpretationLabels[candidate]?.name ?? candidate}`;
   };
   return (
-    <div>
-      <h3>Export acceptance tests</h3>
-      <p>Confirm the intended candidate to download its clarified requirement and pytest suite.</p>
-      {ids.length === 1 ? <p>Candidate to confirm: {label(id)}</p> : (
-        <label>Candidate to confirm
+    <div className="export-controls">
+      <p className="card__status">Confirm the intended interpretation to download its clarified requirement and pytest suite.</p>
+      {ids.length === 1 ? <p>Interpretation to confirm: <strong>{label(id)}</strong></p> : (
+        <label className="typed-field">Interpretation to confirm
           <select disabled={pending} value={id} onChange={event => setChoice(event.target.value)}>
             <option value="">Choose…</option>
             {ids.map(candidate => <option key={candidate} value={candidate}>{label(candidate)}</option>)}
           </select>
         </label>
       )}
-      <button className="case-button" type="button" disabled={!id || pending}
-        onClick={() => actions.confirmExport(id, saveAcceptanceZip)}>Confirm and download ZIP</button>
+      <button className="button-primary" type="button" disabled={!id || pending}
+        onClick={() => actions.confirmExport(id, saveAcceptanceZip)}><Icon name="download" size={15} /> Confirm and download ZIP</button>
       <RequestNotice request={state.download} operation="Download" />
       {state.download.status === 'ready' ? <p role="status">Acceptance ZIP sent to your browser for download.</p> : null}
     </div>

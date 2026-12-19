@@ -93,7 +93,7 @@ test('editable workbench reuses validated CSL, replays decisions and labels fixt
   await expect(page.locator('.mode-badge')).toHaveText('Fixture mode (not live)');
   await page.getByRole('button', { name: /Highlighted evidence/ }).first().click();
   await expect(page.locator('.requirement-text [aria-pressed=true]').first()).toBeVisible();
-  const candidate = page.getByRole('button', { name: /Interpretation A/ }).first();
+  const candidate = page.getByRole('button', { name: /^Round first/ }).first();
   await expect(candidate).toHaveAttribute('aria-pressed', 'false');
   await page.getByRole('button', { name: 'Use witness inputs' }).click();
   const grade = page.getByRole('textbox', { name: 'grade', exact: true });
@@ -118,7 +118,7 @@ test('editable workbench reuses validated CSL, replays decisions and labels fixt
   await page.getByRole('button', { name: 'Retry clarification' }).click();
   await expect(page.getByText('Matches the chosen option.', { exact: false })).toBeVisible();
   await expect(candidate).toBeDisabled();
-  await expect(page.getByRole('button', { name: /Interpretation B/ }).first()).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByRole('button', { name: /^Compare first/ }).first()).toHaveAttribute('aria-pressed', 'false');
   await page.getByRole('button', { name: 'Undo last decision' }).click();
   await expect(candidate).toBeEnabled();
   expect(histories).toEqual([[], [{ ambiguity_id: 'timing', option_id: 'compare_first' }], [{ ambiguity_id: 'timing', option_id: 'compare_first' }], []]);

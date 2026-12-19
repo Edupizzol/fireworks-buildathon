@@ -27,6 +27,8 @@ type Props = {
   showPairPicker?: boolean;
   version?: WitnessVersion;
   onVersionChange?: (version: WitnessVersion) => void;
+  /** Explains how this witness relates to the rest of the page. */
+  hint?: string;
 };
 
 type Side = 'left' | 'right';
@@ -34,6 +36,7 @@ type Side = 'left' | 'right';
 export function DivergenceExplorer({
   specification, choices, presentation, provenance, selectedEvidenceId, onSelectEvidence,
   pairIndex, onPairChange, showPairPicker = true, version, onVersionChange,
+  hint = 'One verified input, replayed step by step through both readings.',
 }: Props) {
   const headingId = useId();
   const pairSelectId = useId();
@@ -53,7 +56,7 @@ export function DivergenceExplorer({
     <section className="section divergence" aria-labelledby={headingId} data-witness={active}>
       <div className="section-heading">
         <h2 id={headingId}>Where the readings split</h2>
-        <p className="section-hint">One verified input, replayed step by step through both readings.</p>
+        <p className="section-hint">{hint}</p>
       </div>
       <div className="divergence-card">
         <div className="divergence-controls">

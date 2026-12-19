@@ -41,7 +41,8 @@ export type ExamplePresentation = Readonly<{
   ambiguityPrompts: Readonly<Record<string, string>>;
   optionLabels: Readonly<Record<string, string>>;
   interpretationLabels: Readonly<Record<string, InterpretationPresentation>>;
-  counterexample: CounterexamplePresentation;
+  /** Authored framing of one canonical case; committed fixtures only, never derived for live analyses. */
+  counterexample?: CounterexamplePresentation;
   notes: readonly string[];
   /** Optional readable names for input and output fields, keyed by CSL name. */
   inputLabels?: Readonly<Record<string, string>>;
@@ -96,7 +97,7 @@ export type StaticExample = Readonly<{
   disagreementSummary: string;
   specification: Specification;
   comparison: ComparisonView;
-  presentation: ExamplePresentation;
+  presentation: ExamplePresentation & { readonly counterexample: CounterexamplePresentation };
   cases: readonly StaticCase[];
   alternateScopes: readonly AlternateScope[];
   /** Full CS-09 report with verified original and minimized witnesses, including CS-03 traces. */

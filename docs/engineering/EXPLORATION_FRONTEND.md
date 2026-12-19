@@ -6,6 +6,14 @@ The workbench reuses the refined CS-06 components from #45 for source highlighti
 
 **Start clarification** requests a server question. Answers and **Undo last decision** replay the ordered history; the last accepted history stays visible if a request fails. Eliminated candidates cannot be selected. Editing the requirement or running a new analysis clears decisions, selection, inputs and previous results. Aborted or superseded responses cannot restore them.
 
+## CS-19 opening screen
+
+The workbench opens with the requirement editor, the example presets, and **Analyze requirement** at the top. Before any analysis, a preset whose text matches a committed fixture exactly shows that fixture's verified result in a panel titled **Verified offline result for this preset**. The panel says the result was precomputed, not produced by live analysis. It is loaded on demand (`components/OpeningPreview.tsx`), never calls the backend, and disappears when the text is edited or an analysis returns. It is never shown as a live response: a failed analysis keeps the preview visible beside the error. Custom text shows a short explanation until the analysis returns.
+
+Live results get readable labels from `prototype/presentation.ts`, derived only from CSL structure and naming conventions: snake_case or camelCase names become words, interpretations are named after their decisions (or numbered when decisions don't distinguish them), `<ISO 4217>_cent` integer units display as currency when the runtime knows the currency has two minor digits, and live booleans display as Yes/No. Committed fixtures keep their authored presentation. Raw CSL names and exact values remain visible in **All witness outputs** (raw `true`/`false` and `code` names), in tooltips, in input help text (`int · 0–12740 USD_cent ($0.00–$127.40)`), in traces, and under **Technical details**. Clarification option buttons and typed input labels keep their raw option and variable IDs.
+
+The live hero is the solver witness, labelled **Solver witness**. **Where the readings split** replays that same witness. **Try concrete inputs** is labelled as independent of it, and **Use witness inputs** only copies its values. In the offline snapshot, the hero shows the selected verified example input, while the explorer is labelled as an independent solver witness that does not follow that input. A **Next** row links to clarification (with undo), sampled impact, your own inputs, and acceptance-test export.
+
 ## Integration boundary
 
 `useExploration` drives the existing `createAnalysisClient` against [CS-09](ANALYSIS_API.md) at `VITE_BACKEND_URL`. The default server health check is not a readiness check for analysis. Production ships CS-04 semantic validation and CS-10 clarification; configure CS-08 to start from natural-language text. Structured errors show dependency names, missing facts, or validation issues when present. No provider failure triggers an automatic fixture fallback. Frontend export and download integration is deferred to CS-13.
@@ -17,10 +25,10 @@ The workbench reuses the refined CS-06 components from #45 for source highlighti
 ```bash
 node --test --test-isolation=none apps/frontend/src/{exploration,prototype,components}/*.test.ts
 make typecheck build
-npm run smoke -- tests/e2e/exploration.spec.ts tests/e2e/counterexample.spec.ts
+npm run smoke -- tests/e2e/exploration.spec.ts tests/e2e/counterexample.spec.ts tests/e2e/judge.spec.ts
 ```
 
-Further browser coverage: `tests/e2e/health.spec.ts` and `tests/e2e/prototype.spec.ts` (the CS-06 snapshot at `?view=fixtures`). `tests/e2e/counterexample.spec.ts` covers the CS-33 explorer on education and checkout at 1366x768 and 390x844 and saves review screenshots to `test-results/cs-33/`. Component tests render TSX through Vite's SSR loader and `react-dom/server`, so no extra test dependency is needed.
+Further browser coverage: `tests/e2e/health.spec.ts` and `tests/e2e/prototype.spec.ts` (the CS-06 snapshot at `?view=fixtures`). `tests/e2e/counterexample.spec.ts` covers the CS-33 explorer on education and checkout at 1366x768 and 390x844 and saves review screenshots to `test-results/cs-33/`. `tests/e2e/judge.spec.ts` covers the CS-19 opening screen, keyboard path, long input, readable live labels and next-step links at both viewports. It writes screenshots to `CS19_SCREENSHOT_DIR` when set; otherwise they go to `test-results/cs-19/`, which Playwright clears on each run. Component tests render TSX through Vite's SSR loader and `react-dom/server`, so no extra test dependency is needed.
 
 ## CS-33 divergence explorer
 

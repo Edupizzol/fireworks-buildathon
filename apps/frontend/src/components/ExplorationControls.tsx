@@ -3,7 +3,8 @@ import { modeLabel, type RequestError } from '../exploration/api.ts';
 import type { Specification } from '../exploration/csl.ts';
 import type { InputDraft, InputIssue } from '../exploration/inputs.ts';
 import type { createExplorationStore, ExplorationState, RequestState } from '../exploration/state.ts';
-import { formatDomainDisplay } from '../prototype/format.ts';
+import { formatDomain, formatDomainDisplay } from '../prototype/format.ts';
+import type { ExamplePresentation } from '../prototype/types.ts';
 
 export type ExplorationActions = ReturnType<typeof createExplorationStore>;
 const inputMessages: Record<InputIssue, string> = {
@@ -12,14 +13,14 @@ const inputMessages: Record<InputIssue, string> = {
   out_of_domain: 'Value is outside the declared domain.',
 };
 
-export function TypedInputs({ specification, state, actions }: {
-  specification: Specification; state: ExplorationState; actions: ExplorationActions;
+export function TypedInputs({ specification, state, actions, presentation }: {
+  specification: Specification; state: ExplorationState; actions: ExplorationActions; presentation?: ExamplePresentation;
 }) {
   const prefix = useId();
   const entries = Object.entries(specification.inputs);
   return (
-    <fieldset className="panel typed-inputs">
-      <legend>Concrete inputs</legend>
+    <fieldset className="typed-inputs">
+      <legend className="sr-only">Concrete inputs</legend>
       {!entries.length ? <p>No input variables are declared.</p> : null}
       {entries.map(([name, decl], index) => {
         const id = `${prefix}-${index}`;
@@ -27,10 +28,12 @@ export function TypedInputs({ specification, state, actions }: {
         const issue = state.inputs?.status === 'blocked' && Object.hasOwn(state.inputs.issues, name)
           ? state.inputs.issues[name] : undefined;
         const set = (value: InputDraft | undefined) => actions.setInput(name, value);
+        const raw = decl.kind === 'bool' ? '' : formatDomain(decl, specification.domains[name]);
+        const readable = decl.kind === 'bool' ? '' : formatDomainDisplay(decl, specification.domains[name], presentation);
         const attrs = { id, 'aria-describedby': `${id}-help`, 'aria-invalid': !!issue && issue !== 'missing' };
         return (
           <div className="typed-field" key={name}>
-            <label htmlFor={id}>{name}</label>
+            <label htmlFor={id}><code>{name}</code></label>
             {decl.kind === 'bool' ? (
               <select {...attrs} value={draft === undefined ? '' : String(draft)}
                 onChange={event => set(event.target.value === '' ? undefined : event.target.value === 'true')}>
@@ -41,7 +44,7 @@ export function TypedInputs({ specification, state, actions }: {
                 value={typeof draft === 'string' ? draft : ''} onChange={event => set(event.target.value)} />
             )}
             <small id={`${id}-help`}>
-              {decl.kind === 'bool' ? 'Boolean' : `${decl.kind} · ${formatDomainDisplay(decl, specification.domains[name])}`}
+              {decl.kind === 'bool' ? 'Boolean' : `${decl.kind} · ${raw}${readable !== raw ? ` (${readable})` : ''}`}
               {decl.kind === 'decimal' ? ` · ${decl.scale} decimal places` : ''}
               {issue ? ` · ${inputMessages[issue]}` : ''}
             </small>

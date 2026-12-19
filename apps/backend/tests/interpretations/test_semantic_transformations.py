@@ -370,12 +370,33 @@ def test_operation_ordering_swaps_cap_and_addition():
 @pytest.mark.parametrize("spec", [
     boundary_spec("Orders over 18 kg do not qualify."),
     rounding_spec("Round at the end before comparing the grade."),
+    rounding_spec(
+        "First round it to the nearest tenth, with exact ties rounded away from zero. "
+        "Return whether the rounded grade qualifies for a badge: it must be at least 8.4 grade points."
+    ),
     percentage_spec("Apply the 20% uplift on the base pay."),
     boolean_spec("Both a and b, or c."),
     precedence_spec("Pilot rules must take precedence and override safety rules."),
     operation_spec("Deduct the credit before applying the cap."),
 ])
 def test_explicit_wording_blocks_spurious_transformations(spec):
+    result = apply_semantic_transformations(spec)
+    assert result.candidates == ()
+    assert result.specification == spec
+
+
+def test_explicit_rounding_wording_blocks_even_when_evidence_omits_it():
+    source = (
+        "First round it to the nearest tenth, with exact ties rounded away from zero. "
+        "Return whether the rounded grade qualifies for a badge: it must be at least 8.4 grade points."
+    )
+    spec = rounding_spec(source)
+    payload = spec.model_dump(mode="json", exclude_none=True)
+    quote = "First round it to the nearest tenth, with exact ties rounded away from zero."
+    payload["source_evidence"] = [{
+        "id": "e1", "start": source.find(quote), "end": source.find(quote) + len(quote), "quote": quote,
+    }]
+    spec = validate_spec(payload)
     result = apply_semantic_transformations(spec)
     assert result.candidates == ()
     assert result.specification == spec

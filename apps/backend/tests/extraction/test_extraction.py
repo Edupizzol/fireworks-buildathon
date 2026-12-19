@@ -107,12 +107,16 @@ def test_malformed_output_gets_only_one_structured_repair(first):
     assert failure.value.code == "dependency_failure" and len(provider.calls) == 2
 
 
-@pytest.mark.parametrize("defect", ["type", "numeric_provenance", "invented_assumption", "multiple_explicit", "missing_provenance"])
+@pytest.mark.parametrize("defect", [
+    "type", "ast_shape", "numeric_provenance", "invented_assumption", "multiple_explicit", "missing_provenance",
+])
 def test_invalid_csl_or_grounding_needs_repair(defect):
     draft = checkout()
     spec = draft["specification"]
     if defect == "type":
         spec["outputs"]["free_delivery"] = spec["inputs"]["basket"]
+    elif defect == "ast_shape":
+        spec["definitions"][0]["expr"] = {"type": "add", "left": {"type": "var", "name": "basket"}}
     elif defect == "numeric_provenance":
         spec["definitions"][0]["expr"]["value"] += 1
     elif defect == "invented_assumption":
@@ -159,11 +163,49 @@ def test_injected_directive_stays_data_and_cannot_override_source_or_emit_code()
     assert all(json.loads(c["user"]) == {"requirements": text} and text not in c["system"] for c in provider.calls)
 
 
+def test_empty_ast_path_is_rejected_with_a_specific_repair_hint():
+    draft = checkout()
+    draft["provenance"]["records"].append(
+        {"id": "extra", "kind": "unit", "evidence_id": "policy", "ast_path": []}
+    )
+    provider = ScriptedProvider(draft, checkout())
+    run(provider)
+    assert "ast_path must be nonempty" in provider.calls[1]["system"]
+
+
 def test_non_grounded_quote_cannot_pass_as_evidence():
     draft = checkout()
     draft["specification"]["source_evidence"][0]["quote"] = "Basket contents were approved."
     with pytest.raises(AnalysisFailure, match="after one repair"):
         run(ScriptedProvider(draft, draft))
+
+
+def test_provider_schema_is_compact_but_local_csl_validation_stays_strict():
+    provider = ScriptedProvider(checkout())
+    run(provider)
+    schema = provider.calls[0]["schema"]
+    serialized = json.dumps(schema, separators=(",", ":"))
+    assert len(serialized.encode("utf-8")) < 16_000
+    assert serialized.count('"oneOf"') == 1
+    expr = schema["$defs"]["CslExpr"]
+    assert len(expr["oneOf"]) == 10
+    branches = {frozenset(branch["properties"]["type"]["enum"]): branch for branch in expr["oneOf"]}
+    assert all(branch["additionalProperties"] is False for branch in expr["oneOf"])
+    const = branches[frozenset({"const"})]
+    assert const["required"] == ["kind", "type", "value"]
+    assert "decimal declares unit and scale" in const["description"]
+    binary = branches[frozenset({
+        "add", "sub", "min", "max", "and", "or", "implies", "xor",
+        "eq", "neq", "gt", "gte", "lt", "lte",
+    })]
+    assert binary["required"] == ["left", "right", "type"]
+    assert binary["properties"]["left"] == {"$ref": "#/$defs/CslExpr"}
+    assert "identical kind, unit, and scale" in binary["description"]
+    round_branch = branches[frozenset({"round"})]
+    assert round_branch["required"] == ["arg", "mode", "step", "type"]
+    assert round_branch["properties"]["mode"]["enum"] == ["HALF_UP", "HALF_EVEN", "FLOOR", "CEIL", "TRUNCATE"]
+    ite = branches[frozenset({"ite"})]
+    assert ite["required"] == ["condition", "else_expr", "then_expr", "type"]
 
 
 def test_exhausted_deadline_does_not_call_provider():

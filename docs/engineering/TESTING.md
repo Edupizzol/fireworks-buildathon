@@ -68,10 +68,21 @@ export COUNTERSPEC_INFERENCE_MODEL='YOUR_MODEL_ID'
 read -rs -p 'Runtime inference key: ' COUNTERSPEC_INFERENCE_API_KEY; printf '\n'
 export COUNTERSPEC_INFERENCE_API_KEY
 # Optional: export COUNTERSPEC_INFERENCE_BASE_URL='https://your-provider.example/v1'
+# Optional for Fireworks reasoning models: export COUNTERSPEC_INFERENCE_REASONING_EFFORT=none
+# Optional reproducibility: export COUNTERSPEC_INFERENCE_SEED=0
 COUNTERSPEC_WORKFLOW_LIVE=1 npm run smoke -- workflow.spec.ts
 unset COUNTERSPEC_INFERENCE_API_KEY
 ```
 
 This selects the production factory, requires dedicated runtime credentials, and never substitutes fixtures. On success it prints per-domain browser `/analyze` elapsed time, end-to-end elapsed time (including exported pytest), and the pass/fail verdict for both implementations. On failure it prints the failed stage, elapsed time and a sanitized HTTP status/category when available. Share only those sanitized lines; keep local browser artifacts private. To run the deterministic check intentionally, omit `COUNTERSPEC_WORKFLOW_LIVE=1`.
 
-**Live evidence pending:** No dedicated runtime inference key/model was available during CS-13 implementation. No provider request or live timing was recorded.
+### Live browser evidence (2026-12-19)
+
+- Model: `accounts/fireworks/models/deepseek-v4p1-flash`; `temperature=0`,
+  `COUNTERSPEC_INFERENCE_REASONING_EFFORT=none`, `COUNTERSPEC_INFERENCE_SEED=0`.
+- Command: `COUNTERSPEC_WORKFLOW_LIVE=1 npm run smoke -- workflow.spec.ts`.
+- Observed: checkout `live analysis=4703 ms, full workflow=8187 ms`; grade
+  `live analysis=4714 ms, full workflow=7732 ms`; both printed
+  `exported pytest correct=pass wrong=fail (witness)`; `2 passed`, 1 skipped
+  (deterministic-only test) in 22.5 s. A second live run also passed both
+  domains. No fixture substitution occurred.

@@ -1,4 +1,4 @@
-"""Trust boundary for the pending CS-04/08/10/12 implementations."""
+"""Trust boundary for the CS-04/08/10/12 adapters."""
 
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -69,6 +69,7 @@ class Extraction:
 class ValidatedSpecification:
     specification: Specification
     limitations: tuple[str, ...] = ()
+    provenance: ProvenanceSidecar | None = None
 
 
 class Extractor(Protocol):

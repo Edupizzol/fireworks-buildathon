@@ -29,3 +29,5 @@
 ## Success Metrics
 
 *Pending: Measurable criteria used to evaluate whether the product achieves its goal.*
+
+See the [ambiguity taxonomy and annotation guide](AMBIGUITY_TAXONOMY.md) for how CounterSpec distinguishes competing readings from settled rules, missing facts, unsupported behavior, and assumptions.

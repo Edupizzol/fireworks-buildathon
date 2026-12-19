@@ -31,3 +31,5 @@ Evaluation artifacts are organized under `evaluation/` (`benchmarks/`, `datasets
 ## Reproducibility
 
 *Pending: Exact commands, versions, seeds, and dataset references required to reproduce recorded results.*
+
+CS-02 [worked annotations](../../evaluation/datasets/dev/ambiguity_taxonomy.json) are development-only, not CS-14 holdout material. See the [annotation guide](../product/AMBIGUITY_TAXONOMY.md) for split hygiene and peer review.

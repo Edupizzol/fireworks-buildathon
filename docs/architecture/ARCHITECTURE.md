@@ -10,6 +10,7 @@
 
 - `apps/backend`: FastAPI HTTP entry point and an independent [CSL reference interpreter](../engineering/REFERENCE_INTERPRETER.md) in the sibling `engine` package. The interpreter consumes the shared typed CSL AST without using the HTTP layer or a solver.
 - `counterspec_backend.solver`: [CSL symbolic compiler and pairwise solver](../engineering/SYMBOLIC_SOLVER.md). It checks domain satisfiability and numerical safety before comparing observables; SAT candidates are verified by the independent interpreter. [CS-29 grouping](../engineering/SYMBOLIC_SOLVER.md#bounded-equivalence-classes-cs-29) consumes these scoped results without calling Z3.
+- `counterspec_backend.interpretations`: [CSL static validation and interpretation graphs](../engineering/SEMANTIC_VALIDATION.md), before evaluation or comparison.
 - `counterspec_backend.analysis`: stateless orchestration across semantic validation, the concrete interpreter, and the symbolic solver. The HTTP layer handles raw CSL decoding, typed requests/responses, and error translation. See the [API contract](CONTRACTS.md#15-stateless-analysis-http-api-cs-09-infrastructure) and [adapter handoff](../engineering/ANALYSIS_API.md).
 - `apps/frontend`: React browser app. CS-07 only connects to the backend health endpoint.
 - `packages/contracts`: authoritative CSL v1 models, schema generation, and structural validation.

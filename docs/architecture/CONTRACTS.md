@@ -1,6 +1,6 @@
 # Shared Contracts
 
-> Status: CSL v1 contract established by CS-01. CS-03 provides concrete execution and CS-05 provides symbolic comparison; semantic validation is tracked in CS-04. CS-07 adds the health endpoint below.
+> Status: CSL v1 contract established by CS-01. CS-03 provides concrete execution and CS-05 provides symbolic comparison; CS-04 provides semantic validation and interpretation graphs. CS-07 adds the health endpoint below.
 
 This document defines the shared interfaces between CounterSpec components. Do not silently modify shared contracts; coordinate changes across affected areas and update this document alongside code changes.
 
@@ -11,7 +11,7 @@ CounterSpec Language (CSL) v1 is a bounded, pure, versioned JSON expression lang
 | Layer | Owner | Responsibility |
 | --- | --- | --- |
 | Structural contract | CS-01 (`packages/contracts/`) | Closed JSON shape, strict scalar types, discriminated AST nodes, local node invariants, reference existence/order, evidence span integrity, explicit resource limits, and deterministic JSON Schema generation. |
-| Semantic analysis | CS-04 (`apps/backend/interpretations/`) | Static type inference, unit/scale compatibility, `ite` arm compatibility, output-expression compatibility, cross-interpretation observable compatibility, source-quote intent, provenance grounding, structural deduplication, and candidate caps. |
+| Semantic analysis | CS-04 (`counterspec_backend.interpretations`) | Static type inference, unit/scale compatibility, `ite` arm compatibility, output-expression compatibility, cross-interpretation observable compatibility, source-quote intent, provenance grounding, structural deduplication, and candidate caps. |
 | Concrete execution | CS-03 (`counterspec_backend.engine`) | Deterministic evaluation with exact Python integer/rational arithmetic and traces. See the [engine API](../engineering/REFERENCE_INTERPRETER.md). |
 | Symbolic execution | CS-05 (`counterspec_backend.solver`) | Compilation of the same typed AST to Z3, pairwise disagreement queries, domain-wide numerical safety checks, and independent replay through CS-03. See the [solver API](../engineering/SYMBOLIC_SOLVER.md). |
 | Equivalence grouping | CS-29 (`counterspec_backend.solver`) | Deterministic proof components over trusted CS-05 results, with pair-level evidence and explicit unresolved relationships. |
@@ -253,7 +253,7 @@ These are execution requirements for CS-03/CS-05, not runtime checks implemented
 - `source` is preserved exactly, including Unicode and whitespace. No normalization is performed.
 - Evidence IDs are unique. Ambiguities must cite at least one declared evidence ID.
 
-CS-01 verifies span mechanics and exact quoting. CS-04 verifies that the quoted facts actually support their normalized values; a matching substring alone cannot certify intent.
+CS-01 verifies span mechanics and exact quoting. CS-04 checks source/target grounding and verifies supported numeric provenance links; neither an exact substring nor a matching literal can certify intent.
 
 ### 7.2 Assumptions
 
@@ -278,7 +278,7 @@ Live extraction may return an optional `ProvenanceSidecar` (separate from the co
 }
 ```
 
-`kind` is one of `threshold`, `rate`, `unit`, `condition`, or `assumption`. Each record must target at least one of `definition_id`, `interpretation_id` + `output`, or `ast_path`. `validate_provenance_sidecar` checks record shape, unique IDs, and, when a `Specification` is supplied, that referenced evidence, definitions, interpretations, and outputs exist. CS-04/CS-08 validate that the source fact supports the normalized value.
+`kind` is one of `threshold`, `rate`, `unit`, `condition`, or `assumption`. Each record must target at least one of `definition_id`, `interpretation_id` + `output`, or `ast_path`. `validate_provenance_sidecar` checks record shape, unique IDs, and, when a `Specification` is supplied, that referenced evidence, definitions, interpretations, and outputs exist. CS-04 resolves the target and checks supported numeric claims; see the [CS-04 sidecar rules](../engineering/SEMANTIC_VALIDATION.md#sidecar-grounding). CS-08 remains responsible for grounding the translation of source intent.
 
 ## 8. Validation errors
 
@@ -450,3 +450,5 @@ Export requires the chosen candidate to remain viable. Without answers, the full
 | 504 | `timeout` |
 
 Python addition: `PairResult.timed_out` defaults to `False`; CS-05 sets it for deadline and Z3 timeout/cancellation outcomes. It does not alter `Status`, scope hashing, or proof rules. See the [adapter handoff and runnable examples](../engineering/ANALYSIS_API.md).
+
+CS-04 implements the existing `SemanticValidator.validate` protocol. `ValidatedSpecification` adds optional normalized `provenance`; CS-09 prefers it over the input sidecar and rechecks retained references. `SemanticResult.graph` is Python-only. See the [semantic validator guide](../engineering/SEMANTIC_VALIDATION.md) and [ADR 0007](decisions/0007-interpretation-normalization.md). No CSL JSON Schema or HTTP shape changes.

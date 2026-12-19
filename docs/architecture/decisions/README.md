@@ -12,6 +12,7 @@ This directory stores significant architectural decisions made during developmen
 | [0004](0004-scoped-equivalence-evidence.md) | Scope-bound comparison evidence | Accepted | 2026-12-18 |
 | [0005](0005-separate-witness-minimization.md) | Separate witness discovery from minimization | Accepted | 2026-12-18 |
 | [0006](0006-stateless-analysis-boundary.md) | Stateless analysis API and trust boundary | Accepted | 2026-12-18 |
+| [0007](0007-interpretation-normalization.md) | Normalize candidate structure before analysis | Accepted | 2026-12-18 |
 
 ## ADR Template
 

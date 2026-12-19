@@ -25,9 +25,10 @@ function defaultCase(example: StaticExample) {
 
 export default function StaticExamples() {
   const health = useBackendHealth();
-  const [exampleId, setExampleId] = useState(examples[0].id);
+  const initial = findExample(new URLSearchParams(window.location.search).get('example') ?? '');
+  const [exampleId, setExampleId] = useState(initial.id);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [selectedCaseId, setSelectedCaseId] = useState<string>(defaultCase(examples[0])?.id ?? '');
+  const [selectedCaseId, setSelectedCaseId] = useState<string>(defaultCase(initial)?.id ?? '');
   const [activeScopeId, setActiveScopeId] = useState<string>('primary');
   const [selectedEvidenceId, setSelectedEvidenceId] = useState<string | null>(null);
 
@@ -138,6 +139,7 @@ export default function StaticExamples() {
 
           {choices.length ? (
             <DivergenceExplorer key={example.id} specification={example.specification} choices={choices}
+              hint="An independent solver witness for one pair of readings. It does not follow the example input chosen above."
               presentation={example.presentation} selectedEvidenceId={selectedEvidenceId} onSelectEvidence={toggleEvidence} />
           ) : null}
 

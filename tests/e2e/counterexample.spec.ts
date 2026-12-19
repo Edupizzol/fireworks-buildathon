@@ -33,7 +33,7 @@ for (const viewport of viewports) {
     test(`education: divergence, synchronized steps, evidence and witness switching (${viewport.name})`, async ({ page }) => {
       const explorer = await analyzeFixture(page, 'education');
       const split = explorer.getByRole('region', { name: /First difference/ });
-      await expect(split.getByRole('heading')).toHaveText('First difference: passed › left side');
+      await expect(split.getByRole('heading')).toHaveText('First difference: Passed › left side');
       await expect(split).toContainText('7.00 grade');
       await expect(split).toContainText('6.96 grade');
       await expect(explorer.getByLabel('Shared witness inputs')).toContainText('6.96');
@@ -76,9 +76,9 @@ for (const viewport of viewports) {
       const explorer = await analyzeFixture(page, 'checkout');
       await expect(explorer.getByRole('region', { name: /First difference/ }).getByRole('heading'))
         .toHaveText(/First difference: free shipping before \/ free shipping after additive › left side/);
-      await page.getByRole('combobox', { name: 'Verified witness' }).selectOption({ label: 'additive_before ↔ sequential_before' });
+      await page.getByRole('combobox', { name: 'Verified witness' }).selectOption({ label: 'Additive · Before discounts vs Sequential · Before discounts' });
       const split = explorer.getByRole('region', { name: /First difference/ });
-      await expect(split.getByRole('heading')).toHaveText('First difference: member_discount › if true › operand');
+      await expect(split.getByRole('heading')).toHaveText('First difference: Member discount › if true › operand');
       await expect(explorer.getByText('34 evaluated steps')).toBeVisible();
       await expect(explorer.getByText('32 evaluated steps')).toBeVisible();
       await explorer.getByRole('button', { name: 'All steps (34)' }).click();
@@ -87,7 +87,7 @@ for (const viewport of viewports) {
       await expectNoHorizontalOverflow(page);
       await explorer.screenshot({ path: (`test-results/cs-33/checkout-original-${viewport.name}.png`) });
       await explorer.getByRole('button', { name: /Proven minimum/ }).click();
-      await expect(explorer.getByLabel('Shared witness inputs')).toContainText('was 10004');
+      await expect(explorer.getByLabel('Shared witness inputs')).toContainText('was $100.04');
       await explorer.screenshot({ path: (`test-results/cs-33/checkout-minimized-${viewport.name}.png`) });
     });
   });

@@ -1,0 +1,62 @@
+[
+  {
+    "review_id": "R01",
+    "dataset_id": "ed-05",
+    "category": "multiple_ambiguities",
+    "labels": [
+      "boolean_grouping",
+      "boundary_inclusion",
+      "explicit_requirement"
+    ]
+  },
+  {
+    "review_id": "R02",
+    "dataset_id": "ec-01",
+    "category": "explicit",
+    "labels": [
+      "explicit_requirement",
+      "explicit_requirement"
+    ]
+  },
+  {
+    "review_id": "R03",
+    "dataset_id": "em-04",
+    "category": "single_ambiguity",
+    "labels": [
+      "operation_ordering",
+      "explicit_requirement"
+    ]
+  },
+  {
+    "review_id": "R04",
+    "dataset_id": "em-09",
+    "category": "unsupported",
+    "labels": [
+      "unsupported_requirement",
+      "unsupported_requirement",
+      "explicit_requirement",
+      "explicit_requirement"
+    ]
+  },
+  {
+    "review_id": "R05",
+    "dataset_id": "ed-07",
+    "category": "missing_information",
+    "labels": [
+      "missing_information",
+      "explicit_requirement"
+    ]
+  },
+  {
+    "review_id": "R06",
+    "dataset_id": "ec-05",
+    "category": "multiple_ambiguities",
+    "labels": [
+      "rounding_position",
+      "rule_precedence",
+      "explicit_requirement",
+      "explicit_requirement",
+      "explicit_requirement"
+    ]
+  }
+]

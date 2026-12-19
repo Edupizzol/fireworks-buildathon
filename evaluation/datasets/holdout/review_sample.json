@@ -1,0 +1,26 @@
+[
+  {
+    "review_id": "R01",
+    "source": "Place students in the project studio if they submitted a prototype or attended a briefing and have a workshop pass. Use 6 absences as the cutoff for a parallel mentor referral: above it refer the student, below it do not. Studio placement cannot waive a referral."
+  },
+  {
+    "review_id": "R02",
+    "source": "A reusable tote return earns 35 points per clean tote, up to 210 points per visit. Dirty totes earn nothing and do not count toward the cap."
+  },
+  {
+    "review_id": "R03",
+    "source": "The handover plan lists 26 minutes of standard time, a 9-minute credit for time already logged on joint shifts, and a minimum handover allocation of 20 minutes. Report the minutes still owed. On a solo shift there is no prior credit."
+  },
+  {
+    "review_id": "R04",
+    "source": "Every Monday at 09:00, open a case in the personnel system for each employee with 4 or more overdue safety acknowledgments. If the case remains open after 48 hours, send a reminder and keep sending one every 48 hours until it closes."
+  },
+  {
+    "review_id": "R05",
+    "source": "Grant a one-time equipment allowance equal to the department rate per qualifying project, for at most 3 projects per student. Students with zero qualifying projects get nothing."
+  },
+  {
+    "review_id": "R06",
+    "source": "For seller dashboard warnings, round the return rate to the nearest whole percent, with ties upward. A rate of at least 8% triggers a warning. Pilot sellers get the banner hidden; safety-watch sellers get the banner shown. These banner rules apply only when a warning has triggered. For other sellers, show triggered warnings."
+  }
+]

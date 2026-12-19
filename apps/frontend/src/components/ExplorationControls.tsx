@@ -53,7 +53,7 @@ export function TypedInputs({ specification, state, actions }: {
 }
 
 export function RequestNotice({ request, operation, onRetry }: {
-  request: RequestState<unknown>; operation: string; onRetry: () => void;
+  request: RequestState<unknown>; operation: string; onRetry?: () => void;
 }) {
   if (request.status === 'loading') return <p aria-live="polite">{operation} in progress…</p>;
   if (request.status !== 'error') return null;
@@ -61,6 +61,7 @@ export function RequestNotice({ request, operation, onRetry }: {
   const titles: Partial<Record<RequestError['error'], string>> = {
     missing_facts: 'Missing information', unsupported_specification: 'Unsupported specification',
     timeout: 'Request timed out', dependency_failure: 'Provider or dependency error',
+    unresolved_specification: 'Unresolved specification',
     unavailable_dependency: 'Required dependency unavailable',
   };
   return (
@@ -73,7 +74,7 @@ export function RequestNotice({ request, operation, onRetry }: {
         {'missing_facts' in detail && detail.missing_facts.length ? <ul>{detail.missing_facts.map((fact, index) => <li key={index}>{fact}</li>)}</ul> : null}
         {'issues' in detail && detail.issues.length ? <ul>{detail.issues.map((issue, index) => <li key={index}>{issue.path}: {issue.message}</li>)}</ul> : null}
       </div>
-      <button className="case-button" type="button" onClick={onRetry}>Retry {operation.toLowerCase()}</button>
+      {onRetry ? <button className="case-button" type="button" onClick={onRetry}>Retry {operation.toLowerCase()}</button> : null}
     </div>
   );
 }

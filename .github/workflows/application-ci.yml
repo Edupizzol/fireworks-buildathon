@@ -56,7 +56,7 @@ jobs:
       - run: make typecheck build
 
   smoke:
-    name: Chromium application smoke
+    name: Chromium smoke and acceptance workflow
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -73,7 +73,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: package-lock.json
-      - run: uv sync --locked --package counterspec-backend --no-dev
+      - run: uv sync --locked --package counterspec-backend
       - run: npm ci
       - run: npm exec -- playwright install --with-deps --only-shell chromium
       - run: make smoke

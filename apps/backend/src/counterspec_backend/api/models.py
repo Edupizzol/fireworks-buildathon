@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from .. import engine, solver
 from ..analysis.adapters import Answer, Clarification, Dependency, ExportBundle, Failure, InputValues, Mode
 from ..analysis.service import Comparisons, Optimization
+from ..impact import DEFAULT_SEED, MAX_SAMPLES, MAX_SEED, Simulation
 
 
 class Message(BaseModel):
@@ -56,6 +57,12 @@ class EvaluateRequest(InspectRequest):
     inputs: InputValues
 
 
+class SimulateRequest(SpecRequest):
+    interpretation_ids: Annotated[list[Identifier], Field(min_length=2, max_length=2)]
+    seed: Annotated[int, Field(ge=0, le=MAX_SEED)] = DEFAULT_SEED
+    sample_count: Annotated[int, Field(ge=1, le=MAX_SAMPLES)] = MAX_SAMPLES
+
+
 class ClarifyRequest(SpecRequest):
     answers: Annotated[list[Answer], Field(max_length=MAX_AMBIGUITIES)] = Field(default_factory=list)
 
@@ -67,6 +74,10 @@ class ExportRequest(ClarifyRequest):
 class Result(Message):
     mode: Mode
     limitations: tuple[str, ...] = ()
+
+
+class SimulateResponse(Result):
+    simulation: Simulation
 
 
 class InspectResponse(Result):

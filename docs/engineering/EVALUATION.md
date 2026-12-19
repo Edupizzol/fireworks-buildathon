@@ -51,3 +51,26 @@ From the repository root after the normal [development setup](DEVELOPMENT.md):
 ```
 
 The digest is over the **exact checked-in UTF-8 bytes** of `holdout.json`, including the final LF. Do not hash a reserialized JSON value. The file includes sources and gold, both pinned by the digest. The focused test checks the digest against both the manifest and this guide and verifies that the sample and key agree with the frozen corpus. To regenerate the manifest only for an approved pre-benchmark correction, run `(cd evaluation/datasets/holdout && sha256sum holdout.json > SHA256SUMS)` and follow the re-freeze gate above. These checks never invoke a provider or benchmark.
+
+## CS-15 synthetic impact
+
+After analyzing a requirement in the workbench, select A and B in **Sampled impact** and run 1,000 synthetic draws. The seed defaults to `42` and is editable. The chart and count describe that sample only. Expand **Sampled disagreements** to inspect the first distinct cases and load one into the concrete input explorer. This panel never changes solver findings, clarification, or export eligibility.
+
+Measured with seed `42` on the canonical CSL fixtures (1,000 draws each):
+
+| Fixture and pair (A → B) | Disagreement | Observed impact |
+| --- | --- | --- |
+| Checkout: `additive_before` → `additive_after` | 34 / 1,000 (3.4%) | `total`: +34,000 USD cents summed, +34 cents per draw on average, 1,000 cents largest absolute deviation |
+| Education: `A` → `B` | 7 / 1,000 (0.7%) | `passed`: 7 true → false, 0 false → true; `displayed`: no differences |
+
+The five-row hand check uses grade ticks `700, 697, 700, 697, 694` (seed `0`, bounds `694..700`, with B returning the raw grade as `displayed`). Differences in `displayed` are `0, −0.03, 0, −0.03, +0.04`: 3/5 rows disagree, total −0.02 grade points, mean −0.004, largest absolute deviation 0.04. Two pass outcomes flip true → false.
+
+Inputs are independent uniform draws with replacement, not production data or a model of actual baskets or grades. Rare events can be missed and small domains can produce duplicates. These frequencies are sampled descriptions, not Z3 proofs, domain-wide safety guarantees, or revenue/business forecasts. See the [API contract](../architecture/CONTRACTS.md#synthetic-impact-cs-15) for limits and wire types.
+
+Focused checks from the repository root:
+
+```bash
+.venv/bin/python -m pytest -q apps/backend/tests/impact apps/backend/tests/integration/test_impact.py apps/backend/tests/test_deployment.py::test_compiled_frontend_is_served_same_origin_with_spa_fallback
+make typecheck build
+npm run smoke -- impact.spec.ts
+```

@@ -49,7 +49,7 @@ docker compose up --build
 PORT=8080 docker run --rm -p 8080:8080 -e PORT=8080 counterspec
 ```
 
-Compose interpolates `PORT` and provider variables from the shell or a local untracked `.env`; never commit `.env`. Open `http://127.0.0.1:8000/` for the workbench and `http://127.0.0.1:8000/?view=fixtures` for the credential-free **Static example mode (not live)** demo. The server returns `index.html` for client-side paths and refreshes while keeping `/health`, `/analyze`, `/interpretations/*`, `/compare`, `/evaluate`, `/clarify`, `/export`, and generated API docs on their API routes. To exercise the same-origin path without Docker:
+Compose interpolates `PORT` and provider variables from the shell or a local untracked `.env`; never commit `.env`. Open `http://127.0.0.1:8000/` for the workbench and `http://127.0.0.1:8000/?view=fixtures` for the credential-free **Static example mode (not live)** demo. The server returns `index.html` for client-side paths and refreshes while keeping `/health`, `/analyze`, `/interpretations/*`, `/compare`, `/evaluate`, `/simulate`, `/clarify`, `/export`, and generated API docs on their API routes. To exercise the same-origin path without Docker:
 
 ```bash
 VITE_BACKEND_URL=same-origin npm run build --workspace apps/frontend
@@ -74,7 +74,7 @@ Existing bounds still apply: 512 KiB streaming request bodies, 10,000 code-point
 ### Offline behavior and quota exhaustion
 
 - The static fixture demo is bundled in the frontend and needs no credentials, API, or network; it is explicitly labelled **Static example mode (not live)**.
-- Without provider configuration, `/analyze` returns HTTP 503 `unavailable_dependency` (`dependency: "extraction"`, `mode: "live"`) and never substitutes fixture content. `/health` and the submitted-CSL routes (`/interpretations/inspect`, `/compare`, `/evaluate`, `/clarify`, `/export`) remain available.
+- Without provider configuration, `/analyze` returns HTTP 503 `unavailable_dependency` (`dependency: "extraction"`, `mode: "live"`) and never substitutes fixture content. `/health` and the submitted-CSL routes (`/interpretations/inspect`, `/compare`, `/evaluate`, `/simulate`, `/clarify`, `/export`) remain available.
 - Reaching `COUNTERSPEC_MAX_PROVIDER_CALLS` returns HTTP 503 `unavailable_dependency` with `Inference provider call budget exhausted`; no further provider call is made until the process restarts or the cap is raised. Provider HTTP 402/429 responses map to HTTP 503 `unavailable_dependency` (`Inference provider quota or rate limit exceeded`) without retrying or exposing provider bodies. Provider 408/504 responses return HTTP 504 `timeout`; other transport/provider failures return HTTP 502 `dependency_failure`.
 - Credentials are read only from server-side runtime environment variables. They are not embedded in frontend bundles, build arguments, logs, error responses, or image layers.
 

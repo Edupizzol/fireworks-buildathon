@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 
 # API, health, and generated-docs paths must never fall through to the SPA shell.
 RESERVED_PATHS = (
-    "/health", "/analyze", "/interpretations", "/compare", "/evaluate",
+    "/health", "/analyze", "/interpretations", "/compare", "/evaluate", "/simulate",
     "/clarify", "/export", "/openapi.json", "/docs", "/redoc",
 )
 

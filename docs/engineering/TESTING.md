@@ -6,21 +6,40 @@ After [setup](DEVELOPMENT.md#clean-checkout-setup), run these commands from the 
 | --- | --- |
 | `make test-contracts` | Full CSL v1 suite, including fixtures, structured errors, and schema generation. |
 | `make test-backend` | Reference interpreter tests (including frozen oracles and exhaustive education replay), symbolic solver, replay, proof grouping and exhaustive small-domain minimization, stateless analysis API integration with trusted fixture overrides, app startup, health/CORS, contract import, and native Z3 loading. |
-| `make test` | Both Python suites. |
+| `make test-differential` | CS-17 differential tests triangulating CS-03 concrete execution, CS-05 symbolic execution, and exhaustive small-domain enumeration. |
+| `make test` | All three Python suites. |
 | `make schema-check` | Compare generated schemas with tracked files; a difference exits nonzero without rewriting the files. |
 | `make typecheck` | Strict TypeScript checks for the app, configs, and browser tests. |
 | `make build` | Vite production build in `apps/frontend/dist/`. |
 | `make smoke` | Chromium tests for health, the workbench, and downloading and executing acceptance suites. |
-| `make check` | Both Python suites, schema check, TypeScript check, production build, and Chromium smoke. |
+| `make check` | All three Python suites, schema check, TypeScript check, production build, and Chromium smoke. |
 
 Playwright starts Uvicorn and Vite, waits up to 45 seconds per server, and tears both down after the run. Health checks use the same liveness endpoint as production; the unavailable-path test deliberately aborts the browser's health request. Keep smoke ports 18000 and 15173 free; Playwright does not reuse pre-existing servers. Tests do not require provider keys, Nexus, or live inference.
 
-Application CI runs four independent jobs on pull requests and pushes to `main`. The contract and backend jobs use `uv run --locked`; the frontend uses `npm ci`, and the smoke job installs both locked environments and Chromium with its OS dependencies. The separate Repository Hygiene CI is unchanged.
+Application CI runs five independent jobs on pull requests and pushes to `main`. The contract, backend, and differential jobs use `uv run --locked`; the frontend uses `npm ci`, and the smoke job installs both locked environments and Chromium with its OS dependencies. The separate Repository Hygiene CI is unchanged.
 
 Add deterministic regression tests for new behavior. Report observed results and any skipped or blocked checks before requesting review.
 
 CS-08 uses deterministic mock inference in backend CI. For focused commands and the
 opt-in checkout and education provider smoke, see [Live extraction](EXTRACTION.md).
+
+## CS-17 differential testing
+
+```bash
+make test-differential
+```
+
+This focused suite lives in `tests/integration/solver/` and triangulates CS-03
+concrete execution, CS-05 symbolic lowering/solving, and exhaustive enumeration
+of small finite CSL v1 domains. It covers all 26 operator types and all five
+rounding modes across deterministic multi-operator pairs, a deterministic
+seeded sweep, and Hypothesis property-based programs. Every discovered symbolic
+witness is replayed independently through CS-03; `UNKNOWN` outcomes are
+reported separately and never treated as agreement. The measured bounds,
+program/pair/input counts, disagreement counts, and limitations are recorded in
+[the CS-17 differential report](../../evaluation/benchmarks/cs17_differential_report.md).
+These checks are bounded: they do not claim universal correctness outside the
+tested domains or replace the CS-01/CS-04 validators.
 
 ## Deployment checks
 

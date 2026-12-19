@@ -102,6 +102,7 @@ all declared outputs. No unverified input or partial witness is returned.
 
 ```bash
 uv run --locked --package counterspec-backend pytest apps/backend/tests/solver
+make test-differential
 make check
 ```
 
@@ -109,10 +110,16 @@ Fixtures exercise all six checkout pairs, education (including a changed
 threshold and displayed-only equivalence), and employment. Tests also cover
 all 26 AST variants, exhaustive small signed domains against fractional
 oracles and CS-03, guarded overflow, deadline/unknown handling and corrupted
-witnesses. A witness is not necessarily minimal or stable across Z3 versions.
-Pairwise bounded equivalence is not equivalence outside the stated domains or
+witnesses. The CS-17 differential suite in `tests/integration/solver/`
+triangulates CS-03 concrete execution, CS-05 symbolic execution, and
+exhaustive enumeration of small bounded domains across deterministic,
+seeded, and Hypothesis-generated multi-operator programs; measured bounds,
+counts, and limitations are in the
+[CS-17 differential report](../../evaluation/benchmarks/cs17_differential_report.md).
+A witness is not necessarily minimal or stable across Z3 versions. Pairwise
+bounded equivalence is not equivalence outside the stated domains or
 validation of a natural-language interpretation. Optional minimization is
-described below. CS-17 evaluation, extraction, HTTP and UI integration are
+described below. CS-16 evaluation, extraction, HTTP and UI integration are
 separate work.
 
 ## Bounded equivalence classes (CS-29)

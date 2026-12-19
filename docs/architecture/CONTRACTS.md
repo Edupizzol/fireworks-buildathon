@@ -407,7 +407,7 @@ No CSL JSON Schema or HTTP contract changes.
 
 ## 15. Stateless analysis HTTP API (CS-09 infrastructure)
 
-The default app exposes all six POST routes, but does not configure the pending production adapters. Use `/openapi.json` for full Pydantic v2 schemas. Send UTF-8 `application/json` (or `application/*+json`); all request objects are closed to extra fields. `specification` is the CSL v1 **object** from §2, not an escaped JSON string or a server-side ID. Except for `/analyze`, every route takes it verbatim and requires semantic validation again. Do not send prior proofs, witnesses, classes, resolution flags, or export artifacts back to the API. None of these authenticate a decision, even with a matching `scope_id`.
+The default app exposes all six POST routes, with production validation, clarification and export; live extraction requires provider configuration. Use `/openapi.json` for full Pydantic v2 schemas. Send UTF-8 `application/json` (or `application/*+json`); all request objects are closed to extra fields. `specification` is the CSL v1 **object** from §2, not an escaped JSON string or a server-side ID. Except for `/analyze`, every route takes it verbatim and requires semantic validation again. Do not send prior proofs, witnesses, classes, resolution flags, or export artifacts back to the API. None of these authenticate a decision, even with a matching `scope_id`.
 
 | POST route | Request fields | HTTP 200 fields (in addition to `mode`, `limitations`) |
 | --- | --- | --- |
@@ -452,7 +452,9 @@ semantic boundary; CSL branch questions do not invent values for missing facts.
 Clarification reserves some of the shared request budget for replay and reporting
 when comparisons run out of time.
 
-Export requires the chosen candidate to remain viable. Without answers, the full set is viable. With answers it requires a `RESOLVED` replay from CS-10. If multiple candidates remain, export requires a single proven class over **all** declared outputs, not just a display subset. `bundle` contains `summary`, `signature`, `precision_notes`, `cases` (`id`, `inputs`, `expected`), and `pytest_source`. The API replays every expected output through CS-03 and never executes the returned pytest source. CS-12 must use fixed safe templates. Until CS-12 is configured there is no successful production test export.
+Export requires the chosen candidate to remain viable. Without answers, the full set is viable. With answers it requires a `RESOLVED` replay from CS-10. If multiple candidates remain, export requires a single proven class over **all** declared outputs, not just a display subset. `bundle` contains `summary`, `signature`, `precision_notes`, `cases` (`id`, `inputs`, `expected`), and `pytest_source`. The API replays every expected output through CS-03 and never executes the returned pytest source. The production CS-12 adapter renders the suite with a fixed template and JSON data only. Case IDs are prefixed `witness-`, `boundary-`, or `nominal-`. The target is `implementation.evaluate(inputs)`; both inputs and returned outputs are dictionaries of exact integer/tick or boolean values.
+
+`POST /export` returns the same JSON schema by default. Send `Accept: application/zip` to receive the same artifacts as a `counterspec-acceptance.zip` attachment instead: `clarified-spec.txt`, `specification.json`, `README.txt` (interface and precision), `cases.json`, and `test_acceptance.py`. Errors still use the JSON envelope.
 
 ### Resource limits and errors
 

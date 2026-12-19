@@ -113,17 +113,14 @@ def test_optional_minimization_and_fallback(monkeypatch):
     assert fallback["counterexample"]["inputs"]["grade"] in range(695, 700)
 
 
-@pytest.mark.parametrize(("path", "payload", "dependency"), [
-    ("/analyze", {"text": EDUCATION.source}, "extraction"),
-    ("/export", bundle(interpretation_id="A"), "export"),
-])
-def test_unconfigured_production_dependencies_are_unavailable(path, payload, dependency, monkeypatch):
+def test_unconfigured_production_extraction_is_unavailable(monkeypatch):
     monkeypatch.delenv("COUNTERSPEC_INFERENCE_API_KEY", raising=False)
-    result = post(path, payload)
+    result = post("/analyze", {"text": EDUCATION.source})
     assert result.status_code == 503
     assert result.json()["error"] == "unavailable_dependency"
-    assert result.json()["dependency"] == dependency
+    assert result.json()["dependency"] == "extraction"
     assert result.json()["mode"] == "live"
+
 
 
 def test_analyze_never_invokes_extractor_without_semantic_adapter():

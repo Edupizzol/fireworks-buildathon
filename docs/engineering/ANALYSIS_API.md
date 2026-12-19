@@ -1,6 +1,6 @@
 # CS-09 API handoff
 
-The [HTTP contract](../architecture/CONTRACTS.md#15-stateless-analysis-http-api-cs-09-infrastructure) describes the independent API slice. The [adapter definitions](../../apps/backend/src/counterspec_backend/analysis/adapters.py) are synchronous, run in a worker thread, and do not import FastAPI. No user session is stored. Wire an `Adapters(...)` instance via the `get_adapters` dependency in `counterspec_backend.api.analysis` (the production factory installs CS-04 and CS-10, plus CS-08 when configured; tests can use a FastAPI dependency override). Do not switch adapters in response to a client field.
+The [HTTP contract](../architecture/CONTRACTS.md#15-stateless-analysis-http-api-cs-09-infrastructure) describes the independent API slice. The [adapter definitions](../../apps/backend/src/counterspec_backend/analysis/adapters.py) are synchronous, run in a worker thread, and do not import FastAPI. No user session is stored. Wire an `Adapters(...)` instance via the `get_adapters` dependency in `counterspec_backend.api.analysis` (the production factory installs CS-04, CS-10 and CS-12, plus CS-08 when configured; tests can use a FastAPI dependency override). Do not switch adapters in response to a client field.
 
 ## Integration points
 
@@ -47,3 +47,36 @@ jq '{specification: (.specification | .observables = ["displayed"])}' /tmp/count
 ```
 
 The fixture app matches only exact committed requirement text and an allowlist of canonical specs (including fixed education displayed-only and explicit controls); editing a CSL expression makes it ineligible. Checkout and employment use the same commands with their fixture paths and input names. Clarification and export remain unavailable in this demo. `make test-backend` runs the integration tests in the existing backend CI job.
+
+## Download and run a resolved export (CS-12)
+
+Send `POST /export` with the normalized `specification`, the explicitly confirmed
+`interpretation_id`, and the ordered `answers` from clarification. The default
+response is JSON. To download, send the same request with `Accept: application/zip`:
+
+```bash
+curl -fsS http://127.0.0.1:8000/export -H 'Content-Type: application/json' \
+  -H 'Accept: application/zip' --data-binary @confirmed-request.json -o counterspec-acceptance.zip
+```
+
+Unzip it and provide `implementation.py` with `evaluate(inputs)` as documented
+in `README.txt`. Run `python -m pytest test_acceptance.py` there with pytest
+installed. No CounterSpec package or service is required to run the suite.
+
+CS-09 revalidates CSL, replays CS-10 when answers are supplied, and forwards
+fresh verified witnesses for the selected candidate. CS-12 deduplicates inputs
+and adds midpoint/boolean cases plus bounded probes at domain edges and around
+recognizable constant comparisons and rounding grids. These probes are not
+exhaustive and may miss boundaries of composed expressions. A confirmed spec
+may have no witness, and tiny domains may not yield distinct cases of each kind.
+All expected values come from CS-03 and CS-09 checks them again. Known missing
+facts reported at extraction or validation block export; the exporter does not
+infer missing natural-language facts from a hand-authored, valid CSL program.
+The full CSL is authoritative if the plain-text summary is truncated.
+
+Focused verification (the existing backend CI job also collects these tests):
+
+```bash
+.venv/bin/python -m pytest -q -o faulthandler_timeout=8 \
+  apps/backend/tests/integration/test_export.py apps/backend/tests/integration/test_analysis.py -k 'export or openapi'
+```

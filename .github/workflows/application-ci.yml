@@ -39,6 +39,21 @@ jobs:
           cache-dependency-glob: uv.lock
       - run: make test-backend
 
+  differential:
+    name: CS-17 differential tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: '0.13.17'
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: make test-differential
+
   frontend:
     name: Frontend typecheck and production build
     runs-on: ubuntu-latest

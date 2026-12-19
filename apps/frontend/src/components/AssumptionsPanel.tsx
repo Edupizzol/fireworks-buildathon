@@ -10,10 +10,7 @@ export function AssumptionsPanel({ assumptions, notes, limitations }: Props) {
   return (
     <section className="panel" aria-labelledby="assumptions-heading">
       <div className="panel-heading">
-        <div>
-          <p className="panel-kicker">Context</p>
-          <h2 id="assumptions-heading">Assumptions & notes</h2>
-        </div>
+        <h2 id="assumptions-heading">Assumptions & notes</h2>
         <span className="panel-meta">{assumptions.length} assumption{assumptions.length === 1 ? '' : 's'}</span>
       </div>
 

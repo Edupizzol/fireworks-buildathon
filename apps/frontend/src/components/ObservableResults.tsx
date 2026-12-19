@@ -1,8 +1,9 @@
 import type { Evaluation } from '../exploration/api.ts';
 import type { Specification, Value } from '../exploration/csl.ts';
 import type { ExamplePresentation } from '../prototype/types.ts';
-import { displayUnit, formatDisplayValue, formatDisplayValueWithUnit, sameValue } from '../prototype/format.ts';
+import { fieldLabel, formatDisplayValueWithUnit, formatFieldValue, formatValue, sameValue } from '../prototype/format.ts';
 import { accentStyle } from '../prototype/theme.ts';
+import { Icon } from './Icon.tsx';
 
 type Props = {
   specification: Specification;
@@ -21,9 +22,9 @@ function typeLabel(specification: Specification, name: string): string {
   return `int · ${declaration.unit}`;
 }
 
-function booleanGlyph(value: Value): string {
-  if (value.kind !== 'bool') return '';
-  return value.value ? '✓' : '✕';
+function rawValue(value: Value): string {
+  if (value.kind === 'bool') return formatValue(value);
+  return `${value.value}${value.unit ? ` ${value.unit}` : ''}${value.kind === 'decimal' ? ` @${value.scale}` : ''}`;
 }
 
 export function ObservableResults({
@@ -33,119 +34,92 @@ export function ObservableResults({
   const interpretations = specification.interpretations;
   const primary = observables.filter(name => Object.hasOwn(specification.outputs, name));
   const secondary = Object.keys(specification.outputs).filter(name => !primary.includes(name));
+  const rows = [...primary.map(name => ({ name, compared: true })), ...secondary.map(name => ({ name, compared: false }))];
 
   return (
     <section className="panel" aria-labelledby="results-heading">
       <div className="panel-heading">
-        <div>
-          <p className="panel-kicker">Output comparison</p>
-          <h2 id="results-heading">Observable results</h2>
-        </div>
-        <span className="panel-meta">Scope: {primary.join(' + ') || 'none'}</span>
+        <h2 id="results-heading">Results</h2>
+        <span className="panel-meta">Compared: {primary.map(name => fieldLabel(presentation, 'outputs', name)).join(', ') || 'none'}</span>
       </div>
 
-      {primary.length ? primary.map(observable => {
-        const values = interpretations.map(item => evaluationById.get(item.id)?.outputs[observable]);
-        const present = values.filter((value): value is Value => Boolean(value));
-        const differs = present.length > 1 && present.some(value => !sameValue(value, present[0]));
-        const declaration = specification.outputs[observable];
-        return (
-          <div key={observable} className="observable-block">
-            <div className="observable-header">
-              <span className="observable-name">{observable}</span>
-              <span className="observable-type">{typeLabel(specification, observable)}</span>
-              <span className={`observable-status observable-status--${differs ? 'differs' : 'agrees'}`}>
-                <span aria-hidden="true">{differs ? '≠' : '='}</span> {differs ? 'Differs' : 'Agrees'}
-              </span>
-            </div>
-            <div className="result-grid">
-              {interpretations.map((interpretation, index) => {
-                const evaluation = evaluationById.get(interpretation.id);
-                const value = evaluation?.outputs[observable];
-                const selected = selectedId === interpretation.id;
-                const label = presentation?.interpretationLabels[interpretation.id]?.name;
-                const content = (
-                  <>
-                    <span className="result-cell__head">
-                      <span className="result-cell__id">{interpretation.id}</span>
-                      <span>{label ?? `Interpretation ${interpretation.id}`}</span>
-                    </span>
-                    {value ? (
-                      <span className="result-cell__value">
-                        {value.kind === 'bool' ? (
-                          <span className={`value-glyph value-glyph--${value.value ? 'true' : 'false'}`} aria-hidden="true">
-                            {booleanGlyph(value)}
-                          </span>
-                        ) : null}
-                        <span>{formatDisplayValue(value, presentation)}</span>
-                        {displayUnit(value, presentation) ? <span className="result-cell__unit">{displayUnit(value, presentation)}</span> : null}
-                      </span>
-                    ) : (
-                      <span className="result-cell__empty">No evaluation at this input</span>
-                    )}
-                    <span className="result-cell__flags">
-                      {selected ? <span className="flag flag--selected">✓ Selected</span> : null}
-                      {differs && value ? <span className="flag flag--differs">≠ Differs</span> : null}
-                      {!differs && value ? <span className="flag flag--agrees">= Agrees</span> : null}
-                    </span>
-                  </>
-                );
-                const className = `result-cell${selected ? ' is-selected' : ''}${differs ? ' is-different' : ''}`;
-                return onSelect ? (
-                  <button
-                    key={interpretation.id}
-                    type="button"
-                    className={className}
-                    style={accentStyle(index)}
-                    aria-pressed={selected}
-                    aria-label={`Select interpretation ${interpretation.id}${label ? `: ${label}` : ''}`}
-                    onClick={() => onSelect(interpretation.id)}
+      {rows.length ? (
+        <div className="table-scroll">
+          <table className="results-table">
+            <thead>
+              <tr>
+                <th scope="col">Output</th>
+                {interpretations.map((interpretation, index) => {
+                  const label = presentation?.interpretationLabels[interpretation.id]?.name ?? interpretation.id;
+                  const selected = selectedId === interpretation.id;
+                  return (
+                    <th key={interpretation.id} scope="col" style={accentStyle(index)}>
+                      {onSelect ? (
+                        <button
+                          type="button"
+                          className={`column-select${selected ? ' is-selected' : ''}`}
+                          aria-pressed={selected}
+                          aria-label={`Select interpretation ${interpretation.id}: ${label}`}
+                          onClick={() => onSelect(interpretation.id)}
+                        >
+                          <span className="id-dot" aria-hidden="true" />
+                          {label}
+                        </button>
+                      ) : (
+                        <span className="column-select"><span className="id-dot" aria-hidden="true" />{label}</span>
+                      )}
+                    </th>
+                  );
+                })}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map(({ name, compared }) => {
+                const values = interpretations.map(item => evaluationById.get(item.id)?.outputs[name]);
+                const present = values.filter((value): value is Value => Boolean(value));
+                const differs = present.length > 1 && present.some(value => !sameValue(value, present[0]));
+                return (
+                  <tr
+                    key={name}
+                    className={`observable-row${differs ? ' is-different' : ''}${compared ? '' : ' is-secondary'}`}
+                    data-observable={name}
                   >
-                    {content}
-                  </button>
-                ) : (
-                  <div key={interpretation.id} className={className} style={accentStyle(index)}>
-                    {content}
-                  </div>
+                    <th scope="row">
+                      <span className="observable-name">{fieldLabel(presentation, 'outputs', name)}</span>
+                      <span className="observable-meta">
+                        <code>{name}</code> · {typeLabel(specification, name)}
+                        {compared ? ' · compared' : ' · not compared'}
+                      </span>
+                      <span className={`observable-status observable-status--${differs ? 'differs' : 'agrees'}`}>
+                        <Icon name={differs ? 'notEqual' : 'equal'} size={12} />
+                        {differs ? 'Differs' : 'Agrees'}
+                      </span>
+                    </th>
+                    {values.map((value, index) => (
+                      <td key={interpretations[index].id} title={value ? rawValue(value) : undefined}>
+                        {value ? (
+                          value.kind === 'bool' ? (
+                            <>
+                              <span className="result-value">{formatFieldValue(value, presentation, 'outputs', name)}</span>
+                              {formatFieldValue(value, presentation, 'outputs', name) !== formatValue(value)
+                                ? <span className="result-raw">{formatValue(value)}</span>
+                                : null}
+                            </>
+                          ) : <span className="result-value">{formatDisplayValueWithUnit(value, presentation)}</span>
+                        ) : <span className="result-empty">—</span>}
+                      </td>
+                    ))}
+                  </tr>
                 );
               })}
-            </div>
-            {declaration?.kind === 'decimal' ? (
-              <p className="observable-footnote">Decimal values are exact scaled ticks rendered at scale {declaration.scale}.</p>
-            ) : null}
-          </div>
-        );
-      }) : (
-        <p className="empty-note">No observables are declared for comparison.</p>
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p className="empty-note">No outputs are declared for this specification.</p>
       )}
-
-      {secondary.length ? (
-        <details className="disclosure secondary-outputs">
-          <summary>Additional outputs ({secondary.length}) — not in comparison scope</summary>
-          <div className="table-scroll">
-            <table className="secondary-table">
-              <thead>
-                <tr>
-                  <th scope="col">Output</th>
-                  {interpretations.map(interpretation => (
-                    <th key={interpretation.id} scope="col">{interpretation.id}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {secondary.map(output => (
-                  <tr key={output}>
-                    <th scope="row">{output}<span className="secondary-type">{typeLabel(specification, output)}</span></th>
-                    {interpretations.map(interpretation => {
-                      const value = evaluationById.get(interpretation.id)?.outputs[output];
-                      return <td key={interpretation.id}>{value ? formatDisplayValueWithUnit(value, presentation) : '—'}</td>;
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </details>
+      {rows.some(({ name }) => specification.outputs[name]?.kind === 'decimal') ? (
+        <p className="panel-footnote">Decimal values are exact scaled ticks. Hover a value to see its raw CSL form.</p>
       ) : null}
     </section>
   );

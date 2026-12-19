@@ -4,6 +4,7 @@ import { AppHeader } from './components/AppHeader.tsx';
 import { AssumptionsPanel } from './components/AssumptionsPanel.tsx';
 import { BranchExplorer } from './components/BranchExplorer.tsx';
 import { ComparisonPanel, type ScopeOption } from './components/ComparisonPanel.tsx';
+import { Disclosure } from './components/Disclosure.tsx';
 import { CounterexamplePanel } from './components/CounterexamplePanel.tsx';
 import { EvidencePanel } from './components/EvidencePanel.tsx';
 import { ExampleSelector } from './components/ExampleSelector.tsx';
@@ -13,7 +14,7 @@ import { ObservableResults } from './components/ObservableResults.tsx';
 import { RequirementText } from './components/RequirementText.tsx';
 import { examples, fixtureData, findExample } from './fixtures/index.ts';
 import { useBackendHealth } from './health.ts';
-import { differingObservables, formatObservableList } from './prototype/format.ts';
+import { differingObservables, fieldLabel } from './prototype/format.ts';
 import type { StaticExample } from './prototype/types.ts';
 
 function defaultCase(example: StaticExample) {
@@ -36,8 +37,8 @@ export function App() {
   const scopeOptions = useMemo<ScopeOption[]>(() => [
     {
       id: 'primary',
-      label: `Fixture scope · ${formatObservableList(example.specification.observables)}`,
-      note: 'Uses the observables declared by the fixture. Domains and observables bound every equivalence claim.',
+      label: 'Declared outputs',
+      note: 'Compares every observable declared by the fixture. Domains and observables bound every equivalence claim.',
       observables: example.specification.observables,
       comparison: example.comparison,
     },
@@ -70,6 +71,10 @@ export function App() {
   const isCanonicalCase = Boolean(currentCase && example.presentation.counterexample.caseId === currentCase.id);
   const minimized = isCanonicalCase && example.presentation.counterexample.minimized;
 
+  const trace = selectedInterpretation
+    ? `${presentationName(example, selectedInterpretation.id)}${currentCase ? ` · ${currentCase.label}` : ''}`
+    : 'No interpretation selected';
+
   function selectExample(id: string) {
     const next = findExample(id);
     setExampleId(next.id);
@@ -79,117 +84,142 @@ export function App() {
     setSelectedEvidenceId(null);
   }
 
+  function toggleEvidence(id: string) {
+    setSelectedEvidenceId(previous => (previous === id ? null : id));
+  }
+
   return (
     <div className="app">
+      <a className="skip-link" href="#example-panel">Skip to example</a>
       <AppHeader health={health} />
       <main className="page">
-        <section className="panel example-bar" aria-label="Example selection">
+        <div className="toolbar">
           <ExampleSelector examples={examples} activeId={example.id} onChange={selectExample} />
-          <div className="example-meta">
-            <span className="meta-chip">{example.domainSummary}</span>
-            <span className="meta-chip meta-chip--amber">{example.disagreementSummary}</span>
-            <span className="meta-chip meta-chip--quiet">Fixture snapshot · no live extraction</span>
-          </div>
-        </section>
+        </div>
 
         <div
           id="example-panel"
           role="tabpanel"
           aria-labelledby={`example-tab-${example.id}`}
           className="example-panel"
+          data-example={example.id}
+          tabIndex={-1}
         >
-          <section className="panel requirement-panel" aria-labelledby="requirement-heading">
-            <div className="panel-heading">
-              <div>
-                <p className="panel-kicker">Requirement text</p>
-                <h2 id="requirement-heading">{example.label} example</h2>
+          <div className="hero">
+            <section className="requirement" aria-labelledby="requirement-heading">
+              <div className="requirement__bar">
+                <h2 id="requirement-heading" className="requirement__label">Requirement</h2>
+                <p className="requirement__domain">{example.domainSummary}</p>
               </div>
-              <span className="panel-meta">Highlighted spans are source evidence</span>
-            </div>
-            <RequirementText
-              source={example.specification.source}
-              evidence={example.specification.source_evidence}
-              ambiguities={example.specification.ambiguities}
-              selectedEvidenceId={selectedEvidenceId}
-              onSelectEvidence={setSelectedEvidenceId}
+              <RequirementText
+                source={example.specification.source}
+                evidence={example.specification.source_evidence}
+                ambiguities={example.specification.ambiguities}
+                selectedEvidenceId={selectedEvidenceId}
+                onSelectEvidence={toggleEvidence}
+                presentation={example.presentation}
+              />
+            </section>
+
+            <CounterexamplePanel
+              specification={example.specification}
+              inputs={currentCase?.inputs ?? {}}
+              evaluations={evaluations}
+              differingObservables={activeDiffering}
+              observables={activeObservables}
+              minimized={minimized}
+              equivalentScope={equivalentScope}
               presentation={example.presentation}
+              cases={example.cases}
+              selectedCaseId={currentCase?.id}
+              onSelectCase={setSelectedCaseId}
+              disagreementSummary={example.disagreementSummary}
             />
+          </div>
+
+          <InterpretationCards
+            specification={example.specification}
+            selectedId={selectedInterpretation?.id ?? null}
+            onSelect={setSelectedId}
+            comparison={activeComparison}
+            presentation={example.presentation}
+          />
+
+          <section className="section details" aria-labelledby="details-heading">
+            <div className="section-heading">
+              <h2 id="details-heading">Technical details</h2>
+              <p className="section-hint">Traces, solver evidence and the raw CSL behind every result.</p>
+            </div>
+            <div className="detail-list">
+              <Disclosure
+                title="All results"
+                hint={`${Object.keys(example.specification.outputs).length} outputs · ${activeObservables.map(name => fieldLabel(example.presentation, 'outputs', name)).join(', ')} compared`}
+              >
+                <ObservableResults
+                  specification={example.specification}
+                  evaluations={evaluations}
+                  selectedId={selectedInterpretation?.id ?? null}
+                  onSelect={setSelectedId}
+                  observables={activeObservables}
+                  presentation={example.presentation}
+                />
+              </Disclosure>
+              <Disclosure title="Execution trace" hint={trace}>
+                <ExecutionTrace
+                  specification={example.specification}
+                  interpretation={selectedInterpretation}
+                  evaluation={selectedEvaluation}
+                  caseLabel={currentCase?.label}
+                />
+              </Disclosure>
+              <Disclosure
+                title="Solver verification and equivalence"
+                hint={`${activeComparison.pairs.length} pair${activeComparison.pairs.length === 1 ? '' : 's'} checked · scope: ${activeScope.label}`}
+              >
+                <ComparisonPanel
+                  specification={example.specification}
+                  comparison={activeComparison}
+                  scopeOptions={scopeOptions}
+                  activeScopeId={activeScope.id}
+                  onScopeChange={setActiveScopeId}
+                  selectedId={selectedInterpretation?.id ?? null}
+                  onSelectInterpretation={setSelectedId}
+                  stateSamples={fixtureData.stateSamples}
+                  presentation={example.presentation}
+                />
+              </Disclosure>
+              <Disclosure
+                title="Decision branches"
+                hint={`${example.specification.ambiguities.length} ambiguit${example.specification.ambiguities.length === 1 ? 'y' : 'ies'} · ${interpretations.length} interpretations`}
+              >
+                <BranchExplorer
+                  specification={example.specification}
+                  selectedId={selectedInterpretation?.id ?? null}
+                  onSelect={setSelectedId}
+                  comparison={activeComparison}
+                  presentation={example.presentation}
+                />
+              </Disclosure>
+              <Disclosure title="Source evidence" hint={`${example.specification.source_evidence.length} highlighted spans`}>
+                <EvidencePanel
+                  specification={example.specification}
+                  selectedEvidenceId={selectedEvidenceId}
+                  onSelectEvidence={toggleEvidence}
+                  onSelectInterpretation={setSelectedId}
+                  presentation={example.presentation}
+                />
+              </Disclosure>
+              <Disclosure
+                title="Assumptions and oracle notes"
+                hint={`${example.specification.assumptions.length} assumptions · ${example.presentation.notes.length} notes`}
+              >
+                <AssumptionsPanel
+                  assumptions={example.specification.assumptions}
+                  notes={example.presentation.notes}
+                />
+              </Disclosure>
+            </div>
           </section>
-
-          <div className="workbench-grid">
-            <div className="workbench-column">
-              <InterpretationCards
-                specification={example.specification}
-                selectedId={selectedInterpretation?.id ?? null}
-                onSelect={setSelectedId}
-                comparison={activeComparison}
-                presentation={example.presentation}
-              />
-              <BranchExplorer
-                specification={example.specification}
-                selectedId={selectedInterpretation?.id ?? null}
-                onSelect={setSelectedId}
-                comparison={activeComparison}
-                presentation={example.presentation}
-              />
-            </div>
-            <div className="workbench-column">
-              <CounterexamplePanel
-                specification={example.specification}
-                inputs={currentCase?.inputs ?? {}}
-                evaluations={evaluations}
-                differingObservables={activeDiffering}
-                observables={activeObservables}
-                minimized={minimized}
-                equivalentScope={equivalentScope}
-                presentation={example.presentation}
-                cases={example.cases}
-                selectedCaseId={currentCase?.id}
-                onSelectCase={setSelectedCaseId}
-              />
-              <ObservableResults
-                specification={example.specification}
-                evaluations={evaluations}
-                selectedId={selectedInterpretation?.id ?? null}
-                onSelect={setSelectedId}
-                observables={activeObservables}
-                presentation={example.presentation}
-              />
-            </div>
-          </div>
-
-          <div className="details-grid">
-            <ExecutionTrace
-              specification={example.specification}
-              interpretation={selectedInterpretation}
-              evaluation={selectedEvaluation}
-              caseLabel={currentCase?.label}
-            />
-            <ComparisonPanel
-              specification={example.specification}
-              comparison={activeComparison}
-              scopeOptions={scopeOptions}
-              activeScopeId={activeScope.id}
-              onScopeChange={setActiveScopeId}
-              selectedId={selectedInterpretation?.id ?? null}
-              onSelectInterpretation={setSelectedId}
-              stateSamples={fixtureData.stateSamples}
-            />
-          </div>
-
-          <div className="details-grid details-grid--evidence">
-            <EvidencePanel
-              specification={example.specification}
-              selectedEvidenceId={selectedEvidenceId}
-              onSelectEvidence={setSelectedEvidenceId}
-              onSelectInterpretation={setSelectedId}
-              presentation={example.presentation}
-            />
-            <AssumptionsPanel
-              assumptions={example.specification.assumptions}
-              notes={example.presentation.notes}
-            />
-          </div>
         </div>
       </main>
       <footer className="app-footer">
@@ -197,8 +227,12 @@ export function App() {
           <strong>Static example mode.</strong> Verified snapshot generated from committed CSL fixtures and oracles.
           No live extraction or API analysis runs on this page.
         </p>
-        <p>{fixtureData.generatedFrom}</p>
+        <p className="app-footer__meta">{fixtureData.generatedFrom} · CSL v1</p>
       </footer>
     </div>
   );
+}
+
+function presentationName(example: StaticExample, id: string): string {
+  return example.presentation.interpretationLabels[id]?.name ?? id;
 }

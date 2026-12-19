@@ -2,6 +2,7 @@ import type { Specification } from '../exploration/csl.ts';
 import type { ComparisonView, ExamplePresentation } from '../prototype/types.ts';
 import { classFor } from '../prototype/comparison.ts';
 import { accentStyle } from '../prototype/theme.ts';
+import { Icon } from './Icon.tsx';
 
 type Props = {
   specification: Specification;
@@ -16,19 +17,17 @@ export function InterpretationCards({
   specification, selectedId, onSelect, comparison, presentation, viableIds,
 }: Props) {
   const interpretations = specification.interpretations;
+  const nameFor = (id: string) => presentation?.interpretationLabels[id]?.name ?? id;
 
   return (
-    <section className="panel" aria-labelledby="interpretations-heading">
-      <div className="panel-heading">
-        <div>
-          <p className="panel-kicker">Candidate readings</p>
-          <h2 id="interpretations-heading">Interpretations</h2>
-        </div>
-        <span className="panel-meta">{interpretations.length} candidate{interpretations.length === 1 ? '' : 's'}</span>
+    <section className="section" aria-labelledby="interpretations-heading">
+      <div className="section-heading">
+        <h2 id="interpretations-heading">Possible interpretations</h2>
+        <p className="section-hint">Select one to follow its calculation in the details below.</p>
       </div>
 
       {interpretations.length ? (
-        <div className="interpretation-grid">
+        <div className={`interpretation-grid interpretation-grid--${Math.min(interpretations.length, 4)}`}>
           {interpretations.map((interpretation, index) => {
             const label = presentation?.interpretationLabels[interpretation.id];
             const classInfo = classFor(comparison, interpretation.id);
@@ -36,7 +35,7 @@ export function InterpretationCards({
             const viable = !viableIds || viableIds.includes(interpretation.id);
             const decisions = Object.entries(interpretation.decisions);
             const outputs = Object.keys(interpretation.results);
-            const classSize = classInfo?.group.member_ids.length ?? 1;
+            const equivalents = classInfo?.group.member_ids.filter(id => id !== interpretation.id) ?? [];
 
             return (
               <button
@@ -46,12 +45,15 @@ export function InterpretationCards({
                 style={accentStyle(index)}
                 aria-pressed={selected}
                 disabled={!viable}
+                title={`Interpretation ${interpretation.id}`}
                 onClick={() => onSelect(interpretation.id)}
               >
                 <span className="interpretation-card__top">
-                  <span className="interpretation-id">{interpretation.id}</span>
+                  <span className="id-dot" aria-hidden="true" />
                   <span className="interpretation-name">{label?.name ?? `Interpretation ${interpretation.id}`}</span>
-                  {selected ? <span className="selected-flag"><span aria-hidden="true">✓</span> Selected</span> : null}
+                  {selected ? (
+                    <span className="selected-flag"><Icon name="check" size={14} /> Selected</span>
+                  ) : null}
                 </span>
 
                 <span className="interpretation-rule">
@@ -61,13 +63,9 @@ export function InterpretationCards({
                 {decisions.length ? (
                   <span className="decision-list">
                     {decisions.map(([ambiguityId, optionId]) => (
-                      <span
-                        key={ambiguityId}
-                        className="decision-chip"
-                        title={presentation?.ambiguityPrompts[ambiguityId]}
-                      >
-                        <span className="decision-chip__key">{presentation?.ambiguityLabels[ambiguityId] ?? ambiguityId}</span>
-                        <span className="decision-chip__value">
+                      <span key={ambiguityId} className="decision" title={presentation?.ambiguityPrompts[ambiguityId]}>
+                        <span className="decision__key">{presentation?.ambiguityLabels[ambiguityId] ?? ambiguityId}</span>
+                        <span className="decision__value">
                           {presentation?.optionLabels[`${ambiguityId}.${optionId}`] ?? optionId}
                         </span>
                       </span>
@@ -75,13 +73,12 @@ export function InterpretationCards({
                   </span>
                 ) : null}
 
-                <span className="interpretation-card__footer">
-                  <span className="class-chip">
-                    {classInfo ? `Class ${classInfo.index + 1}` : 'No class'}
-                    {classSize > 1 ? <span className="class-chip__equivalent"> · ≡ {classSize} equivalent</span> : null}
+                {equivalents.length ? (
+                  <span className="interpretation-card__note">
+                    Same results as {equivalents.map(nameFor).join(', ')} in this scope
                   </span>
-                  <span>{viable ? 'Inspect trace →' : 'Eliminated by clarification'}</span>
-                </span>
+                ) : null}
+                {!viable ? <span className="interpretation-card__note">Eliminated by clarification</span> : null}
               </button>
             );
           })}

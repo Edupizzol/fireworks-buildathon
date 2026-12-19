@@ -1,3 +1,4 @@
+import { Icon } from './Icon.tsx';
 import type { Specification } from '../exploration/csl.ts';
 import type { ExamplePresentation } from '../prototype/types.ts';
 import { evidenceIndexMap } from '../prototype/source.ts';
@@ -18,10 +19,7 @@ export function EvidencePanel({
   return (
     <section className="panel" aria-labelledby="evidence-heading">
       <div className="panel-heading">
-        <div>
-          <p className="panel-kicker">Source grounding</p>
-          <h2 id="evidence-heading">Source evidence</h2>
-        </div>
+        <h2 id="evidence-heading">Source evidence</h2>
         <span className="panel-meta">{specification.source_evidence.length} span{specification.source_evidence.length === 1 ? '' : 's'}</span>
       </div>
 
@@ -59,7 +57,7 @@ export function EvidencePanel({
                   <div className="evidence-links">
                     {linkedAmbiguities.map(ambiguity => (
                       <div key={ambiguity.id} className="evidence-ambiguity">
-                        <span className="ambiguity-symbol" aria-hidden="true">◆</span>
+                        <Icon name="split" size={14} />
                         <strong>{presentation?.ambiguityLabels[ambiguity.id] ?? ambiguity.id}</strong>
                         <span className="evidence-ambiguity__resolutions">
                           {specification.interpretations.map(interpretation => {

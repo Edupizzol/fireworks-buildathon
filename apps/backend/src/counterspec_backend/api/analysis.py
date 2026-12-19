@@ -4,7 +4,7 @@ import asyncio
 import json
 from typing import Annotated
 
-from counterspec_contracts import ContractValidationError, strict_json_loads
+from counterspec_contracts import ContractValidationError, ErrorCode, strict_json_loads
 from counterspec_contracts.errors import issue_from_pydantic
 from fastapi import APIRouter, Depends, FastAPI, Header, Request
 from fastapi.exceptions import RequestValidationError
@@ -12,6 +12,7 @@ from fastapi.responses import Response
 from fastapi.routing import APIRoute
 from starlette.requests import ClientDisconnect
 
+from .. import engine, impact
 from ..analysis import service
 from ..analysis.adapters import Adapters, AnalysisFailure, Deadline
 from ..export.archive import acceptance_zip
@@ -159,6 +160,27 @@ def evaluate(body: m.EvaluateRequest, analysis: UseAnalysis) -> m.EvaluateRespon
     return m.EvaluateResponse(
         mode=analysis.adapters.mode, limitations=validated.limitations, domains=dict(spec.domains),
         evaluation=m.Evaluation.from_run(analysis.evaluate(spec, body.interpretation_id, body.inputs)),
+    )
+
+
+@router.post("/simulate", response_model_exclude_none=True)
+def simulate(body: m.SimulateRequest, analysis: UseAnalysis) -> m.SimulateResponse:
+    # CS-04 checks the full submission. Keep caller IDs rather than the normalized
+    # graph's IDs so hand-authored specs and structurally identical candidates work.
+    validated = analysis.validate(body.specification)
+    spec = body.specification
+    ids = (body.interpretation_ids[0], body.interpretation_ids[1])
+    for item in ids:
+        service.candidate(spec, item)
+    try:
+        report = impact.simulate(spec, ids, seed=body.seed, sample_count=body.sample_count,
+                                 check_budget=analysis.deadline.require_time)
+    except engine.EvaluationError as exc:
+        code = "unsafe_evaluation" if exc.issue.code is ErrorCode.OUT_OF_SAFE_INTEGER_RANGE else "invalid_specification"
+        raise AnalysisFailure(code, "Sampled evaluation failed; no summary was produced", issues=(exc.issue,)) from exc
+    return m.SimulateResponse(
+        mode=analysis.adapters.mode, simulation=report,
+        limitations=(*validated.limitations, "Synthetic sample only; not a Z3 proof or a business forecast."),
     )
 
 

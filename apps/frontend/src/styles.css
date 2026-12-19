@@ -2686,3 +2686,8 @@ button.evidence-quotes__button:hover,
     grid-column: 1;
   }
 }
+
+.impact { overflow-wrap: anywhere; }
+.impact .typed-field { max-width: 100%; }
+.impact form { align-items: end; }
+.impact meter { width: min(100%, 24rem); }

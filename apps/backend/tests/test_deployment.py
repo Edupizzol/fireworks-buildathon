@@ -41,6 +41,7 @@ def test_compiled_frontend_is_served_same_origin_with_spa_fallback(monkeypatch, 
             fixture_demo = await client.get("/?view=fixtures")
             health = await client.get("/health")
             api_get = await client.get("/analyze")
+            assert (await client.get("/simulate")).status_code == 404
             api_post = await client.post("/analyze", json={"text": "A requirement."})
             missing_asset = await client.get("/assets/missing.js")
         return root, asset, refresh, fixture_demo, health, api_get, api_post, missing_asset

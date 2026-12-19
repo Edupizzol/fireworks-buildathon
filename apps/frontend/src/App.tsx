@@ -17,6 +17,7 @@ import { presets } from './exploration/presets.ts';
 import type { ExplorationState } from './exploration/state.ts';
 import { useExploration } from './exploration/useExploration.ts';
 import { useBackendHealth } from './health.ts';
+import { ImpactPanel } from './impact/ImpactPanel.tsx';
 import { toComparisonView } from './prototype/comparison.ts';
 import { witnessChoices, type WitnessVersion } from './prototype/divergence.ts';
 
@@ -111,6 +112,7 @@ function AnalysisDetails({ result, state, actions }: {
       {result.limitations.length ? <ul>{result.limitations.map((note, i) => <li key={i}>{note}</li>)}</ul> : null}
       <InterpretationCards specification={spec} selectedId={state.selectedId} onSelect={actions.selectCandidate}
         comparison={comparison} viableIds={viableIds} />
+      {spec.interpretations.length >= 2 ? <ImpactPanel specification={spec} onLoad={actions.loadInputs} /> : null}
       <ClarificationPanel result={result} state={state} actions={actions} />
       <section className="section" aria-labelledby="evaluate-title">
         <div className="section-heading"><h2 id="evaluate-title">Try concrete inputs</h2></div>

@@ -407,7 +407,7 @@ No CSL JSON Schema or HTTP contract changes.
 
 ## 15. Stateless analysis HTTP API (CS-09 infrastructure)
 
-The default app exposes all six POST routes, with production validation, clarification and export; live extraction requires provider configuration. Use `/openapi.json` for full Pydantic v2 schemas. Send UTF-8 `application/json` (or `application/*+json`); all request objects are closed to extra fields. `specification` is the CSL v1 **object** from §2, not an escaped JSON string or a server-side ID. Except for `/analyze`, every route takes it verbatim and requires semantic validation again. Do not send prior proofs, witnesses, classes, resolution flags, or export artifacts back to the API. None of these authenticate a decision, even with a matching `scope_id`.
+The default app exposes the following POST routes, with production validation, clarification and export; live extraction requires provider configuration. Use `/openapi.json` for full Pydantic v2 schemas. Send UTF-8 `application/json` (or `application/*+json`); all request objects are closed to extra fields. `specification` is the CSL v1 **object** from §2, not an escaped JSON string or a server-side ID. Except for `/analyze`, every route takes it verbatim and requires semantic validation again. Do not send prior proofs, witnesses, classes, resolution flags, or export artifacts back to the API. None of these authenticate a decision, even with a matching `scope_id`.
 
 | POST route | Request fields | HTTP 200 fields (in addition to `mode`, `limitations`) |
 | --- | --- | --- |
@@ -415,10 +415,19 @@ The default app exposes all six POST routes, with production validation, clarifi
 | `/interpretations/inspect` | `specification`, `interpretation_id` | `interpretation` (including decisions and result ASTs), `source`, `source_evidence`, `ambiguities`, `definitions`, `inputs`, `domains`, `outputs`, `observables` |
 | `/compare` | `specification`, `interpretation_ids` (optional array of two distinct IDs; omitted or null compares all pairs), `minimize` (optional, default `false`) | `comparison` |
 | `/evaluate` | `specification`, `interpretation_id`, `inputs` (complete assignment) | `domains`, `evaluation`, including **all** outputs and trace; never invokes extraction or Z3 |
+| `/simulate` | `specification`, `interpretation_ids` (two submitted IDs in A/B order), `seed` (optional), `sample_count` (optional) | `simulation` (synthetic sampling only; see below) |
 | `/clarify` | `specification`, `answers` (optional, defaults to `[]`) | `clarification`, `comparison` (recomputed before calling CS-10) |
 | `/export` | `specification`, `interpretation_id` (explicitly confirmed candidate), `answers` (optional, defaults to `[]`) | `specification` restricted to the confirmed candidate, `interpretation_id`, `bundle` |
 
 `mode` is `live` or `fixture`, chosen by server wiring, never by a JSON field. `limitations` carries adapter notices such as fixture use or candidate truncation. Optional null fields are omitted in responses. Source, IDs, bounds and traces use the shared CSL types; `inputs` and golden cases use exact integers/ticks or booleans. Each evaluation contains `interpretation_id`, `outputs` (`kind`, `value`, optional `unit`/`scale`), `observables`, and `trace` (`path`, `op`, `result`, and branch/short-circuit/reference/cache metadata as applicable).
+
+### Synthetic impact (CS-15)
+
+`POST /simulate` uses the submitted candidate IDs after CS-01/CS-04 validation, including repeated IDs for self-comparison. It uses no extraction, solver, clarification, or export. `seed` is an integer in `0..4294967295` (default `42`); `sample_count` is an integer in `1..1000` (default `1000`). The distribution ID `independent_uniform_with_replacement_v1` means an independent uniform integer/tick per inclusive numerical domain and a fair draw for each Boolean, in sorted input name order, with replacement. This uses Python 3.12 `random.Random(seed)` (`randint` for numbers, `getrandbits(1)` for Booleans). CSL v1 has no cross-input predicates; textual assumptions are not executable filters.
+
+`simulation` echoes `interpretation_ids`, `seed`, `sample_count`, and `distribution`. A row contributes once to `disagreement_count` if any observable differs. `disagreement_frequency` is that count divided by `sample_count`, as a reduced rational string (or integer string). `observables` maps output names to summaries with `kind` and `disagreements`. Numeric summaries include `unit`, `signed_total` (B − A), `signed_mean` (exact rational over **all** draws), and `largest_absolute_deviation`. These are strings in declared units, not raw ticks or JSON floats; totals and deviations can exceed the CSL safe-integer range. Boolean summaries include `false_to_true` and `true_to_false` (A → B). `examples` contains up to five first distinct disagreeing assignments, each with its 1-based `sample` index, `inputs`, typed observable `outputs` in A/B order, and `differing_observables`. Repeated draws still count in the metrics.
+
+An invalid domain is a validation error. If either CS-03 evaluation fails, even on a non-observable output, no partial report is returned; sampled overflow is HTTP 422 `unsafe_evaluation`. Request deadline exhaustion is HTTP 504. Zero observed disagreements do not establish equivalence or domain-wide numerical safety. See the [reference runs and limits](../engineering/EVALUATION.md#cs-15-synthetic-impact).
 
 ### Comparison report
 

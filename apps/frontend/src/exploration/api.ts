@@ -1,3 +1,4 @@
+import type { Simulation } from '../impact/types.ts';
 import { backendUrl } from '../config.ts';
 import type { InputValues, Interpretation, Provenance, Specification, Value } from './csl.ts';
 
@@ -73,6 +74,8 @@ type Routes = {
     Pick<Specification, 'source' | 'source_evidence' | 'ambiguities' | 'definitions' | 'inputs' | 'domains' | 'outputs' | 'observables'>];
   '/compare': [SpecRequest & { interpretation_ids?: PairIds | null; minimize?: boolean }, CompareResponse];
   '/evaluate': [CandidateRequest & { inputs: InputValues }, EvaluateResponse];
+  '/simulate': [SpecRequest & { interpretation_ids: PairIds; seed: number; sample_count?: number },
+    Result & Readonly<{ simulation: Simulation }>];
   '/clarify': [ClarifyRequest, ClarifyResponse];
   '/export': [CandidateRequest & ClarifyRequest, Result & Readonly<{
     specification: Specification;
@@ -89,6 +92,7 @@ export type AnalysisClient = {
   inspect: Endpoint<'/interpretations/inspect'>;
   compare: Endpoint<'/compare'>;
   evaluate: Endpoint<'/evaluate'>;
+  simulate: Endpoint<'/simulate'>;
   clarify: Endpoint<'/clarify'>;
   export: Endpoint<'/export'>;
   downloadExport: (body: CandidateRequest & ClarifyRequest, signal?: AbortSignal) => Promise<Blob>;
@@ -189,6 +193,7 @@ export function createAnalysisClient({
     inspect: endpoint('/interpretations/inspect', ['interpretation', 'source', 'source_evidence', 'ambiguities', 'definitions', 'inputs', 'domains', 'outputs', 'observables']),
     compare: endpoint('/compare', ['comparison']),
     evaluate: endpoint('/evaluate', ['domains', 'evaluation']),
+    simulate: endpoint('/simulate', ['simulation']),
     clarify: endpoint('/clarify', ['clarification', 'comparison']),
     export: endpoint('/export', ['specification', 'interpretation_id', 'bundle']),
     async downloadExport(body, signal) {

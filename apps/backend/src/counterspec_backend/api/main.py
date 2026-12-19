@@ -6,6 +6,11 @@ from typing import Literal
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from ..analysis.adapters import Adapters
+from ..analysis.service import DEFAULT_TIMEOUT_MS
+from ..extraction import DEFAULT_ANALYZE_TIMEOUT_MS, LiveExtractor
+from ..extraction.provider import provider_from_env
+from ..interpretations import CSLSemanticValidator
 from .analysis import install_analysis
 
 DEFAULT_ORIGINS = "http://127.0.0.1:5173,http://localhost:5173"
@@ -23,5 +28,12 @@ def create_app() -> FastAPI:
     async def health() -> dict[str, Literal["ok"]]:
         return {"status": "ok"}
 
+    validator = CSLSemanticValidator()
+    provider = provider_from_env(os.environ)
+    app.state.adapters = Adapters(
+        extractor=LiveExtractor(provider, validator) if provider is not None else None,
+        semantic_validator=validator,
+    )
+    app.state.analyze_timeout_ms = DEFAULT_ANALYZE_TIMEOUT_MS if provider is not None else DEFAULT_TIMEOUT_MS
     install_analysis(app)
     return app

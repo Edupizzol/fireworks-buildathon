@@ -1,0 +1,107 @@
+"""Server-side structured inference; the provider never receives tools or executes CSL."""
+
+import asyncio
+import json
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from typing import Protocol
+
+import httpx
+
+from ..analysis.adapters import AnalysisFailure
+from ..analysis.service import MAX_PAYLOAD_BYTES
+
+DEFAULT_BASE_URL = "https://api.fireworks.ai/inference/v1"
+
+
+class StructuredProvider(Protocol):
+    def complete(self, *, system: str, user: str, schema: dict, timeout_ms: int) -> str:
+        """Return raw model text within the supplied wall-clock budget, without retries."""
+        ...
+
+
+class InvalidCompletion(Exception):
+    """Inference completed, but the model did not return a complete text document."""
+
+
+def _failure() -> AnalysisFailure:
+    return AnalysisFailure("dependency_failure", "Inference provider request failed", dependency="extraction")
+
+
+@dataclass(frozen=True, slots=True)
+class ChatCompletionsProvider:
+    model: str
+    api_key: str = field(repr=False)
+    base_url: str = DEFAULT_BASE_URL
+    transport: httpx.AsyncBaseTransport | None = field(default=None, repr=False)
+
+    def complete(self, *, system: str, user: str, schema: dict, timeout_ms: int) -> str:
+        # Called synchronously on a CS-09 worker thread. Close rather than join
+        # the event loop's DNS executor, so stalled DNS cannot extend the call.
+        loop = asyncio.new_event_loop()
+        try:
+            return loop.run_until_complete(self._complete(system, user, schema, timeout_ms))
+        except (TimeoutError, httpx.TimeoutException):
+            raise TimeoutError("Inference timed out") from None
+        except (httpx.HTTPError, ValueError, RecursionError):
+            raise _failure() from None
+        finally:
+            loop.close()
+
+    async def _complete(self, system: str, user: str, schema: dict, timeout_ms: int) -> str:
+        seconds = timeout_ms / 1000
+        system += "\nTrusted output JSON Schema: " + json.dumps(schema, separators=(",", ":"))
+        async with asyncio.timeout(seconds):
+            async with httpx.AsyncClient(
+                timeout=seconds, follow_redirects=False, trust_env=False, transport=self.transport,
+            ) as client:
+                async with client.stream(
+                    "POST", self.base_url.rstrip("/") + "/chat/completions",
+                    headers={"Authorization": f"Bearer {self.api_key}", "Accept-Encoding": "identity"},
+                    json={
+                        "model": self.model, "temperature": 0, "max_tokens": 8192,
+                        "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+                        "response_format": {"type": "json_schema", "json_schema": {
+                            "name": "csl_v1_extraction", "schema": schema,
+                        }},
+                    },
+                ) as response:
+                    if response.status_code in {408, 504}:
+                        raise TimeoutError("Inference timed out")
+                    response.raise_for_status()
+                    raw = bytearray()
+                    async for chunk in response.aiter_bytes():
+                        if len(raw) + len(chunk) > MAX_PAYLOAD_BYTES:
+                            raise _failure()
+                        raw.extend(chunk)
+            # Provider metadata can contain floats (e.g. latency); only model
+            # content goes through the strict CSL decoder.
+            envelope = json.loads(raw)
+            try:
+                choice, = envelope["choices"]
+                message = choice["message"]
+                content = message["content"]
+                finish = choice["finish_reason"]
+            except (KeyError, TypeError, ValueError):
+                raise _failure() from None
+            if finish != "stop" or not isinstance(content, str) or not content or any(
+                message.get(key) for key in ("tool_calls", "function_call", "refusal")
+            ):
+                raise InvalidCompletion
+            return content
+
+
+def provider_from_env(env: Mapping[str, str]) -> ChatCompletionsProvider | None:
+    key = env.get("COUNTERSPEC_INFERENCE_API_KEY", "").strip()
+    model = env.get("COUNTERSPEC_INFERENCE_MODEL", "").strip()
+    if not key or not model:
+        return None
+    base_url = env.get("COUNTERSPEC_INFERENCE_BASE_URL", DEFAULT_BASE_URL).strip()
+    try:
+        url = httpx.URL(base_url)
+    except (httpx.InvalidURL, ValueError):
+        raise ValueError("COUNTERSPEC_INFERENCE_BASE_URL must be an HTTPS base URL") from None
+    # Do not send credentials over plaintext, embed them in URLs, or follow redirects.
+    if url.scheme != "https" or not url.host or url.userinfo or url.query or url.fragment:
+        raise ValueError("COUNTERSPEC_INFERENCE_BASE_URL must be an HTTPS base URL")
+    return ChatCompletionsProvider(model, key, str(url))

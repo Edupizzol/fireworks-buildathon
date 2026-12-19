@@ -160,7 +160,7 @@ def clarify(body: m.ClarifyRequest, analysis: UseAnalysis) -> m.ClarifyResponse:
     if analysis.adapters.clarifier is None:
         raise service.unavailable("clarification")
     validated = analysis.validate(body.specification)
-    comparisons = analysis.compare(validated.specification)
+    comparisons = analysis.compare(validated.specification, reserve_ms=service.CLARIFICATION_RESERVE_MS)
     state = analysis.clarify(comparisons, tuple(body.answers))
     return m.ClarifyResponse(
         mode=analysis.adapters.mode, limitations=validated.limitations, clarification=state,

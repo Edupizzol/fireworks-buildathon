@@ -115,7 +115,6 @@ def test_optional_minimization_and_fallback(monkeypatch):
 
 @pytest.mark.parametrize(("path", "payload", "dependency"), [
     ("/analyze", {"text": EDUCATION.source}, "extraction"),
-    ("/clarify", bundle(), "clarification"),
     ("/export", bundle(interpretation_id="A"), "export"),
 ])
 def test_unconfigured_production_dependencies_are_unavailable(path, payload, dependency, monkeypatch):
@@ -402,3 +401,96 @@ def test_semantic_adapter_remaps_provenance_and_round_trips_stable_ids():
                                    'interpretation_id': stable_id, 'inputs': {'grade': 699}}, deps=deps)
     assert evaluated.status_code == 200, evaluated.text
     assert evaluated.json()['evaluation']['outputs']['passed']['value'] is True
+
+
+def test_production_checkout_clarification_witness_history_and_exact_undo():
+    spec = DOCUMENTS["checkout_discount_shipping"]
+    answers = []
+    prior = []
+    selected = {}
+    for ambiguity in ("shipping_timing", "stacking"):
+        response = post("/clarify", bundle(spec, answers=answers))
+        assert response.status_code == 200, response.text
+        data = response.json()
+        assert data["mode"] == "live"
+        state = data["clarification"]
+        prior.append(state)
+        assert state["status"] == "QUESTION"
+        question = state["question"]
+        assert question["ambiguity_id"] == ambiguity
+        pair = next(p for p in data["comparison"]["pairs"]
+                    if set(p["interpretation_ids"]) == set(question["witness_pair"]))
+        assert pair["status"] == "DIVERGENT"
+        witness = pair["counterexample"]
+        runs = witness["evaluations"]
+        assert "total" in witness["differing_observables"]
+        assert runs[0]["outputs"]["total"] != runs[1]["outputs"]["total"]
+        option = question["options"][0]
+        selected[ambiguity] = option
+        answers.append({"ambiguity_id": ambiguity, "option_id": option})
+
+    data = post("/clarify", bundle(spec, answers=answers)).json()
+    state = data["clarification"]
+    assert state["status"] == "RESOLVED" and len(state["viable_ids"]) == 1
+    for i, decision in enumerate(state["history"]):
+        expected_remaining = (*prior, state)[i + 1]["viable_ids"]
+        assert decision["answer"] == answers[i] and decision["rationale"]
+        assert decision["remaining_ids"] == expected_remaining
+        assert decision["eliminated_ids"] == sorted(set(prior[i]["viable_ids"]) - set(expected_remaining))
+    normalized = service.Analysis(create_app().state.adapters, adapters.Deadline.start(2000)).validate(spec).specification
+    chosen, = [item for item in normalized.interpretations if item.id in state["viable_ids"]]
+    assert chosen.decisions == selected
+    for length in (1, 0):
+        undo = post("/clarify", bundle(spec, answers=answers[:length])).json()["clarification"]
+        assert undo == prior[length]
+
+
+@pytest.mark.parametrize(("spec", "expected"), [(EXPLICIT, 1), (DISPLAYED, 2)])
+def test_production_clarification_resolves_behavior_without_choosing_intent(spec, expected):
+    response = post("/clarify", bundle(spec))
+    assert response.status_code == 200, response.text
+    state = response.json()["clarification"]
+    assert state["status"] == "RESOLVED" and len(state["viable_ids"]) == expected
+    assert not state["history"] and "question" not in state
+
+
+def test_clarification_propagates_semantic_missing_facts(monkeypatch):
+    from counterspec_backend.interpretations import build_interpretation_graph
+
+    class MissingFacts:
+        def validate(self, spec, *, provenance, deadline):
+            return build_interpretation_graph(spec.model_dump(mode="json"), deadline=deadline,
+                                              missing_facts=("What is the passing grade?",))
+
+    monkeypatch.setattr(solver, "compare_pair", lambda *a, **k: pytest.fail("must not compare missing facts"))
+    deps = replace(create_app().state.adapters, semantic_validator=MissingFacts())
+    response = post("/clarify", bundle(), deps=deps)
+    assert response.status_code == 422
+    assert response.json()["error"] == "missing_facts"
+    assert response.json()["missing_facts"] == ["What is the passing grade?"]
+
+
+def test_clarification_reports_unknown_after_comparison_budget_exhaustion(monkeypatch):
+    clock = 0
+    monkeypatch.setattr(adapters, "monotonic_ns", lambda: clock * 1_000_000)
+    compare = solver.compare_pair
+    budgets = []
+
+    def exhaust(*args, timeout_ms):
+        nonlocal clock
+        budgets.append(timeout_ms)
+        result = compare(*args)
+        clock += timeout_ms
+        return replace(result, status=solver.Status.UNKNOWN, reason="budget exhausted",
+                       timed_out=True, counterexample=None)
+
+    monkeypatch.setattr(solver, "compare_pair", exhaust)
+    response = post("/clarify", bundle(DOCUMENTS["checkout_discount_shipping"]))
+    assert response.status_code == 200, response.text
+    assert budgets == [service.DEFAULT_TIMEOUT_MS - service.CLARIFICATION_RESERVE_MS]
+    data = response.json()
+    assert data["clarification"]["status"] == "INCONCLUSIVE"
+    assert len(data["clarification"]["viable_ids"]) == 4
+    assert len(data["comparison"]["unresolved_pairs"]) == 6
+    assert all(pair["status"] == "UNKNOWN" and pair["timed_out"] and "counterexample" not in pair
+               for pair in data["comparison"]["pairs"])

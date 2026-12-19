@@ -429,6 +429,28 @@ Pair statuses: `DIVERGENT`, `EQUIVALENT_WITHIN_DOMAIN`, `UNKNOWN` (with `timed_o
 ### Clarification and export
 
 An answer is `{ "ambiguity_id": "…", "option_id": "…" }`. Send the entire ordered history of proposed answers; undo drops the last entry and resubmits. CS-10 must replay history against server-computed evidence. `clarification` contains `status` (`QUESTION`, `RESOLVED`, `INCONCLUSIVE`), `viable_ids`, `history` (validated answer, `eliminated_ids`, `remaining_ids`, `rationale` per decision), `limitations`, and, for `QUESTION`, `question` (`ambiguity_id`, `prompt`, `options`, optional `witness_pair` referencing a freshly verified pair). No question is generated in the HTTP layer.
+The production CS-10 adapter ranks CSL ambiguity branches by mutual information
+between the answer and the viable CS-29 proof class. Each live class has equal
+prior weight, split evenly among its distinct available option IDs for that
+question, regardless of candidate count. Only questions with positive gain that
+distinguish at least one verified-divergent class pair are eligible. Scores are
+compared to 12 decimal places, ties use ascending ambiguity ID, and options are
+sorted by ID. When there is a verified pair of viable candidates with different
+answers, `witness_pair` links to its concrete inputs, differing observables and
+both outputs in `comparison`; an inherited class proof may support a question
+without a directly linkable pair.
+
+Replay applies only explicit choices to matching candidate decisions; repeated,
+unavailable and non-narrowing answers are rejected. It does not require the same
+ranking on subsequent requests, so a changed solver budget cannot rewrite an
+accepted decision or change the set restored by undo. `RESOLVED` means one viable
+proof class (possibly a singleton), not inferred intent or an extra safety proof.
+Unresolved comparisons never merge or eliminate candidates; scores may be
+provisional and no supported question means `INCONCLUSIVE`. Missing specification
+facts use the existing structured `missing_facts` error at the extraction or
+semantic boundary; CSL branch questions do not invent values for missing facts.
+Clarification reserves some of the shared request budget for replay and reporting
+when comparisons run out of time.
 
 Export requires the chosen candidate to remain viable. Without answers, the full set is viable. With answers it requires a `RESOLVED` replay from CS-10. If multiple candidates remain, export requires a single proven class over **all** declared outputs, not just a display subset. `bundle` contains `summary`, `signature`, `precision_notes`, `cases` (`id`, `inputs`, `expected`), and `pytest_source`. The API replays every expected output through CS-03 and never executes the returned pytest source. CS-12 must use fixed safe templates. Until CS-12 is configured there is no successful production test export.
 

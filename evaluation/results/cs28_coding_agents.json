@@ -1,0 +1,66 @@
+{
+  "benchmark": "cs28_coding_agents",
+  "comparisons": [
+    {
+      "left": "agent_chandrasekhar",
+      "right": "agent_gibbs",
+      "status": "EQUIVALENT_WITHIN_DOMAIN",
+      "witness": null
+    },
+    {
+      "left": "agent_chandrasekhar",
+      "right": "alternative_cap_then_discount",
+      "status": "DIVERGENT",
+      "witness": {
+        "inputs": {
+          "amount": 52
+        },
+        "left_total": 47,
+        "right_total": 45,
+        "witness_valid": true
+      }
+    }
+  ],
+  "conclusion": "Both independent fresh sessions chose discount-then-cap and half-up rounding. Their manually reviewed CSL implementations are equivalent within the 0..100 USD_cent probe domain. The alternative cap-then-discount reading diverges at the solver witness amount=52 USD_cent (47 vs 45 USD_cent; at 60 it is 50 vs 45). Agreement is the observed result; no divergence between the two agent implementations was observed.",
+  "domain": {
+    "input": "amount",
+    "max": 100,
+    "min": 0,
+    "output": "total",
+    "unit": "USD_cent"
+  },
+  "ordinary_examples": [
+    {
+      "agent_chandrasekhar": 18,
+      "agent_gibbs": 18,
+      "alternative_cap_then_discount": 18,
+      "amount": 20,
+      "expected": 18
+    },
+    {
+      "agent_chandrasekhar": 45,
+      "agent_gibbs": 45,
+      "alternative_cap_then_discount": 45,
+      "amount": 50,
+      "expected": 45
+    }
+  ],
+  "prompt": "A service bill `amount` is an integer from 0 to 100 USD_cent inclusive. A cap of 50 USD_cent applies to the bill, and a 10% discount applies to the bill. The policy does not say whether the discount applies before or after the cap. Return the total fee in USD_cent.",
+  "schema_version": 1,
+  "sessions": [
+    {
+      "model": "fresh sub-agent session (inherited model)",
+      "reviewed": true,
+      "reviewed_choice": "discount_then_cap",
+      "reviewed_rounding": "HALF_UP",
+      "session": "agent_chandrasekhar"
+    },
+    {
+      "model": "fresh sub-agent session (inherited model)",
+      "reviewed": true,
+      "reviewed_choice": "discount_then_cap",
+      "reviewed_rounding": "HALF_UP",
+      "session": "agent_gibbs"
+    }
+  ]
+}

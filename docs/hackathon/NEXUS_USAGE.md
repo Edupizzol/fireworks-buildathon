@@ -37,8 +37,8 @@ Each builder must capture their own registered Nexus account's `Analytics → Us
 
 - **Contributor:** `HeitorM50`
 - **Development Task:** CS-20 (#20) — research the official Fireworks Ultra-fast Buildathon rules, submission guide, and judging rubrics and add a repository-local rules skill linked from `AGENTS.md` (PR #57; commit `e8006d2`).
-- **Coding Agent Used:** Codex CLI (AI coding assistant) with Nexus Auto routing.
-- **Nexus Configuration:** Provider: Fireworks; Routing: Nexus Auto; Session label: `Avalie projeto, issues, regulamento`. Verified model: `gpt-6-sol` (50 requests). The telemetry records request counts by model and does not establish specific responsibilities for individual turns.
+- **Coding Agent Used:** Codex CLI (AI coding assistant) using the Fireworks Nexus provider.
+- **Nexus Configuration:** Provider: Fireworks; Model option: `gpt-6-sol` (50 requests); Session label: `Avalie projeto, issues, regulamento`. The telemetry records request counts by model and does not establish specific responsibilities for individual turns.
 - **Relevant Issues or Commits:** CS-20 (#20); PR #57; commit `e8006d2`.
 - **Measured Improvements:** Verified session telemetry from the contributor's Nexus CLI snapshot on 2026-12-19: 50 total requests; 128,838 input tokens; 22,836 output tokens; 3,935,943 cached tokens read. Estimated session cost: $1.2732 (telemetry estimate only; not an actual charge or invoice). No causal productivity improvement was measured.
 - **Limitations:** Telemetry corresponds to the session snapshot associated with commit `e8006d2` and PR #57. Private dashboard captures, credentials, account identifiers, and billing details remain outside the repository. Official event pages can change and must be rechecked before final submission.

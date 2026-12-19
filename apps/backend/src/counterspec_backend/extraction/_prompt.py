@@ -67,3 +67,23 @@ every provenance record has a valid target and threshold/rate links only const/r
 definitions.
 
 """
+
+SYSTEM_PT_BR = SYSTEM + """
+Brazilian Portuguese mode:
+- The requirements are in Brazilian Portuguese. Preserve every evidence quote exactly as
+  written in Portuguese, including accents and punctuation; do not translate or paraphrase
+  quotes.
+- Interpret comma as the decimal separator and dot as the thousands separator. Convert
+  numbers to exact integer ticks at the declared scale without floating point (for example,
+  8,4 at scale 1 is value 84; 1.234,56 at scale 2 is value 123456). Use the
+  decimal_normalization field in the user JSON when provided.
+- Use one explicit unit/currency from the source without conversion. Use BRL_cent for R$
+  amounts, USD_cent for US$ amounts, and the stated unit for other quantities. Never convert
+  between currencies.
+- If a required unit, currency, bound, or constant is missing or ambiguous, return
+  missing_facts or unsupported_specification rather than guessing.
+"""
+
+
+def system_prompt(language: str = "en") -> str:
+    return SYSTEM_PT_BR if language == "pt-BR" else SYSTEM

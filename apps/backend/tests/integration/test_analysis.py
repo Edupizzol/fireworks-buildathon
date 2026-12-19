@@ -201,7 +201,7 @@ def test_mutated_spec_cannot_bypass_fixture_allowlist_or_live_semantics(monkeypa
 
 def test_missing_facts_and_extraction_timeout():
     class Missing:
-        def extract(self, text, *, deadline):
+        def extract(self, text, *, deadline, language="en"):
             assert deadline.remaining_ms() > 0
             if text == "missing rate":
                 raise adapters.AnalysisFailure("missing_facts", "Required fact missing", missing_facts=("rate",))
@@ -214,7 +214,7 @@ def test_missing_facts_and_extraction_timeout():
 
 def test_adapter_output_gets_raw_validation_and_exact_source_check():
     class BadExtractor:
-        def extract(self, text, *, deadline):
+        def extract(self, text, *, deadline, language="en"):
             if text == "mismatch":
                 return adapters.Extraction(EDUCATION.to_json())
             return adapters.Extraction('{"csl_version":"csl/1","csl_version":"csl/1"}')
@@ -382,7 +382,7 @@ def test_semantic_adapter_remaps_provenance_and_round_trips_stable_ids():
     from counterspec_backend.interpretations import CSLSemanticValidator
 
     class FixedExtractor:
-        def extract(self, text, *, deadline):
+        def extract(self, text, *, deadline, language="en"):
             deadline.require_time()
             return adapters.Extraction(EDUCATION.to_json(), provenance_json='''{
                 "csl_version": "csl/1", "records": [{"id": "cutoff_link", "kind": "threshold",

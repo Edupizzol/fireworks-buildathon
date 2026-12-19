@@ -69,7 +69,7 @@ export type AnalyzeResponse = CompareResponse & Readonly<{ specification: Specif
 export type EvaluateResponse = Result & Readonly<{ domains: Specification['domains']; evaluation: Evaluation }>;
 export type ClarifyResponse = CompareResponse & Readonly<{ clarification: Clarification }>;
 type Routes = {
-  '/analyze': [{ text: string; minimize?: boolean }, AnalyzeResponse];
+  '/analyze': [{ text: string; minimize?: boolean; language?: 'en' | 'pt-BR' }, AnalyzeResponse];
   '/interpretations/inspect': [CandidateRequest, Result & Readonly<{ interpretation: Interpretation }> &
     Pick<Specification, 'source' | 'source_evidence' | 'ambiguities' | 'definitions' | 'inputs' | 'domains' | 'outputs' | 'observables'>];
   '/compare': [SpecRequest & { interpretation_ids?: PairIds | null; minimize?: boolean }, CompareResponse];

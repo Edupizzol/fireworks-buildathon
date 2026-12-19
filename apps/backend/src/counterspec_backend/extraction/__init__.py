@@ -14,8 +14,9 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from ..analysis.adapters import AnalysisFailure, Deadline, Extraction
 from ..analysis.service import MAX_PAYLOAD_BYTES
 from ..interpretations import CSLSemanticValidator, apply_semantic_transformations
-from ._prompt import AMBIGUITY_LABELS, SYSTEM
+from ._prompt import AMBIGUITY_LABELS, SYSTEM, SYSTEM_PT_BR
 from .provider import InvalidCompletion, StructuredProvider
+from .pt_br import inspect_pt_br_source, numeric_normalizations
 
 DEFAULT_ATTEMPT_TIMEOUT_MS = 20_000
 DEFAULT_ANALYZE_TIMEOUT_MS = 45_000
@@ -340,12 +341,25 @@ class LiveExtractor:
     validator: CSLSemanticValidator
     attempt_timeout_ms: int = DEFAULT_ATTEMPT_TIMEOUT_MS
 
-    def extract(self, text: str, *, deadline: Deadline) -> Extraction:
-        user = json.dumps({"requirements": text}, ensure_ascii=True)
+    def extract(self, text: str, *, deadline: Deadline, language: str = "en") -> Extraction:
+        if language not in {"en", "pt-BR"}:
+            raise AnalysisFailure("invalid_request", "Unsupported requirement language")
+        if language == "pt-BR":
+            inspection = inspect_pt_br_source(text)
+            user_payload = {
+                "requirements": text,
+                "language": "pt-BR",
+                "decimal_normalization": list(numeric_normalizations(inspection)),
+            }
+            system = SYSTEM_PT_BR
+        else:
+            user_payload = {"requirements": text}
+            system = SYSTEM
+        user = json.dumps(user_payload, ensure_ascii=True)
         repair = ""
         for _ in range(MAX_PROVIDER_ATTEMPTS):
             try:
-                raw = self.provider.complete(system=SYSTEM + repair, user=user, schema=_response_schema(),
+                raw = self.provider.complete(system=system + repair, user=user, schema=_response_schema(),
                                              timeout_ms=min(self.attempt_timeout_ms, deadline.require_time()))
                 deadline.require_time()
                 checked = _validate(raw, text, self.validator, deadline)

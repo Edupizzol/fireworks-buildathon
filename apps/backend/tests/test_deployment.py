@@ -72,7 +72,7 @@ def test_request_concurrency_is_bounded(monkeypatch):
     release = Event()
 
     class BlockingExtractor:
-        def extract(self, text, *, deadline):
+        def extract(self, text, *, deadline, language="en"):
             started.set()
             if not release.wait(5):
                 raise AnalysisFailure("timeout", "Test extractor timed out", dependency="extraction")

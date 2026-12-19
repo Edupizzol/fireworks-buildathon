@@ -411,7 +411,7 @@ The default app exposes the following POST routes, with production validation, c
 
 | POST route | Request fields | HTTP 200 fields (in addition to `mode`, `limitations`) |
 | --- | --- | --- |
-| `/analyze` | `text` (nonblank requirement text), `minimize` (optional, default `false`) | `specification`, optional `provenance`, `comparison` |
+| `/analyze` | `text` (nonblank requirement text), `minimize` (optional, default `false`), `language` (optional `"en"` or `"pt-BR"`, default `"en"`) | `specification`, optional `provenance`, `comparison` |
 | `/interpretations/inspect` | `specification`, `interpretation_id` | `interpretation` (including decisions and result ASTs), `source`, `source_evidence`, `ambiguities`, `definitions`, `inputs`, `domains`, `outputs`, `observables` |
 | `/compare` | `specification`, `interpretation_ids` (optional array of two distinct IDs; omitted or null compares all pairs), `minimize` (optional, default `false`) | `comparison` |
 | `/evaluate` | `specification`, `interpretation_id`, `inputs` (complete assignment) | `domains`, `evaluation`, including **all** outputs and trace; never invokes extraction or Z3 |
@@ -487,6 +487,8 @@ Deployment bounds are additive and use the existing error envelope: the Python e
 Python addition: `PairResult.timed_out` defaults to `False`; CS-05 sets it for deadline and Z3 timeout/cancellation outcomes. It does not alter `Status`, scope hashing, or proof rules. See the [adapter handoff and runnable examples](../engineering/ANALYSIS_API.md).
 
 CS-04 implements the existing `SemanticValidator.validate` protocol. `ValidatedSpecification` adds optional normalized `provenance`; CS-09 prefers it over the input sidecar and rechecks retained references. `SemanticResult.graph` is Python-only. See the [semantic validator guide](../engineering/SEMANTIC_VALIDATION.md) and [ADR 0007](decisions/0007-interpretation-normalization.md). No CSL JSON Schema or HTTP shape changes.
+
+CS-26 adds the optional `language` field to `/analyze`. `"pt-BR"` opts into Brazilian Portuguese extraction with deterministic decimal-comma normalization and exact Portuguese source spans; mixed currencies and ambiguous numeric separators are rejected with HTTP 422 `invalid_request` before any provider call, with no currency conversion. The default `"en"` behavior is unchanged. See the [live extraction guide](../engineering/EXTRACTION.md#brazilian-portuguese-opt-in-cs-26).
 
 CS-08 adds no request fields: the production factory installs CS-04 and enables
 inference only with server credentials and model configuration. For live extraction,

@@ -9,14 +9,64 @@ from counterspec_contracts import (
 )
 
 # Deliberately limited to exact literals, not a natural-language parser.
-NUMBER = re.compile(r'(?<![\w./,$+-])(?P<currency>\$)?(?P<number>[+-]?\d{1,16}(?:\.\d{1,6})?)(?P<percent>\s*%)?(?![\w/,]|\.\d|\s*%)', re.ASCII)
+NUMBER = re.compile(
+    r'(?<![\w./,$+-])(?P<currency>R\$|US\$|\bBRL\b|\bUSD\b|\bEUR\b|\bGBP\b|\$|€|£)?\s*'
+    r'(?P<number>[+-]?(?:\d{1,3}(?:\.\d{3})+|\d{1,3}(?:,\d{3})+|\d+)(?:[.,]\d{1,6})?)'
+    r'(?P<percent>\s*%)?(?![\w/,]|\.\d|,\d|\s*%)',
+    re.ASCII | re.IGNORECASE,
+)
+_CURRENCY_UNITS = {
+    '$': frozenset({'USD_cent'}),
+    'US$': frozenset({'USD_cent'}),
+    'USD': frozenset({'USD_cent'}),
+    'R$': frozenset({'BRL_cent'}),
+    'BRL': frozenset({'BRL_cent'}),
+    'EUR': frozenset({'EUR_cent'}),
+    '€': frozenset({'EUR_cent'}),
+    'GBP': frozenset({'GBP_cent'}),
+    '£': frozenset({'GBP_cent'}),
+}
+
+
+def _candidate_fractions(raw: str) -> tuple[Fraction, ...]:
+    """Parse dot/comma numeric forms, yielding both readings for ambiguous groups."""
+
+    sign = -1 if raw.startswith('-') else 1
+    body = raw.lstrip('+-')
+    if '.' in body and ',' in body:
+        if body.rfind(',') > body.rfind('.'):
+            return (sign * Fraction(body.replace('.', '').replace(',', '.')),)
+        return (sign * Fraction(body.replace(',', '')),)
+    if ',' in body:
+        if body.count(',') > 1:
+            return (sign * Fraction(body.replace(',', '')),)
+        left, right = body.split(',', 1)
+        if len(right) == 3:
+            return (sign * Fraction(left + right), sign * Fraction(f'{left}.{right}'))
+        return (sign * Fraction(f'{left}.{right}'),)
+    if '.' in body:
+        if body.count('.') > 1:
+            return (sign * Fraction(body.replace('.', '')),)
+        left, right = body.split('.', 1)
+        if len(right) == 3:
+            return (sign * Fraction(left + right), sign * Fraction(f'{left}.{right}'))
+        return (sign * Fraction(body),)
+    return (sign * Fraction(body),)
 
 
 def _matches_literal(kind: str, quote: str, node: Expr) -> bool:
     if kind == 'threshold' and node.type == 'const' and node.kind != 'bool':
         value = Fraction(node.value, 10 ** (node.scale or 0))
-        return any(not m['percent'] and value == Fraction(m['number']) * (100 if m['currency'] else 1)
-                   and (not m['currency'] or node.unit == 'USD_cent') for m in NUMBER.finditer(quote))
+        for match in NUMBER.finditer(quote):
+            if match['percent']:
+                continue
+            currency = (match['currency'] or '').upper()
+            if currency and node.unit not in _CURRENCY_UNITS.get(currency, frozenset()):
+                continue
+            for number in _candidate_fractions(match['number']):
+                if value == number * (100 if currency else 1):
+                    return True
+        return False
     if kind == 'rate':
         if node.type == 'const' and node.kind != 'bool' and node.unit == 'ratio':
             value = Fraction(node.value, 10 ** (node.scale or 0))
@@ -24,8 +74,12 @@ def _matches_literal(kind: str, quote: str, node: Expr) -> bool:
             value = Fraction(node.arg.factor, node.divisor)
         else:
             return False
-        return any(m['percent'] and not m['currency'] and value == Fraction(m['number']) / 100
-                   for m in NUMBER.finditer(quote))
+        for match in NUMBER.finditer(quote):
+            if not match['percent'] or match['currency']:
+                continue
+            if any(value == number / 100 for number in _candidate_fractions(match['number'])):
+                return True
+        return False
     return kind not in {'threshold', 'rate'}
 
 

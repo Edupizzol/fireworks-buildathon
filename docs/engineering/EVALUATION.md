@@ -174,6 +174,24 @@ The holdout is public, not a private benchmark, and no prompts are tuned on hold
 
 **Finding.** The two independent fresh sessions agreed with each other; no divergence between their implementations was observed. Their shared reading differs from the alternative cap-then-discount reading at the solver witness `amount=52`. Agreement is reported as the observed result and is not presented as evidence of divergence. No holdout data or engine changes were used.
 
+## CS-26 Brazilian Portuguese paired evaluation
+
+- **Status:** six paired Portuguese/English cases across checkout, education, and delivery were evaluated on 2026-12-19 through the production `/analyze` path with `language: "pt-BR"` and `language: "en"`.
+- **Dataset:** [`paired.json`](../../evaluation/datasets/pt/paired.json), SHA-256 `6ae0f5b63d40ba29b1d147c614e577852924ab0b0ade483e760f83e72aa6692c`.
+- **Runner:** [`cs26_pt_br.py`](../../evaluation/benchmarks/cs26_pt_br.py)
+- **Output:** [`cs26_pt_br.json`](../../evaluation/results/cs26_pt_br.json)
+- **Command:** `uv run --locked --package counterspec-backend python evaluation/benchmarks/cs26_pt_br.py`.
+
+| Metric | Portuguese | English |
+| --- | --- | --- |
+| Interpretation-set match vs expected | 6/6 | 6/6 |
+| Status counts | `ok: 5`, `missing_facts: 1` | `ok: 5`, `missing_facts: 1` |
+| Source spans preserved (successful extractions) | 5/5 | 5/5 |
+| Status agreement across pair | 6/6 | 6/6 |
+| Ambiguity-label agreement across pair | 6/6 | 6/6 |
+
+**Result and limitations.** No paired mismatches were observed. Both ambiguity pairs (`boundary_inclusion` and `rounding_position`) produced divergent solver pairs whose witnesses passed independent concrete replay in both languages. The missing-fact pair correctly abstained in both languages. The preflight rejects mixed currencies and ambiguous numeric separators before provider inference; no currency conversion is performed. This is a small synthetic paired set, so it does not establish general Portuguese extraction quality; the feature remains opt-in and English remains the default. See [EXTRACTION.md](EXTRACTION.md#brazilian-portuguese-opt-in-cs-26).
+
 ## CS-15 synthetic impact
 
 After analyzing a requirement in the workbench, select A and B in **Sampled impact** and run 1,000 synthetic draws. The seed defaults to `42` and is editable. The chart and count describe that sample only. Expand **Sampled disagreements** to inspect the first distinct cases and load one into the concrete input explorer. This panel never changes solver findings, clarification, or export eligibility.

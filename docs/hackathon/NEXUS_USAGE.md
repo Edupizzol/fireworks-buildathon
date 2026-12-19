@@ -12,7 +12,16 @@ Never include any of the following in this document or anywhere in the repositor
 - Account identifiers or personal contact information
 - Account billing details, payment methods, invoices, or actual charges (public-safe aggregate telemetry estimates must be clearly labeled as estimates)
 
-## Usage Entries
+## Builder Coverage
+
+| Builder | GitHub handle | Verified Nexus-assisted example |
+| --- | --- | --- |
+| Eduardo | `Edupizzol` | CS-01 CSL v1 contract |
+| Heitor | `HeitorM50` | CS-20 buildathon rules skill |
+
+Each builder must capture their own registered Nexus account's `Analytics → Usage` and `Savings` screens for the private submission. Private dashboard screenshots, Account IDs, credentials, and billing details must remain outside this repository.
+
+## Verified Usage Entries
 
 ### CS-01 CSL v1 contract implementation
 
@@ -23,6 +32,20 @@ Never include any of the following in this document or anywhere in the repositor
 - **Relevant Issues or Commits:** CS-01 (#1); commit `e04990b`.
 - **Measured Improvements:** Verified session telemetry for the original CS-01 session snapshot: 66 total requests; 217,196 input tokens; 145,306 output tokens; 7,840,599 cached tokens read. Estimated session cost: $0.1816 (telemetry estimate only; not an actual charge or invoice). No causal productivity improvement was measured.
 - **Limitations:** Telemetry corresponds to the original CS-01 session snapshot before this documentation-only follow-up. Future Nexus usage must be verified through external Nexus telemetry rather than inferred from the coding agent's self-identification. Private evidence, credentials, account identifiers, and billing details remain outside the repository.
+
+### CS-20 buildathon rules skill
+
+- **Contributor:** `HeitorM50`
+- **Development Task:** CS-20 (#20) — research the official Fireworks Ultra-fast Buildathon rules, submission guide, and judging rubrics and add a repository-local rules skill linked from `AGENTS.md` (PR #57; commit `e8006d2`).
+- **Coding Agent Used:** Codex CLI (AI coding assistant) using the Fireworks Nexus provider.
+- **Nexus Configuration:** Provider: Fireworks; Model option: `gpt-6-sol` (50 requests); Session label: `Avalie projeto, issues, regulamento`. The telemetry records request counts by model and does not establish specific responsibilities for individual turns.
+- **Relevant Issues or Commits:** CS-20 (#20); PR #57; commit `e8006d2`.
+- **Measured Improvements:** Verified session telemetry from the contributor's Nexus CLI snapshot on 2026-12-19: 50 total requests; 128,838 input tokens; 22,836 output tokens; 3,935,943 cached tokens read. Estimated session cost: $1.2732 (telemetry estimate only; not an actual charge or invoice). No causal productivity improvement was measured.
+- **Limitations:** Telemetry corresponds to the session snapshot associated with commit `e8006d2` and PR #57. Private dashboard captures, credentials, account identifiers, and billing details remain outside the repository. Official event pages can change and must be rechecked before final submission.
+
+## Pending External Telemetry Verification
+
+The entries below are retained for traceability but are not counted as verified builder examples.
 
 ### CS-07 application builds and CI
 
@@ -41,28 +64,16 @@ Never include any of the following in this document or anywhere in the repositor
 - **Nexus Configuration:** Session routing and token figures are pending external telemetry verification by the technical lead. No Nexus usage is asserted from the assistant's identity or configuration.
 - **Measured Improvements:** Not measured.
 
-### Entry Template
-
-```markdown
-### <Short Task Title>
-
-- **Contributor:** <GitHub handle or name>
-- **Development Task:** <Brief description of the engineering task>
-- **Coding Agent Used:** <Agent name and interface>
-- **Nexus Configuration:** <Public-safe summary of model/routing/tool configuration>
-- **Relevant Issues or Commits:** <#issue, PR, or commit hashes>
-- **Measured Improvements:** <Observed, factual improvements; state if not quantitatively measured>
-- **Limitations:** <Issues, workarounds, or constraints encountered>
-```
-
 ### CS-29 equivalence classes (verification pending)
 
+- **Contributor:** Not recorded
 - **Development Task:** CS-29 (#29) — scope-bound comparison evidence and Union-Find grouping.
 - **Coding Agent Used:** Codex (AI coding assistant).
 - **Nexus Configuration:** Routing and usage are pending external telemetry verification. No Nexus usage, token counts, cost or productivity figures are asserted.
 
 ### CS-09 stateless analysis API infrastructure (verification pending)
 
+- **Contributor:** Not recorded
 - **Development Task:** CS-09 (#9) independent API infrastructure, engine orchestration, and integration testing.
 - **Nexus Configuration:** Routing and usage pending external telemetry verification. No telemetry measurements are asserted.
 
@@ -75,3 +86,17 @@ Never include any of the following in this document or anywhere in the repositor
 - **Relevant Issues or Commits:** CS-06 (#6); local feature branch `feat/6-interpretation-prototype`.
 - **Measured Improvements:** Not measured.
 - **Limitations:** Static fixture snapshot only; live extraction and analysis API wiring remain CS-11.
+
+## Entry Template
+
+```markdown
+### <Short Task Title>
+
+- **Contributor:** <GitHub handle or name>
+- **Development Task:** <Brief description of the engineering task>
+- **Coding Agent Used:** <Agent name and interface>
+- **Nexus Configuration:** <Public-safe summary of model/routing/tool configuration>
+- **Relevant Issues or Commits:** <#issue, PR, or commit hashes>
+- **Measured Improvements:** <Observed, factual improvements; state if not quantitatively measured>
+- **Limitations:** <Issues, workarounds, or constraints encountered>
+```

@@ -1,0 +1,4 @@
+{
+  "checkout": "The basket total `subtotal` is an integer number of USD cents from 0 to 12740 inclusive. Return the Boolean `free_delivery` for baskets over 4375 USD cents; the checkout policy does not say whether exactly 4375 also qualifies.",
+  "grade": "A `grade` ranges from 0.00 through 12.00 grade points in hundredths, inclusive. Round it to the nearest tenth with ties away from zero. Return the Boolean `passed` when the grade is at least 8.4; the policy does not say whether to compare the original or rounded grade."
+}

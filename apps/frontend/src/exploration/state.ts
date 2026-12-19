@@ -10,7 +10,8 @@ export type RequestState<T> = Readonly<
   | { status: 'ready'; result: T }
   | { status: 'error'; error: RequestError }
 >;
-type Operation = 'analysis' | 'evaluation' | 'clarification';
+type RequestOperation = 'analysis' | 'evaluation' | 'clarification';
+type Operation = RequestOperation | 'download';
 type Drafts = Readonly<Partial<Record<string, InputDraft>>>;
 export type ExplorationState = Readonly<{
   text: string;
@@ -20,6 +21,7 @@ export type ExplorationState = Readonly<{
   inputs: ParsedInputs | null;
   evaluation: RequestState<EvaluateResponse>;
   clarification: RequestState<ClarifyResponse>;
+  download: RequestState<null>;
   // The last accepted decision history remains visible while a new one is pending or fails.
   acceptedClarification: ClarifyResponse | null;
 }>;
@@ -27,7 +29,7 @@ const idle = { status: 'idle' } as const;
 const loading = { status: 'loading' } as const;
 const initial = (text: string): ExplorationState => ({
   text, analysis: idle, selectedId: null, drafts: {}, inputs: null,
-  evaluation: idle, clarification: idle, acceptedClarification: null,
+  evaluation: idle, clarification: idle, download: idle, acceptedClarification: null,
 });
 const errorState = (error: unknown) => ({
   status: 'error' as const,
@@ -36,7 +38,7 @@ const errorState = (error: unknown) => ({
 });
 
 export function createExplorationStore(
-  client: Pick<AnalysisClient, 'analyze' | 'evaluate' | 'clarify'>,
+  client: Pick<AnalysisClient, 'analyze' | 'evaluate' | 'clarify' | 'downloadExport'>,
   { initialText = '', debounceMs = 200 } = {},
 ) {
   let state = initial(initialText);
@@ -115,6 +117,7 @@ export function createExplorationStore(
   function clarify(answers: readonly Answer[]) {
     const spec = specification();
     if (!spec || state.clarification.status === 'loading') return;
+    cancel('download');
     proposed = answers;
     run('clarification', signal => client.clarify({ specification: spec, answers }, signal), result => {
       const { selectedId } = state;
@@ -123,7 +126,7 @@ export function createExplorationStore(
       update({ clarification: { status: 'ready', result }, acceptedClarification: result,
         ...(eliminated ? { selectedId: null, evaluation: idle } : {}),
       });
-    }, {});
+    }, { download: idle });
   }
   const history = () => state.acceptedClarification?.clarification.history.map(step => step.answer) ?? [];
 
@@ -162,7 +165,21 @@ export function createExplorationStore(
       const answers = history();
       if (answers.length) clarify(answers.slice(0, -1));
     },
-    retry(operation: Operation) {
+    confirmExport(id: string, save: (archive: Blob) => void) {
+      const spec = specification();
+      const accepted = state.clarification.status === 'ready' ? state.clarification.result.clarification : null;
+      if (!spec || accepted?.status !== 'RESOLVED' || !accepted.viable_ids.includes(id) || state.download.status === 'loading'
+          || (accepted.viable_ids.length > 1 && spec.observables.length !== Object.keys(spec.outputs).length)) return;
+      const answers = history();
+      run('download', signal => client.downloadExport({ specification: spec, interpretation_id: id, answers }, signal),
+        archive => {
+          try { save(archive); } catch {
+            throw new AnalysisApiError({ error: 'invalid_response', message: 'Could not start the browser download.' });
+          }
+          update({ download: { status: 'ready', result: null } });
+        }, {});
+    },
+    retry(operation: RequestOperation) {
       if (state[operation].status !== 'error') return;
       if (operation === 'analysis') analyze(lastMinimize);
       else if (operation === 'evaluation') evaluate(state.selectedId, state.drafts);

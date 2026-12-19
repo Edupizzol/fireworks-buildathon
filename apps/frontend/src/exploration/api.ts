@@ -90,6 +90,7 @@ export type AnalysisClient = {
   evaluate: Endpoint<'/evaluate'>;
   clarify: Endpoint<'/clarify'>;
   export: Endpoint<'/export'>;
+  downloadExport: (body: CandidateRequest & ClarifyRequest, signal?: AbortSignal) => Promise<Blob>;
 };
 
 const failureCodes = [
@@ -132,27 +133,38 @@ function isWireError(value: unknown): value is ErrorResponse {
 export function createAnalysisClient({
   baseUrl = import.meta.env?.VITE_BACKEND_URL || 'http://127.0.0.1:8000',
   fetcher = globalThis.fetch,
-  timeoutMs = 10_000,
-} = {}): AnalysisClient {
-  const endpoint = <P extends keyof Routes>(path: P, fields: readonly string[]): Endpoint<P> => async (body, signal) => {
-    const timeout = AbortSignal.timeout(timeoutMs);
+  timeoutMs,
+}: { baseUrl?: string; fetcher?: typeof fetch; timeoutMs?: number } = {}): AnalysisClient {
+  async function post(path: keyof Routes, body: unknown, signal?: AbortSignal, zip = false) {
+    // Allow the full live extraction budget (including repair) before a client timeout.
+    const timeout = AbortSignal.timeout(timeoutMs ?? (path === '/analyze' ? 50_000 : 10_000));
     const combined = signal ? AbortSignal.any([signal, timeout]) : timeout;
     let response: Response;
     let data: unknown;
     try {
       response = await fetcher(new URL(path, baseUrl), {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: combined,
+        method: 'POST', body: JSON.stringify(body), signal: combined,
+        headers: { 'Content-Type': 'application/json', Accept: zip ? 'application/zip' : 'application/json' },
       });
-      try {
-        data = await response.json();
-      } catch (error) {
-        if (!(error instanceof SyntaxError)) throw error;
+      if (zip && response.ok) {
+        if (response.headers.get('Content-Type')?.split(';')[0].trim() === 'application/zip') {
+          const blob = await response.blob();
+          const magic = new Uint8Array(await blob.slice(0, 4).arrayBuffer());
+          if ([0x50, 0x4b, 3, 4].every((byte, i) => magic[i] === byte)) data = blob;
+        }
+      } else {
+        try {
+          data = await response.json();
+        } catch (error) {
+          if (!(error instanceof SyntaxError)) throw error;
+        }
       }
       combined.throwIfAborted();
-    } catch (error) {
+    } catch {
       signal?.throwIfAborted();
-      if (timeout.aborted) throw new AnalysisApiError({ error: 'timeout', message: 'Analysis request timed out.' });
-      throw new AnalysisApiError({ error: 'network_error', message: 'Could not reach the analysis API.' });
+      const operation = zip ? 'Download' : 'Analysis request';
+      if (timeout.aborted) throw new AnalysisApiError({ error: 'timeout', message: `${operation} timed out.` });
+      throw new AnalysisApiError({ error: 'network_error', message: zip ? 'Could not retrieve the acceptance ZIP.' : 'Could not reach the analysis API.' });
     }
     if (!response.ok) {
       throw new AnalysisApiError(isWireError(data) ? data : {
@@ -160,6 +172,10 @@ export function createAnalysisClient({
         message: `Analysis API returned HTTP ${response.status}.`, status: response.status,
       });
     }
+    return data;
+  }
+  const endpoint = <P extends keyof Routes>(path: P, fields: readonly string[]): Endpoint<P> => async (body, signal) => {
+    const data = await post(path, body, signal);
     // Trust the configured CS-09 server for nested schema validation; reject unrelated success envelopes.
     if (!record(data) || (data.mode !== 'live' && data.mode !== 'fixture') || !Array.isArray(data.limitations) ||
         !fields.every(field => Object.hasOwn(data, field))) {
@@ -174,5 +190,12 @@ export function createAnalysisClient({
     evaluate: endpoint('/evaluate', ['domains', 'evaluation']),
     clarify: endpoint('/clarify', ['clarification', 'comparison']),
     export: endpoint('/export', ['specification', 'interpretation_id', 'bundle']),
+    async downloadExport(body, signal) {
+      const data = await post('/export', body, signal, true);
+      if (!(data instanceof Blob)) {
+        throw new AnalysisApiError({ error: 'invalid_response', message: 'The server did not return an acceptance ZIP.' });
+      }
+      return data;
+    },
   };
 }

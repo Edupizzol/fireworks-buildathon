@@ -10,10 +10,10 @@ After [setup](DEVELOPMENT.md#clean-checkout-setup), run these commands from the 
 | `make schema-check` | Compare generated schemas with tracked files; a difference exits nonzero without rewriting the files. |
 | `make typecheck` | Strict TypeScript checks for the app, configs, and browser tests. |
 | `make build` | Vite production build in `apps/frontend/dist/`. |
-| `make smoke` | Chromium tests for successful browser-to-backend health and the unavailable-backend state. |
+| `make smoke` | Chromium tests for health, the workbench, and downloading and executing acceptance suites. |
 | `make check` | Both Python suites, schema check, TypeScript check, production build, and Chromium smoke. |
 
-Playwright starts Uvicorn and Vite, waits up to 45 seconds per server, and tears both down after the run. It uses the local fixture-free health endpoint; the unavailable-path test deliberately aborts the browser's health request. Keep smoke ports 18000 and 15173 free; Playwright does not reuse pre-existing servers. Tests do not require provider keys, Nexus, or live inference.
+Playwright starts Uvicorn and Vite, waits up to 45 seconds per server, and tears both down after the run. Health checks use the same liveness endpoint as production; the unavailable-path test deliberately aborts the browser's health request. Keep smoke ports 18000 and 15173 free; Playwright does not reuse pre-existing servers. Tests do not require provider keys, Nexus, or live inference.
 
 Application CI runs four independent jobs on pull requests and pushes to `main`. The contract and backend jobs use `uv run --locked`; the frontend uses `npm ci`, and the smoke job installs both locked environments and Chromium with its OS dependencies. The separate Repository Hygiene CI is unchanged.
 
@@ -21,3 +21,30 @@ Add deterministic regression tests for new behavior. Report observed results and
 
 CS-08 uses deterministic mock inference in backend CI. For focused commands and the
 opt-in checkout and education provider smoke, see [Live extraction](EXTRACTION.md).
+
+## CS-13 browser workflow
+
+```bash
+npm run smoke -- workflow.spec.ts
+```
+
+The Application CI smoke job runs this spec as part of `make smoke`. Checkout uses a new 4,375-cent boundary and grade rounding uses an 8.4 cutoff. The test-only server replaces only inference completions and explicitly reports **Fixture mode (not live)**. Production extraction/grounding, semantic validation, CSL solving and concrete replay, clarification, and ZIP generation all run. The spec checks that export waits for confirmation and uses the actual downloaded archive to run pytest against independently written correct and wrong implementations. The wrong implementation must fail on an exported witness, not just exit with a collection or infrastructure error.
+
+Domain policy and independent test oracles live under `tests/e2e/`. The core `solver/` and `engine/` packages were reviewed for checkout, education and employment-specific branches; none were found, and neither package was changed for CS-13.
+
+### Opt-in live browser smoke
+
+After `make setup` and `make browser`, run from the repository root in a private Bash terminal (choose a model that supports the production structured-output schema):
+
+```bash
+export COUNTERSPEC_INFERENCE_MODEL='YOUR_MODEL_ID'
+read -rs -p 'Runtime inference key: ' COUNTERSPEC_INFERENCE_API_KEY; printf '\n'
+export COUNTERSPEC_INFERENCE_API_KEY
+# Optional: export COUNTERSPEC_INFERENCE_BASE_URL='https://your-provider.example/v1'
+COUNTERSPEC_WORKFLOW_LIVE=1 npm run smoke -- workflow.spec.ts
+unset COUNTERSPEC_INFERENCE_API_KEY
+```
+
+This selects the production factory, requires dedicated runtime credentials, and never substitutes fixtures. On success it prints per-domain browser `/analyze` elapsed time, end-to-end elapsed time (including exported pytest), and the pass/fail verdict for both implementations. On failure it prints the failed stage, elapsed time and a sanitized HTTP status/category when available. Share only those sanitized lines; keep local browser artifacts private. To run the deterministic check intentionally, omit `COUNTERSPEC_WORKFLOW_LIVE=1`.
+
+**Live evidence pending:** No dedicated runtime inference key/model was available during CS-13 implementation. No provider request or live timing was recorded.

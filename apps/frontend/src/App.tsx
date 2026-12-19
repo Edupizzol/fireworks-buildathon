@@ -193,6 +193,52 @@ function ClarificationPanel({ result, state, actions }: {
           ) : <p>No accepted decisions yet.</p>}
         </>
       )}
+      {state.clarification.status === 'ready' && current?.status === 'RESOLVED' && current.viable_ids.length > 0 ? (
+        current.viable_ids.length > 1 && result.specification.observables.length !== Object.keys(result.specification.outputs).length ?
+          <p>Export is blocked: equivalence was not proved across all outputs. Revise the requirement and analyze again.</p> :
+          <ExportControls ids={current.viable_ids} result={result} state={state} actions={actions} />
+      ) : <p>{current?.status === 'INCONCLUSIVE' ?
+        'Export is blocked: clarification could not establish a single behavior. Revise the requirement and analyze again.' :
+        'Resolve the requirement before exporting acceptance tests.'}</p>}
     </section>
+  );
+}
+
+function saveAcceptanceZip(archive: Blob) {
+  const url = URL.createObjectURL(archive);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'counterspec-acceptance.zip';
+  try { link.click(); } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
+}
+
+function ExportControls({ ids, result, state, actions }: {
+  ids: readonly string[]; result: AnalyzeResponse; state: ExplorationState; actions: ExplorationActions;
+}) {
+  const [choice, setChoice] = useState('');
+  const id = ids.length === 1 ? ids[0] : ids.includes(choice) ? choice : '';
+  const pending = state.download.status === 'loading';
+  const label = (candidate: string) => {
+    const index = result.specification.interpretations.findIndex(item => item.id === candidate);
+    const decisions = Object.values(result.specification.interpretations[index]?.decisions ?? {});
+    return `Interpretation ${index + 1}${decisions.length ? ` · ${decisions.join(', ')}` : ''}`;
+  };
+  return (
+    <div>
+      <h3>Export acceptance tests</h3>
+      <p>Confirm the intended candidate to download its clarified requirement and pytest suite.</p>
+      {ids.length === 1 ? <p>Candidate to confirm: {label(id)}</p> : (
+        <label>Candidate to confirm
+          <select disabled={pending} value={id} onChange={event => setChoice(event.target.value)}>
+            <option value="">Choose…</option>
+            {ids.map(candidate => <option key={candidate} value={candidate}>{label(candidate)}</option>)}
+          </select>
+        </label>
+      )}
+      <button className="case-button" type="button" disabled={!id || pending}
+        onClick={() => actions.confirmExport(id, saveAcceptanceZip)}>Confirm and download ZIP</button>
+      <RequestNotice request={state.download} operation="Download" />
+      {state.download.status === 'ready' ? <p role="status">Acceptance ZIP sent to your browser for download.</p> : null}
+    </div>
   );
 }

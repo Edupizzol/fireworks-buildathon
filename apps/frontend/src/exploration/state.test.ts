@@ -42,7 +42,8 @@ function deferred<T>() {
 }
 function setup(overrides: Partial<AnalysisClient> = {}, debounceMs = 200) {
   return createExplorationStore({
-    analyze: async () => analysis, evaluate: async () => evaluation, clarify: async () => question, ...overrides,
+    analyze: async () => analysis, evaluate: async () => evaluation, clarify: async () => question,
+    downloadExport: async () => { throw new Error('Unexpected export'); }, ...overrides,
   }, { initialText: specification.source, debounceMs });
 }
 
@@ -204,4 +205,32 @@ test('loading a verified witness preserves both versions and never selects a can
   await flush();
   assert.deepEqual(store.getSnapshot().evaluation, { status: 'ready', result: evaluation });
   assert.deepEqual(store.getSnapshot().analysis, { status: 'ready', result: verified });
+});
+
+test('export requires explicit confirmation of a viable reading and ignores a stale ZIP after undo', async () => {
+  const archive = deferred<Blob>();
+  const requests: Parameters<AnalysisClient['downloadExport']>[] = [];
+  const store = setup({
+    clarify: async ({ answers }) => answers?.length ? resolved : question,
+    downloadExport: (...args) => { requests.push(args); return archive.promise; },
+  });
+  const save = () => assert.fail('Stale archive must not be downloaded');
+  store.analyze();
+  await flush();
+  store.startClarification();
+  await flush();
+  store.confirmExport('B', save);
+  store.answer(choice.option_id);
+  await flush();
+  store.confirmExport('A', save);
+  assert.equal(requests.length, 0);
+  store.confirmExport('B', save);
+  store.confirmExport('B', save);
+  assert.equal(requests.length, 1);
+  assert.deepEqual(requests[0][0], { specification, interpretation_id: 'B', answers: [choice] });
+  store.undo();
+  assert.equal(requests[0][1]?.aborted, true);
+  archive.resolve(new Blob());
+  await flush();
+  assert.equal(store.getSnapshot().download.status, 'idle');
 });

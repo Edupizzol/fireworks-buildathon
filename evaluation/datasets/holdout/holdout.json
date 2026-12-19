@@ -1,0 +1,1055 @@
+{
+  "schema_version": 1,
+  "split": "holdout",
+  "examples": [
+    {
+      "id": "ec-01",
+      "domain": "e-commerce",
+      "category": "explicit",
+      "source": "A reusable tote return earns 35 points per clean tote, up to 210 points per visit. Dirty totes earn nothing and do not count toward the cap.",
+      "expected": {
+        "ambiguities": [],
+        "missing_facts": [],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "35 points per clean tote, up to 210 points per visit"
+            ],
+            "behavior": "Award min(35 times the clean tote count, 210)."
+          },
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "Dirty totes earn nothing and do not count toward the cap."
+            ],
+            "behavior": "Exclude dirty totes even when they are returned in the same visit."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ec-02",
+      "domain": "e-commerce",
+      "category": "explicit",
+      "source": "At a parcel locker, issue a pickup code when payment has cleared and the selected compartment is empty; otherwise withhold it. A manual stock count never substitutes for an empty-compartment signal.",
+      "expected": {
+        "ambiguities": [],
+        "missing_facts": [],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "when payment has cleared and the selected compartment is empty; otherwise withhold it"
+            ],
+            "behavior": "Both conditions must be true; otherwise do not issue a code."
+          },
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "never substitutes for an empty-compartment signal"
+            ],
+            "behavior": "A manual stock count cannot override the compartment condition."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ec-03",
+      "domain": "e-commerce",
+      "category": "single_ambiguity",
+      "source": "Flag a return for warehouse review if the serial seal is broken or the carton is wet and the item has a battery. A review always holds the refund; otherwise release it.",
+      "expected": {
+        "ambiguities": [
+          {
+            "label": "boolean_grouping",
+            "evidence": [
+              "the serial seal is broken or the carton is wet and the item has a battery"
+            ],
+            "readings": [
+              "A broken seal suffices; a wet carton requires a battery.",
+              "A battery is required for either a broken seal or a wet carton."
+            ],
+            "contrast": "With a broken seal, dry carton and no battery, only the first reading holds the refund."
+          }
+        ],
+        "missing_facts": [],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "A review always holds the refund; otherwise release it."
+            ],
+            "behavior": "A review flag is sufficient to hold the refund; release it without a flag."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ec-04",
+      "domain": "e-commerce",
+      "category": "single_ambiguity",
+      "source": "A trade-in credit includes a 6% device-condition uplift and an additional 15% launch uplift. The base quote arrives in multiples of $100; show the final credit in cents.",
+      "expected": {
+        "ambiguities": [
+          {
+            "label": "percentage_composition",
+            "evidence": [
+              "a 6% device-condition uplift and an additional 15% launch uplift"
+            ],
+            "readings": [
+              "Calculate both uplifts on the base credit.",
+              "Apply the launch uplift to the credit already increased for condition."
+            ],
+            "contrast": "A $100 base produces 12100 cents versus 12190 cents."
+          }
+        ],
+        "missing_facts": [],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "a 6% device-condition uplift and an additional 15% launch uplift"
+            ],
+            "behavior": "Both uplifts apply at their given rates."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ec-05",
+      "domain": "e-commerce",
+      "category": "multiple_ambiguities",
+      "source": "For seller dashboard warnings, round the return rate to the nearest whole percent, with ties upward. A rate of at least 8% triggers a warning. Pilot sellers get the banner hidden; safety-watch sellers get the banner shown. These banner rules apply only when a warning has triggered. For other sellers, show triggered warnings.",
+      "expected": {
+        "ambiguities": [
+          {
+            "label": "rounding_position",
+            "evidence": [
+              "round the return rate to the nearest whole percent, with ties upward",
+              "A rate of at least 8% triggers a warning."
+            ],
+            "readings": [
+              "Use the rounded rate to trigger the warning.",
+              "Use the raw rate for the trigger and round only for display."
+            ],
+            "contrast": "At 7.6%, the trigger is true only if the rate is rounded first."
+          },
+          {
+            "label": "rule_precedence",
+            "evidence": [
+              "Pilot sellers get the banner hidden; safety-watch sellers get the banner shown.",
+              "These banner rules apply only when a warning has triggered."
+            ],
+            "readings": [
+              "Hide the banner for a seller in both groups.",
+              "Show the banner for a seller in both groups."
+            ],
+            "contrast": "A seller in both groups at 10% gets opposite banner outcomes regardless of rounding position."
+          }
+        ],
+        "missing_facts": [],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "with ties upward"
+            ],
+            "behavior": "Exactly half a percentage point rounds upward."
+          },
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "at least 8%"
+            ],
+            "behavior": "Exactly 8% on the comparison basis triggers a warning."
+          },
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "These banner rules apply only when a warning has triggered."
+            ],
+            "behavior": "Do not apply pilot or safety-watch visibility rules to an untriggered warning."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ec-06",
+      "domain": "e-commerce",
+      "category": "multiple_ambiguities",
+      "source": "Route gift orders or wholesale orders with confirmed pickup to the staffed desk. Use 18 kg as the lightweight cutoff for a solo lift: lighter parcels qualify and heavier parcels do not. Anything routed to the desk still needs its own lift classification.",
+      "expected": {
+        "ambiguities": [
+          {
+            "label": "boolean_grouping",
+            "evidence": [
+              "Route gift orders or wholesale orders with confirmed pickup to the staffed desk."
+            ],
+            "readings": [
+              "Pickup confirmation applies only to wholesale orders.",
+              "Pickup confirmation is required for both types."
+            ],
+            "contrast": "Only the first reading routes an unconfirmed gift order that is not wholesale."
+          },
+          {
+            "label": "boundary_inclusion",
+            "evidence": [
+              "Use 18 kg as the lightweight cutoff for a solo lift: lighter parcels qualify and heavier parcels do not."
+            ],
+            "readings": [
+              "At 18 kg a solo lift is permitted.",
+              "At 18 kg a solo lift is not permitted."
+            ],
+            "contrast": "The permitted flag differs for a parcel weighing exactly 18 kg."
+          }
+        ],
+        "missing_facts": [],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "Anything routed to the desk still needs its own lift classification."
+            ],
+            "behavior": "Desk routing cannot exempt a parcel from lift classification."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ec-07",
+      "domain": "e-commerce",
+      "category": "missing_information",
+      "source": "Send one replacement reminder when a seller has not replied and the case age reaches the response window. Close the case instead if a reply has already arrived.",
+      "expected": {
+        "ambiguities": [],
+        "missing_facts": [
+          {
+            "label": "missing_information",
+            "evidence": [
+              "the case age reaches the response window"
+            ],
+            "question": "What duration and unit define the response window?"
+          }
+        ],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "Close the case instead if a reply has already arrived."
+            ],
+            "behavior": "A reply suppresses the reminder and closes the case."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ec-08",
+      "domain": "e-commerce",
+      "category": "missing_information",
+      "source": "Issue 80 points for an approved review if its product is in the campaign. Use the campaign product list; no other approved review earns points.",
+      "expected": {
+        "ambiguities": [],
+        "missing_facts": [
+          {
+            "label": "missing_information",
+            "evidence": [
+              "Use the campaign product list"
+            ],
+            "question": "Which products are on the campaign list?"
+          }
+        ],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "Issue 80 points for an approved review"
+            ],
+            "behavior": "A qualifying approved review earns exactly 80 points."
+          },
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "no other approved review earns points"
+            ],
+            "behavior": "An approved review outside the campaign earns zero."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ec-09",
+      "domain": "e-commerce",
+      "category": "unsupported",
+      "source": "When packed weight is at most 12 kg, buy a carrier label and charge the merchant account; the operation must actually debit the account. For heavier parcels, do not purchase a label.",
+      "expected": {
+        "ambiguities": [],
+        "missing_facts": [],
+        "unsupported": [
+          {
+            "label": "unsupported_requirement",
+            "evidence": [
+              "buy a carrier label and charge the merchant account; the operation must actually debit the account"
+            ],
+            "reason": "An external purchase and account mutation cannot be executed by pure CSL v1."
+          }
+        ],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "packed weight is at most 12 kg"
+            ],
+            "behavior": "Exactly 12 kg is on the purchase side."
+          },
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "For heavier parcels, do not purchase a label."
+            ],
+            "behavior": "Weight above 12 kg blocks purchase."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ec-10",
+      "domain": "e-commerce",
+      "category": "unsupported",
+      "source": "For each new listing, compare the uploaded photograph with every photo ever submitted and detect visually identical objects even after cropping or rotation. Block publishing if two or more matches are found.",
+      "expected": {
+        "ambiguities": [],
+        "missing_facts": [],
+        "unsupported": [
+          {
+            "label": "unsupported_requirement",
+            "evidence": [
+              "compare the uploaded photograph with every photo ever submitted and detect visually identical objects even after cropping or rotation"
+            ],
+            "reason": "CSL v1 cannot perform image recognition or scan an unbounded archive."
+          }
+        ],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "if two or more matches are found"
+            ],
+            "behavior": "Exactly two matches satisfy the blocking threshold."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ed-01",
+      "domain": "education",
+      "category": "explicit",
+      "source": "Reserve a microscope slot if the student has a lab badge and the requested session has strictly fewer than 14 confirmed bookings. An instructor escort waives the badge check, never the booking check.",
+      "expected": {
+        "ambiguities": [],
+        "missing_facts": [],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "strictly fewer than 14 confirmed bookings"
+            ],
+            "behavior": "At 14 bookings the request is denied."
+          },
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "An instructor escort waives the badge check, never the booking check."
+            ],
+            "behavior": "An escort can replace a badge only while the booking count is below 14."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ed-02",
+      "domain": "education",
+      "category": "explicit",
+      "source": "Start portfolio feedback at 24 minutes. Add 4 minutes per resubmitted piece, cap the result at 40 minutes, and then add 6 minutes for a signed accessibility extension. Without that extension, do not go above 40.",
+      "expected": {
+        "ambiguities": [],
+        "missing_facts": [],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "cap the result at 40 minutes, and then add 6 minutes for a signed accessibility extension"
+            ],
+            "behavior": "Cap the base plus resubmission time first; the signed extension can bring the total to 46."
+          },
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "Without that extension, do not go above 40."
+            ],
+            "behavior": "40 is a hard limit only without an extension."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ed-03",
+      "domain": "education",
+      "category": "single_ambiguity",
+      "source": "Tutors allocate 3 minutes per question and add a fixed 7 minutes for setup. The maximum session allocation is 31 minutes. Record one total allocation in whole minutes.",
+      "expected": {
+        "ambiguities": [
+          {
+            "label": "operation_ordering",
+            "evidence": [
+              "add a fixed 7 minutes for setup",
+              "The maximum session allocation is 31 minutes."
+            ],
+            "readings": [
+              "Cap instruction plus setup at 31 minutes.",
+              "Cap the instructional allocation at 31 minutes, then add setup outside it."
+            ],
+            "contrast": "For 10 questions the total is 31 minutes under the inclusive cap and 37 with setup outside it."
+          }
+        ],
+        "missing_facts": [],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "3 minutes per question and add a fixed 7 minutes for setup"
+            ],
+            "behavior": "Per-question and fixed setup times are 3 and 7; no rounding is needed."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ed-04",
+      "domain": "education",
+      "category": "single_ambiguity",
+      "source": "For a rehearsal room, staff-supervised sessions must receive a key. Sessions during equipment inventory must not receive a key. Every session that meets neither condition is denied a key.",
+      "expected": {
+        "ambiguities": [
+          {
+            "label": "rule_precedence",
+            "evidence": [
+              "staff-supervised sessions must receive a key",
+              "Sessions during equipment inventory must not receive a key."
+            ],
+            "readings": [
+              "Supervision overrides the inventory restriction.",
+              "Inventory overrides the authorization from supervision."
+            ],
+            "contrast": "A supervised rehearsal during inventory receives a key only under the first reading."
+          }
+        ],
+        "missing_facts": [],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "Every session that meets neither condition is denied a key."
+            ],
+            "behavior": "No key is given if neither condition holds."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ed-05",
+      "domain": "education",
+      "category": "multiple_ambiguities",
+      "source": "Place students in the project studio if they submitted a prototype or attended a briefing and have a workshop pass. Use 6 absences as the cutoff for a parallel mentor referral: above it refer the student, below it do not. Studio placement cannot waive a referral.",
+      "expected": {
+        "ambiguities": [
+          {
+            "label": "boolean_grouping",
+            "evidence": [
+              "submitted a prototype or attended a briefing and have a workshop pass"
+            ],
+            "readings": [
+              "A pass is required only for the briefing route.",
+              "A pass is required for either route."
+            ],
+            "contrast": "A prototype submitter with neither briefing nor pass is placed only under the first reading."
+          },
+          {
+            "label": "boundary_inclusion",
+            "evidence": [
+              "Use 6 absences as the cutoff for a parallel mentor referral: above it refer the student, below it do not."
+            ],
+            "readings": [
+              "Refer at 6 or more absences.",
+              "Refer only above 6 absences."
+            ],
+            "contrast": "A student with exactly 6 absences is referred only under the first reading."
+          }
+        ],
+        "missing_facts": [],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "Studio placement cannot waive a referral."
+            ],
+            "behavior": "Keep referral independent of studio status."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ed-06",
+      "domain": "education",
+      "category": "multiple_ambiguities",
+      "source": "Round recorded lab hours to the nearest half-hour, with ties upward. Award the practice badge for at least 12 hours. On badge certificates, show the mentor mark for sponsored students. Suppress that mark on anonymized certificates. When neither rule applies, omit the mark.",
+      "expected": {
+        "ambiguities": [
+          {
+            "label": "rounding_position",
+            "evidence": [
+              "Round recorded lab hours to the nearest half-hour, with ties upward.",
+              "Award the practice badge for at least 12 hours."
+            ],
+            "readings": [
+              "Compare rounded hours to 12.",
+              "Compare raw hours to 12; round the recorded hours separately."
+            ],
+            "contrast": "11 hours 50 minutes yields a badge only under the first reading."
+          },
+          {
+            "label": "rule_precedence",
+            "evidence": [
+              "show the mentor mark for sponsored students",
+              "Suppress that mark on anonymized certificates."
+            ],
+            "readings": [
+              "Sponsorship overrides anonymization for the mark.",
+              "Anonymization overrides sponsorship for the mark."
+            ],
+            "contrast": "A sponsored student with 13 hours and an anonymized certificate has opposite mark outcomes."
+          }
+        ],
+        "missing_facts": [],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "with ties upward"
+            ],
+            "behavior": "At the midpoint between half-hour increments, choose the higher increment."
+          },
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "at least 12 hours"
+            ],
+            "behavior": "12 hours on the comparison basis satisfies the requirement."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ed-07",
+      "domain": "education",
+      "category": "missing_information",
+      "source": "Grant a one-time equipment allowance equal to the department rate per qualifying project, for at most 3 projects per student. Students with zero qualifying projects get nothing.",
+      "expected": {
+        "ambiguities": [],
+        "missing_facts": [
+          {
+            "label": "missing_information",
+            "evidence": [
+              "the department rate per qualifying project"
+            ],
+            "question": "What amount and currency does the department pay per qualifying project?"
+          }
+        ],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "for at most 3 projects per student"
+            ],
+            "behavior": "Count no more than three projects."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ed-08",
+      "domain": "education",
+      "category": "missing_information",
+      "source": "Convert online lab minutes to practical credits using the faculty conversion factor. Cap the resulting credits at 9. A student who did not submit an activity log receives exactly zero.",
+      "expected": {
+        "ambiguities": [],
+        "missing_facts": [
+          {
+            "label": "missing_information",
+            "evidence": [
+              "using the faculty conversion factor"
+            ],
+            "question": "What conversion rule, including any fractional-credit treatment, turns minutes into credits?"
+          }
+        ],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "Cap the resulting credits at 9."
+            ],
+            "behavior": "Cap credits at 9 after conversion."
+          },
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "did not submit an activity log receives exactly zero"
+            ],
+            "behavior": "Without a log, conversion does not create credits."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ed-09",
+      "domain": "education",
+      "category": "unsupported",
+      "source": "For each oral exam, transcribe the entire student recording, translate the transcript to English, and count words in that translation. Mark translations with fewer than 160 words for review.",
+      "expected": {
+        "ambiguities": [],
+        "missing_facts": [],
+        "unsupported": [
+          {
+            "label": "unsupported_requirement",
+            "evidence": [
+              "transcribe the entire student recording, translate the transcript to English, and count words in that translation"
+            ],
+            "reason": "CSL v1 has no audio, translation or text processing operations."
+          }
+        ],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "fewer than 160 words"
+            ],
+            "behavior": "A translation of exactly 160 words is not marked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ed-10",
+      "domain": "education",
+      "category": "unsupported",
+      "source": "When a student drops a seminar seat, transfer it immediately to the earliest waitlisted student and send a message. If they decline, repeat for the next person until a student accepts or the queue is empty. Offer only one seat at each step.",
+      "expected": {
+        "ambiguities": [],
+        "missing_facts": [],
+        "unsupported": [
+          {
+            "label": "unsupported_requirement",
+            "evidence": [
+              "If they decline, repeat for the next person until a student accepts or the queue is empty."
+            ],
+            "reason": "An event-driven loop with mutable enrollment state cannot execute in pure CSL v1."
+          }
+        ],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "the earliest waitlisted student"
+            ],
+            "behavior": "Existing queue order sets initial priority."
+          },
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "Offer only one seat at each step."
+            ],
+            "behavior": "Do not offer multiple seats in one step."
+          }
+        ]
+      }
+    },
+    {
+      "id": "em-01",
+      "domain": "employment",
+      "category": "explicit",
+      "source": "Compute the on-call meal voucher as $9 per completed callout, capped at $36 per shift. If the employee brought a meal, the voucher is $0 regardless of callout count.",
+      "expected": {
+        "ambiguities": [],
+        "missing_facts": [],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "$9 per completed callout, capped at $36 per shift"
+            ],
+            "behavior": "Without the meal override, award min($9 times completed callouts, $36)."
+          },
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "$0 regardless of callout count"
+            ],
+            "behavior": "A brought meal overrides the positive voucher even after four completed callouts."
+          }
+        ]
+      }
+    },
+    {
+      "id": "em-02",
+      "domain": "employment",
+      "category": "explicit",
+      "source": "Mark a tool custodian as due for renewal when their last inspection was strictly more than 270 days ago. An expired access badge marks them due immediately, regardless of inspection age. Otherwise mark them current.",
+      "expected": {
+        "ambiguities": [],
+        "missing_facts": [],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "strictly more than 270 days ago"
+            ],
+            "behavior": "270 days does not meet the age trigger."
+          },
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "An expired access badge marks them due immediately, regardless of inspection age."
+            ],
+            "behavior": "An expired badge is sufficient for renewal."
+          }
+        ]
+      }
+    },
+    {
+      "id": "em-03",
+      "domain": "employment",
+      "category": "single_ambiguity",
+      "source": "Approve a shift swap for a same-team colleague or a cross-trained colleague with a supervisor signature. Never approve a swap that would leave fewer than 3 people at the desk.",
+      "expected": {
+        "ambiguities": [
+          {
+            "label": "boolean_grouping",
+            "evidence": [
+              "a same-team colleague or a cross-trained colleague with a supervisor signature"
+            ],
+            "readings": [
+              "A signature is required only for the cross-trained route.",
+              "A signature is required on both routes."
+            ],
+            "contrast": "With three at the desk, a same-team colleague who is not cross-trained can swap without a signature only under the first reading."
+          }
+        ],
+        "missing_facts": [],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "Never approve a swap that would leave fewer than 3 people at the desk."
+            ],
+            "behavior": "Coverage below three overrides eligibility under either reading."
+          }
+        ]
+      }
+    },
+    {
+      "id": "em-04",
+      "domain": "employment",
+      "category": "single_ambiguity",
+      "source": "The handover plan lists 26 minutes of standard time, a 9-minute credit for time already logged on joint shifts, and a minimum handover allocation of 20 minutes. Report the minutes still owed. On a solo shift there is no prior credit.",
+      "expected": {
+        "ambiguities": [
+          {
+            "label": "operation_ordering",
+            "evidence": [
+              "26 minutes of standard time, a 9-minute credit for time already logged on joint shifts",
+              "a minimum handover allocation of 20 minutes"
+            ],
+            "readings": [
+              "Deduct the prior credit before enforcing the floor.",
+              "Apply the floor to gross handover time and deduct credited minutes from the amount still owed."
+            ],
+            "contrast": "A joint shift gets a remaining allocation of 20 minutes versus 17 minutes."
+          }
+        ],
+        "missing_facts": [],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "On a solo shift there is no prior credit."
+            ],
+            "behavior": "A solo shift keeps the full 26 minutes."
+          }
+        ]
+      }
+    },
+    {
+      "id": "em-05",
+      "domain": "employment",
+      "category": "multiple_ambiguities",
+      "source": "Limit the weekly training allowance to $75. Account for the already-issued $12 advance when reimbursing claims from workers who received it. Separately, field employees are paid a $20 kit stipend. Workers issued a pool kit get a $0 kit stipend. If neither rule applies, no stipend is paid.",
+      "expected": {
+        "ambiguities": [
+          {
+            "label": "operation_ordering",
+            "evidence": [
+              "Limit the weekly training allowance to $75.",
+              "Account for the already-issued $12 advance when reimbursing claims from workers who received it."
+            ],
+            "readings": [
+              "Deduct the advance before applying the $75 cap to the net claim.",
+              "Apply the $75 cap to the claimed training costs, then deduct the advance as already paid."
+            ],
+            "contrast": "An $85 claim with an advance results in $73 versus $63."
+          },
+          {
+            "label": "rule_precedence",
+            "evidence": [
+              "field employees are paid a $20 kit stipend",
+              "Workers issued a pool kit get a $0 kit stipend."
+            ],
+            "readings": [
+              "Field status entitles the worker to $20 despite pool kit issuance.",
+              "Pool kit issuance overrides field status."
+            ],
+            "contrast": "A field employee with a pool kit gets $20 versus $0; no training inputs are needed for this contrast."
+          }
+        ],
+        "missing_facts": [],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "Separately, field employees are paid a $20 kit stipend."
+            ],
+            "behavior": "The kit stipend is accounted for separately from the training allowance."
+          },
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "the already-issued $12 advance"
+            ],
+            "behavior": "Deduct exactly $12 for a worker who received the advance."
+          }
+        ]
+      }
+    },
+    {
+      "id": "em-06",
+      "domain": "employment",
+      "category": "multiple_ambiguities",
+      "source": "Classify fiber installers or depot technicians with an active mentor badge as eligible for an equipment assessment. Round travel distance to the nearest whole kilometer, with ties upward. File a separate travel flag when distance exceeds 32 km.",
+      "expected": {
+        "ambiguities": [
+          {
+            "label": "boolean_grouping",
+            "evidence": [
+              "fiber installers or depot technicians with an active mentor badge"
+            ],
+            "readings": [
+              "Only depot technicians need an active badge.",
+              "Both roles need an active badge."
+            ],
+            "contrast": "An installer who is not a depot technician and lacks a badge is eligible only under the first reading."
+          },
+          {
+            "label": "rounding_position",
+            "evidence": [
+              "Round travel distance to the nearest whole kilometer, with ties upward.",
+              "File a separate travel flag when distance exceeds 32 km."
+            ],
+            "readings": [
+              "Use rounded kilometers to decide the flag.",
+              "Use raw kilometers to decide the flag and round separately."
+            ],
+            "contrast": "A trip of 32.4 km is flagged only under the raw-distance reading."
+          }
+        ],
+        "missing_facts": [],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "with ties upward"
+            ],
+            "behavior": "A halfway distance rounds upward."
+          },
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "distance exceeds 32 km"
+            ],
+            "behavior": "Exactly 32 km on the comparison basis does not set the travel flag."
+          }
+        ]
+      }
+    },
+    {
+      "id": "em-07",
+      "domain": "employment",
+      "category": "missing_information",
+      "source": "For each approved night transfer, grant 2 travel tokens for every completed mileage block. Ignore partial blocks and grant nothing for transfers that were not approved.",
+      "expected": {
+        "ambiguities": [],
+        "missing_facts": [
+          {
+            "label": "missing_information",
+            "evidence": [
+              "every completed mileage block"
+            ],
+            "question": "How many miles constitute one block?"
+          }
+        ],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "Ignore partial blocks"
+            ],
+            "behavior": "Do not round an incomplete block up."
+          },
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "grant nothing for transfers that were not approved"
+            ],
+            "behavior": "An unapproved transfer earns zero tokens."
+          }
+        ]
+      }
+    },
+    {
+      "id": "em-08",
+      "domain": "employment",
+      "category": "missing_information",
+      "source": "Send a request for an extra uniform to procurement only if the training status is on the approved list and fewer than 3 uniforms have already been issued this quarter.",
+      "expected": {
+        "ambiguities": [],
+        "missing_facts": [
+          {
+            "label": "missing_information",
+            "evidence": [
+              "the training status is on the approved list"
+            ],
+            "question": "Which training statuses are on the approved list?"
+          }
+        ],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "fewer than 3 uniforms have already been issued this quarter"
+            ],
+            "behavior": "Three previously issued uniforms block the request regardless of training status."
+          }
+        ]
+      }
+    },
+    {
+      "id": "em-09",
+      "domain": "employment",
+      "category": "unsupported",
+      "source": "Every Monday at 09:00, open a case in the personnel system for each employee with 4 or more overdue safety acknowledgments. If the case remains open after 48 hours, send a reminder and keep sending one every 48 hours until it closes.",
+      "expected": {
+        "ambiguities": [],
+        "missing_facts": [],
+        "unsupported": [
+          {
+            "label": "unsupported_requirement",
+            "evidence": [
+              "open a case in the personnel system"
+            ],
+            "reason": "A CSL expression cannot create external records."
+          },
+          {
+            "label": "unsupported_requirement",
+            "evidence": [
+              "keep sending one every 48 hours until it closes"
+            ],
+            "reason": "CSL v1 cannot run timers, send messages or maintain an open-ended workflow."
+          }
+        ],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "4 or more overdue safety acknowledgments"
+            ],
+            "behavior": "Four overdue acknowledgments meet the opening trigger."
+          },
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "every 48 hours until it closes"
+            ],
+            "behavior": "Use a fixed 48-hour recurrence and stop after closure."
+          }
+        ]
+      }
+    },
+    {
+      "id": "em-10",
+      "domain": "employment",
+      "category": "unsupported",
+      "source": "Draw one employee name at random from all volunteers for a pilot shift. Give each volunteer equal odds, even if they entered more than once. With no volunteers, leave the shift unassigned.",
+      "expected": {
+        "ambiguities": [],
+        "missing_facts": [],
+        "unsupported": [
+          {
+            "label": "unsupported_requirement",
+            "evidence": [
+              "Draw one employee name at random from all volunteers"
+            ],
+            "reason": "CSL v1 has no random draw or dynamic collection operators."
+          }
+        ],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "Give each volunteer equal odds, even if they entered more than once."
+            ],
+            "behavior": "Duplicate entries do not alter the per-person draw probability."
+          },
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "With no volunteers, leave the shift unassigned."
+            ],
+            "behavior": "Do not draw from an empty pool."
+          }
+        ]
+      }
+    }
+  ]
+}

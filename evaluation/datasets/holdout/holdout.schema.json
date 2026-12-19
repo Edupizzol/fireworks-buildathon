@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CounterSpec frozen holdout v1",
+  "type": "object",
+  "required": ["schema_version", "split", "examples"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"type": "integer", "const": 1},
+    "split": {"const": "holdout"},
+    "examples": {"type": "array", "minItems": 30, "maxItems": 30, "items": {"$ref": "#/$defs/example"}}
+  },
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "evidence": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/text"}
+    },
+    "example": {
+      "type": "object",
+      "required": ["id", "domain", "category", "source", "expected"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^(ec|ed|em)-[0-9]{2}$"},
+        "domain": {"enum": ["e-commerce", "education", "employment"]},
+        "category": {"enum": ["explicit", "single_ambiguity", "multiple_ambiguities", "missing_information", "unsupported"]},
+        "source": {"$ref": "#/$defs/text"},
+        "expected": {"$ref": "#/$defs/expected"}
+      }
+    },
+    "expected": {
+      "type": "object",
+      "required": ["ambiguities", "missing_facts", "unsupported", "controls"],
+      "additionalProperties": false,
+      "properties": {
+        "ambiguities": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/ambiguity"}},
+        "missing_facts": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/missing"}},
+        "unsupported": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/unsupported"}},
+        "controls": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/control"}}
+      }
+    },
+    "ambiguity": {
+      "type": "object",
+      "required": ["label", "evidence", "readings", "contrast"],
+      "additionalProperties": false,
+      "properties": {
+        "label": {"enum": ["boundary_inclusion", "operation_ordering", "rounding_position", "percentage_composition", "boolean_grouping", "rule_precedence"]},
+        "evidence": {"$ref": "#/$defs/evidence"},
+        "readings": {
+          "type": "array", "minItems": 2, "uniqueItems": true,
+          "items": {"$ref": "#/$defs/text"}
+        },
+        "contrast": {"$ref": "#/$defs/text"}
+      }
+    },
+    "missing": {
+      "type": "object",
+      "required": ["label", "evidence", "question"],
+      "additionalProperties": false,
+      "properties": {
+        "label": {"const": "missing_information"},
+        "evidence": {"$ref": "#/$defs/evidence"},
+        "question": {"$ref": "#/$defs/text"}
+      }
+    },
+    "unsupported": {
+      "type": "object",
+      "required": ["label", "evidence", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "label": {"const": "unsupported_requirement"},
+        "evidence": {"$ref": "#/$defs/evidence"},
+        "reason": {"$ref": "#/$defs/text"}
+      }
+    },
+    "control": {
+      "type": "object",
+      "required": ["label", "evidence", "behavior"],
+      "additionalProperties": false,
+      "properties": {
+        "label": {"const": "explicit_requirement"},
+        "evidence": {"$ref": "#/$defs/evidence"},
+        "behavior": {"$ref": "#/$defs/text"}
+      }
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import type { Evaluation } from '../exploration/api.ts';
 import type { Interpretation, Specification } from '../exploration/csl.ts';
 import { describeTracePath, formatExpression, formatValueWithUnit } from '../prototype/format.ts';
@@ -13,10 +14,11 @@ type Props = {
 export function ExecutionTrace({
   specification, interpretation, evaluation, caseLabel, loading = false,
 }: Props) {
+  const headingId = useId();
   return (
-    <section className="panel" aria-labelledby="trace-heading">
+    <section className="panel" aria-labelledby={headingId}>
       <div className="panel-heading">
-        <h2 id="trace-heading">Execution trace</h2>
+        <h2 id={headingId}>Execution trace</h2>
         <span className="panel-meta">
           {interpretation ? `${interpretation.id}${caseLabel ? ` · ${caseLabel}` : ''}` : 'No candidate selected'}
         </span>
@@ -25,7 +27,7 @@ export function ExecutionTrace({
       {loading ? (
         <p className="empty-note">Loading evaluation…</p>
       ) : !interpretation || !evaluation ? (
-        <p className="empty-note">Select an interpretation and a case to inspect its execution trace.</p>
+        <p className="empty-note">Select an interpretation and supply inputs to inspect its execution trace.</p>
       ) : (
         <>
           <p className="trace-summary">

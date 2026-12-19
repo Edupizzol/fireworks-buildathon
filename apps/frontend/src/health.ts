@@ -10,7 +10,7 @@ export function healthLabel(state: HealthState): string {
   return 'Checking backend…';
 }
 
-/** Preserve the CS-07 health-check smoke behavior while keeping the workbench static. */
+/** Preserve the CS-07 health-check smoke behavior. */
 export function useBackendHealth(): HealthState {
   const [state, setState] = useState<HealthState>('checking');
 

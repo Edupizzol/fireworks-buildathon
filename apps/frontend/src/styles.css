@@ -1899,6 +1899,13 @@ button.evidence-resolution:hover {
     display: none;
   }
 
+  /* Let longer mode labels wrap instead of pushing the header past the viewport. */
+  .mode-badge {
+    min-width: 0;
+    white-space: normal;
+    border-radius: 10px;
+  }
+
   .example-tab {
     flex: 1 1 0;
     justify-content: center;
@@ -1996,3 +2003,27 @@ button.evidence-resolution:hover {
     scroll-behavior: auto !important;
   }
 }
+
+/* Editable workbench controls share the prototype's panel and button styles. */
+.requirement-editor, .typed-inputs, .witnesses, .typed-field {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.requirement-editor { padding: 16px; }
+.requirement-editor button { justify-self: start; }
+.workbench-actions, .preset-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block: 8px; }
+.typed-inputs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); }
+.typed-field { gap: 4px; }
+.requirement-editor textarea, .typed-field input, .typed-field select, .workbench-actions select {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  padding: 8px;
+  max-width: 100%;
+}
+.requirement-editor textarea { width: 100%; resize: vertical; }
+.workbench-actions [aria-pressed="true"] { font-weight: 700; }
+.case-button:disabled, .branch-chip:disabled { opacity: .55; cursor: not-allowed; }

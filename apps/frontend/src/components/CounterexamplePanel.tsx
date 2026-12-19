@@ -80,7 +80,7 @@ export function CounterexamplePanel({
     ? 'No counterexample in the active scope'
     : isCanonical && presentation
       ? (presentation.counterexample.question ?? presentation.counterexample.headline)
-      : readableInputs.map(item => `${item.label} ${item.value}`).join(' · ');
+      : readableInputs.map(item => `${item.label} ${item.value}`).join(' · ') || 'Disagreement without input variables';
   const detail = equivalentScope
     ? `The interpretations are equivalent over the whole domain for ${observables.map(name => fieldLabel(presentation, 'outputs', name)).join(', ') || 'the selected outputs'}.`
     : isCanonical && presentation

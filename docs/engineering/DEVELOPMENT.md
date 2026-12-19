@@ -25,7 +25,7 @@ make backend   # Uvicorn with reload at http://127.0.0.1:8000
 make frontend  # Vite at http://127.0.0.1:5173
 ```
 
-Open the frontend address; it shows the result of `GET /health`. The endpoint can also be checked with `curl --fail http://127.0.0.1:8000/health`. `make smoke` and `make check` use separate ports (18000 and 15173), so your development servers can stay running. If the default development ports are busy, set `BACKEND_PORT` or `FRONTEND_PORT` on the respective `make` command and update the other app’s URL or CORS setting to match.
+Open the frontend address for the [exploration workbench](EXPLORATION_FRONTEND.md); its header shows the result of `GET /health`. The endpoint can also be checked with `curl --fail http://127.0.0.1:8000/health`. `make smoke` and `make check` use separate ports (18000 and 15173), so your development servers can stay running. If the default development ports are busy, set `BACKEND_PORT` or `FRONTEND_PORT` on the respective `make` command and update the other app’s URL or CORS setting to match.
 
 No env file is needed. [.env.example](../../.env.example) documents the defaults:
 
@@ -38,7 +38,7 @@ No env file is needed. [.env.example](../../.env.example) documents the defaults
 | --- | --- |
 | Shared CSL | `packages/contracts/src/counterspec_contracts/`; import `Specification`, `validate_spec`, and diagnostics from `counterspec_contracts`. Do not duplicate the types in backend modules. |
 | Backend | `apps/backend/src/counterspec_backend/`; put HTTP handlers in `api/`, and put the concrete interpreter (`engine/`), semantic validation (`interpretations/`), symbolic solver (`solver/`), and extraction (`extraction/`) in their own sibling packages as those issues land. Keep engine logic independent of FastAPI. |
-| Frontend | `apps/frontend/src/`; add prototype components under `components/` when needed. The current health status page is temporary, not product UI or live analysis integration. |
+| Frontend | `apps/frontend/src/`; shared workbench components live under `components/`, and typed API/state logic lives under `exploration/`. |
 | Tests | Keep backend tests in `apps/backend/tests/`. Reuse canonical fixtures in `tests/fixtures/csl/`. Put future cross-module/API integration tests in `tests/integration/` and browser tests in `tests/e2e/`. |
 
 **Heitor:** use the frontend workspace for the CS-06 static fixture prototype. Keep analysis API wiring for Eduardo’s CS-11. For CS-04 and CS-08, add the backend sibling packages above and consume the shared contract; do not put interpretation or extraction logic in the health app. Start with `make typecheck build` for frontend work or `make test-contracts test-backend` for backend work; run `make check` before handoff.

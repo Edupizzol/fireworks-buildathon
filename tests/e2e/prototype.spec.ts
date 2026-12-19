@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto('/');
+  await page.goto('/?view=fixtures');
 });
 
 async function openDetails(page: Page, title: string) {
@@ -170,7 +170,7 @@ test('technical details start collapsed and open with the keyboard', async ({ pa
 
 test('mobile viewport shows the disagreement without horizontal page overflow', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await page.goto('/?view=fixtures');
   await expect(page.getByRole('heading', { name: 'CounterSpec' })).toBeVisible();
   await expect(page.getByRole('tab', { name: /Education/ })).toBeVisible();
   const counterexample = page.getByRole('region', { name: 'Verified counterexample' });

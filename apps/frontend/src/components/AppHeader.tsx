@@ -1,7 +1,8 @@
 import { healthLabel, type HealthState } from '../health.ts';
+import { modeLabel, type Mode } from '../exploration/api.ts';
 import { Icon } from './Icon.tsx';
 
-export function AppHeader({ health }: { health: HealthState }) {
+export function AppHeader({ health, mode, staticExamples }: { health: HealthState; mode?: Mode; staticExamples?: boolean }) {
   return (
     <header className="app-header">
       <div className="app-header__brand">
@@ -14,9 +15,9 @@ export function AppHeader({ health }: { health: HealthState }) {
         </div>
       </div>
       <div className="app-header__meta">
-        <span className="mode-badge" title="Verified snapshot from committed CSL fixtures. No live extraction runs on this page.">
-          <Icon name="flask" size={14} />
-          Static example mode
+        <span className="mode-badge">
+          {staticExamples || mode === 'fixture' ? <Icon name="flask" size={14} /> : null}
+          {staticExamples ? 'Static example mode (not live)' : mode ? modeLabel(mode) : 'Analysis workbench'}
         </span>
         <span className={`health-pill health-pill--${health}`} role="status" title={healthLabel(health)}>
           <span className="health-pill__dot" aria-hidden="true" />

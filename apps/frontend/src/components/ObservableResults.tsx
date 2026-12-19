@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import type { Evaluation } from '../exploration/api.ts';
 import type { Specification, Value } from '../exploration/csl.ts';
 import type { ExamplePresentation } from '../prototype/types.ts';
@@ -30,6 +31,7 @@ function rawValue(value: Value): string {
 export function ObservableResults({
   specification, evaluations, selectedId, onSelect, observables, presentation,
 }: Props) {
+  const headingId = useId();
   const evaluationById = new Map(evaluations.map(evaluation => [evaluation.interpretation_id, evaluation]));
   const interpretations = specification.interpretations;
   const primary = observables.filter(name => Object.hasOwn(specification.outputs, name));
@@ -37,9 +39,9 @@ export function ObservableResults({
   const rows = [...primary.map(name => ({ name, compared: true })), ...secondary.map(name => ({ name, compared: false }))];
 
   return (
-    <section className="panel" aria-labelledby="results-heading">
+    <section className="panel" aria-labelledby={headingId}>
       <div className="panel-heading">
-        <h2 id="results-heading">Results</h2>
+        <h2 id={headingId}>Results</h2>
         <span className="panel-meta">Compared: {primary.map(name => fieldLabel(presentation, 'outputs', name)).join(', ') || 'none'}</span>
       </div>
 

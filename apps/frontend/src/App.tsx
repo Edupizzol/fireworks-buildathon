@@ -1,238 +1,181 @@
-import { useMemo, useState } from 'react';
-import type { Evaluation } from './exploration/api.ts';
+import { useState } from 'react';
 import { AppHeader } from './components/AppHeader.tsx';
 import { AssumptionsPanel } from './components/AssumptionsPanel.tsx';
 import { BranchExplorer } from './components/BranchExplorer.tsx';
-import { ComparisonPanel, type ScopeOption } from './components/ComparisonPanel.tsx';
+import { ComparisonPanel } from './components/ComparisonPanel.tsx';
 import { Disclosure } from './components/Disclosure.tsx';
-import { CounterexamplePanel } from './components/CounterexamplePanel.tsx';
 import { EvidencePanel } from './components/EvidencePanel.tsx';
-import { ExampleSelector } from './components/ExampleSelector.tsx';
 import { ExecutionTrace } from './components/ExecutionTrace.tsx';
+import { RequestNotice, TypedInputs, type ExplorationActions } from './components/ExplorationControls.tsx';
 import { InterpretationCards } from './components/InterpretationCards.tsx';
 import { ObservableResults } from './components/ObservableResults.tsx';
 import { RequirementText } from './components/RequirementText.tsx';
-import { examples, fixtureData, findExample } from './fixtures/index.ts';
+import { VerifiedWitnesses } from './components/VerifiedWitnesses.tsx';
+import { modeLabel, type AnalyzeResponse } from './exploration/api.ts';
+import { presets } from './exploration/presets.ts';
+import type { ExplorationState } from './exploration/state.ts';
+import { useExploration } from './exploration/useExploration.ts';
 import { useBackendHealth } from './health.ts';
-import { differingObservables, fieldLabel } from './prototype/format.ts';
-import type { StaticExample } from './prototype/types.ts';
-
-function defaultCase(example: StaticExample) {
-  return example.cases.find(item => item.isCounterexample) ?? example.cases[0];
-}
-
-function defaultInterpretation(example: StaticExample) {
-  return example.specification.interpretations[0]?.id ?? null;
-}
+import { toComparisonView } from './prototype/comparison.ts';
 
 export function App() {
   const health = useBackendHealth();
-  const [exampleId, setExampleId] = useState(examples[0].id);
-  const [selectedId, setSelectedId] = useState<string | null>(defaultInterpretation(examples[0]));
-  const [selectedCaseId, setSelectedCaseId] = useState<string>(defaultCase(examples[0])?.id ?? '');
-  const [activeScopeId, setActiveScopeId] = useState<string>('primary');
-  const [selectedEvidenceId, setSelectedEvidenceId] = useState<string | null>(null);
-
-  const example = useMemo(() => findExample(exampleId), [exampleId]);
-  const scopeOptions = useMemo<ScopeOption[]>(() => [
-    {
-      id: 'primary',
-      label: 'Declared outputs',
-      note: 'Compares every observable declared by the fixture. Domains and observables bound every equivalence claim.',
-      observables: example.specification.observables,
-      comparison: example.comparison,
-    },
-    ...example.alternateScopes,
-  ], [example]);
-  const activeScope = scopeOptions.find(option => option.id === activeScopeId) ?? scopeOptions[0];
-  const activeComparison = activeScope.comparison;
-  const currentCase = example.cases.find(item => item.id === selectedCaseId) ??
-    defaultCase(example) ?? example.cases[0];
-  const interpretations = example.specification.interpretations;
-  const selectedInterpretation = interpretations.find(item => item.id === selectedId) ?? interpretations[0] ?? null;
-
-  const evaluations = useMemo<Evaluation[]>(() => {
-    if (!currentCase) return [];
-    return interpretations
-      .map(item => currentCase.evaluations[item.id])
-      .filter((item): item is Evaluation => Boolean(item));
-  }, [currentCase, interpretations]);
-
-  const selectedEvaluation = selectedInterpretation && currentCase
-    ? currentCase.evaluations[selectedInterpretation.id] ?? null
-    : null;
-  const activeObservables = activeComparison.observables;
-  const activeDiffering = useMemo(
-    () => differingObservables(activeObservables, evaluations),
-    [activeObservables, evaluations],
-  );
-  const equivalentScope = activeComparison.pairs.length > 0 &&
-    activeComparison.pairs.every(pair => pair.status === 'EQUIVALENT_WITHIN_DOMAIN');
-  const isCanonicalCase = Boolean(currentCase && example.presentation.counterexample.caseId === currentCase.id);
-  const minimized = isCanonicalCase && example.presentation.counterexample.minimized;
-
-  const trace = selectedInterpretation
-    ? `${presentationName(example, selectedInterpretation.id)}${currentCase ? ` · ${currentCase.label}` : ''}`
-    : 'No interpretation selected';
-
-  function selectExample(id: string) {
-    const next = findExample(id);
-    setExampleId(next.id);
-    setSelectedId(defaultInterpretation(next));
-    setSelectedCaseId(defaultCase(next)?.id ?? '');
-    setActiveScopeId('primary');
-    setSelectedEvidenceId(null);
-  }
-
-  function toggleEvidence(id: string) {
-    setSelectedEvidenceId(previous => (previous === id ? null : id));
-  }
-
+  const { state, actions } = useExploration({ initialText: presets[0].text });
+  const result = state.analysis.status === 'ready' ? state.analysis.result : null;
   return (
     <div className="app">
-      <a className="skip-link" href="#example-panel">Skip to example</a>
-      <AppHeader health={health} />
+      <a className="skip-link" href="#requirement">Skip to requirement</a>
+      <AppHeader health={health} mode={result?.mode} />
       <main className="page">
-        <div className="toolbar">
-          <ExampleSelector examples={examples} activeId={example.id} onChange={selectExample} />
+        <div className="toolbar workbench-actions">
+          <div className="preset-buttons" role="group" aria-label="Requirement presets">
+          {presets.map(preset => (
+            <button type="button" className="case-button" key={preset.label} aria-pressed={preset.text === state.text}
+              onClick={() => actions.setText(preset.text)}>{preset.label}</button>
+          ))}
+          </div>
+          <a className="case-button" href="?view=fixtures">Offline fixtures</a>
         </div>
-
-        <div
-          id="example-panel"
-          role="tabpanel"
-          aria-labelledby={`example-tab-${example.id}`}
-          className="example-panel"
-          data-example={example.id}
-          tabIndex={-1}
-        >
+        <div className="example-panel">
           <div className="hero">
             <section className="requirement" aria-labelledby="requirement-heading">
               <div className="requirement__bar">
-                <h2 id="requirement-heading" className="requirement__label">Requirement</h2>
-                <p className="requirement__domain">{example.domainSummary}</p>
+                <h2 id="requirement-heading" className="requirement__label"><label htmlFor="requirement">Requirement</label></h2>
               </div>
-              <RequirementText
-                source={example.specification.source}
-                evidence={example.specification.source_evidence}
-                ambiguities={example.specification.ambiguities}
-                selectedEvidenceId={selectedEvidenceId}
-                onSelectEvidence={toggleEvidence}
-                presentation={example.presentation}
-              />
+              <form className="requirement-editor" onSubmit={event => { event.preventDefault(); actions.analyze(); }}>
+                <textarea id="requirement" rows={5} value={state.text} onChange={event => actions.setText(event.target.value)} />
+                <button className="case-button" type="submit" disabled={!state.text.trim() || state.analysis.status === 'loading'}>Analyze requirement</button>
+              </form>
+              {result ? <HighlightedSource result={result} /> : null}
             </section>
-
-            <CounterexamplePanel
-              specification={example.specification}
-              inputs={currentCase?.inputs ?? {}}
-              evaluations={evaluations}
-              differingObservables={activeDiffering}
-              observables={activeObservables}
-              minimized={minimized}
-              equivalentScope={equivalentScope}
-              presentation={example.presentation}
-              cases={example.cases}
-              selectedCaseId={currentCase?.id}
-              onSelectCase={setSelectedCaseId}
-              disagreementSummary={example.disagreementSummary}
-            />
+            {result ? (
+              <VerifiedWitnesses specification={result.specification} comparison={result.comparison} onLoad={actions.loadInputs} />
+            ) : (
+              <section className="panel">
+                <h2>Explore possible interpretations</h2>
+                <p>Analyze the requirement to see what the backend can verify. Presets load text only.</p>
+                <RequestNotice request={state.analysis} operation="Analysis" onRetry={() => actions.retry('analysis')} />
+              </section>
+            )}
           </div>
-
-          <InterpretationCards
-            specification={example.specification}
-            selectedId={selectedInterpretation?.id ?? null}
-            onSelect={setSelectedId}
-            comparison={activeComparison}
-            presentation={example.presentation}
-          />
-
-          <section className="section details" aria-labelledby="details-heading">
-            <div className="section-heading">
-              <h2 id="details-heading">Technical details</h2>
-              <p className="section-hint">Traces, solver evidence and the raw CSL behind every result.</p>
-            </div>
-            <div className="detail-list">
-              <Disclosure
-                title="All results"
-                hint={`${Object.keys(example.specification.outputs).length} outputs · ${activeObservables.map(name => fieldLabel(example.presentation, 'outputs', name)).join(', ')} compared`}
-              >
-                <ObservableResults
-                  specification={example.specification}
-                  evaluations={evaluations}
-                  selectedId={selectedInterpretation?.id ?? null}
-                  onSelect={setSelectedId}
-                  observables={activeObservables}
-                  presentation={example.presentation}
-                />
-              </Disclosure>
-              <Disclosure title="Execution trace" hint={trace}>
-                <ExecutionTrace
-                  specification={example.specification}
-                  interpretation={selectedInterpretation}
-                  evaluation={selectedEvaluation}
-                  caseLabel={currentCase?.label}
-                />
-              </Disclosure>
-              <Disclosure
-                title="Solver verification and equivalence"
-                hint={`${activeComparison.pairs.length} pair${activeComparison.pairs.length === 1 ? '' : 's'} checked · scope: ${activeScope.label}`}
-              >
-                <ComparisonPanel
-                  specification={example.specification}
-                  comparison={activeComparison}
-                  scopeOptions={scopeOptions}
-                  activeScopeId={activeScope.id}
-                  onScopeChange={setActiveScopeId}
-                  selectedId={selectedInterpretation?.id ?? null}
-                  onSelectInterpretation={setSelectedId}
-                  stateSamples={fixtureData.stateSamples}
-                  presentation={example.presentation}
-                />
-              </Disclosure>
-              <Disclosure
-                title="Decision branches"
-                hint={`${example.specification.ambiguities.length} ambiguit${example.specification.ambiguities.length === 1 ? 'y' : 'ies'} · ${interpretations.length} interpretations`}
-              >
-                <BranchExplorer
-                  specification={example.specification}
-                  selectedId={selectedInterpretation?.id ?? null}
-                  onSelect={setSelectedId}
-                  comparison={activeComparison}
-                  presentation={example.presentation}
-                />
-              </Disclosure>
-              <Disclosure title="Source evidence" hint={`${example.specification.source_evidence.length} highlighted spans`}>
-                <EvidencePanel
-                  specification={example.specification}
-                  selectedEvidenceId={selectedEvidenceId}
-                  onSelectEvidence={toggleEvidence}
-                  onSelectInterpretation={setSelectedId}
-                  presentation={example.presentation}
-                />
-              </Disclosure>
-              <Disclosure
-                title="Assumptions and oracle notes"
-                hint={`${example.specification.assumptions.length} assumptions · ${example.presentation.notes.length} notes`}
-              >
-                <AssumptionsPanel
-                  assumptions={example.specification.assumptions}
-                  notes={example.presentation.notes}
-                />
-              </Disclosure>
-            </div>
-          </section>
+          {result ? <AnalysisDetails result={result} state={state} actions={actions} /> : null}
         </div>
       </main>
-      <footer className="app-footer">
-        <p>
-          <strong>Static example mode.</strong> Verified snapshot generated from committed CSL fixtures and oracles.
-          No live extraction or API analysis runs on this page.
-        </p>
-        <p className="app-footer__meta">{fixtureData.generatedFrom} · CSL v1</p>
-      </footer>
+      <footer className="app-footer"><p>CSL v1 · Interpretations are never chosen automatically.</p></footer>
     </div>
   );
 }
 
-function presentationName(example: StaticExample, id: string): string {
-  return example.presentation.interpretationLabels[id]?.name ?? id;
+function HighlightedSource({ result }: { result: AnalyzeResponse }) {
+  const [selected, setSelected] = useState<string | null>(null);
+  const toggle = (id: string) => setSelected(previous => previous === id ? null : id);
+  const spec = result.specification;
+  return (
+    <>
+      <RequirementText source={spec.source} evidence={spec.source_evidence} ambiguities={spec.ambiguities}
+        selectedEvidenceId={selected} onSelectEvidence={toggle} />
+      <Disclosure title="Source evidence" hint={`${spec.source_evidence.length} highlighted spans`}>
+        <EvidencePanel specification={spec} selectedEvidenceId={selected} onSelectEvidence={toggle} />
+      </Disclosure>
+    </>
+  );
+}
+
+function AnalysisDetails({ result, state, actions }: {
+  result: AnalyzeResponse; state: ExplorationState; actions: ExplorationActions;
+}) {
+  const spec = result.specification;
+  const comparison = toComparisonView(result.comparison);
+  const viableIds = state.acceptedClarification?.clarification.viable_ids;
+  const interpretation = spec.interpretations.find(item => item.id === state.selectedId) ?? null;
+  const evaluated = state.evaluation.status === 'ready' ? state.evaluation.result : null;
+  return (
+    <>
+      {result.limitations.length ? <ul>{result.limitations.map((note, i) => <li key={i}>{note}</li>)}</ul> : null}
+      <InterpretationCards specification={spec} selectedId={state.selectedId} onSelect={actions.selectCandidate}
+        comparison={comparison} viableIds={viableIds} />
+      <ClarificationPanel result={result} state={state} actions={actions} />
+      <section className="section" aria-labelledby="evaluate-title">
+        <div className="section-heading"><h2 id="evaluate-title">Try concrete inputs</h2></div>
+        <TypedInputs specification={spec} state={state} actions={actions} />
+        {!interpretation ? <p>Select a candidate to evaluate. Loading a witness only fills the inputs.</p> : <p>Selected candidate: {interpretation.id}</p>}
+        <RequestNotice request={state.evaluation} operation="Evaluation" onRetry={() => actions.retry('evaluation')} />
+        {evaluated ? (
+          <>
+            <p>{modeLabel(evaluated.mode)} · Concrete evaluation</p>
+            {evaluated.limitations.map((note, i) => <p key={i}>{note}</p>)}
+            <ObservableResults specification={spec} evaluations={[evaluated.evaluation]} selectedId={state.selectedId}
+              observables={evaluated.evaluation.observables} />
+            <Disclosure title="Execution trace" hint={interpretation?.id ?? ''}>
+              <ExecutionTrace specification={spec} interpretation={interpretation} evaluation={evaluated.evaluation} />
+            </Disclosure>
+          </>
+        ) : null}
+      </section>
+      <section className="section details" aria-labelledby="details-heading">
+        <div className="section-heading"><h2 id="details-heading">Technical details</h2></div>
+        <div className="detail-list">
+          <Disclosure title="Solver verification and equivalence" hint={`${comparison.pairs.length} pair comparisons`}>
+            <ComparisonPanel specification={spec} comparison={comparison} />
+          </Disclosure>
+          <Disclosure title="Decision branches" hint={`${spec.ambiguities.length} ambiguities`}>
+            <BranchExplorer specification={spec} selectedId={state.selectedId} onSelect={actions.selectCandidate}
+              comparison={comparison} viableIds={viableIds} />
+          </Disclosure>
+          <Disclosure title="Assumptions" hint={`${spec.assumptions.length} recorded`}>
+            <AssumptionsPanel assumptions={spec.assumptions} />
+          </Disclosure>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function ClarificationPanel({ result, state, actions }: {
+  result: AnalyzeResponse; state: ExplorationState; actions: ExplorationActions;
+}) {
+  const accepted = state.acceptedClarification;
+  const current = accepted?.clarification;
+  const pending = state.clarification.status === 'loading';
+  const question = current?.status === 'QUESTION' ? current.question : undefined;
+  const pair = accepted?.comparison.pairs.find(pair => pair.status === 'DIVERGENT' && question?.witness_pair?.every(
+    id => pair.interpretation_ids.includes(id),
+  ));
+  return (
+    <section className="section panel" aria-labelledby="clarification-title">
+      <div className="panel-heading"><h2 id="clarification-title">Clarification</h2></div>
+      <RequestNotice request={state.clarification} operation="Clarification" onRetry={() => actions.retry('clarification')} />
+      {!accepted || !current ? (
+        state.clarification.status === 'idle' ? <button className="case-button" type="button" onClick={actions.startClarification}>Start clarification</button> : null
+      ) : (
+        <>
+          <p>{modeLabel(accepted.mode)} · {current.status === 'RESOLVED' ? 'Resolved behavior' : current.status === 'INCONCLUSIVE' ? 'Inconclusive' : 'Question'}</p>
+          <p>Remaining candidates: {current.viable_ids.join(', ') || 'none'}</p>
+          {[...accepted.limitations, ...current.limitations].map((note, i) => <p key={i}>{note}</p>)}
+          {question ? (
+            <>
+              <p><strong>{question.prompt}</strong></p>
+              {pair ? <Disclosure title="Question witness" hint={pair.interpretation_ids.join(' ↔ ')}>
+                <VerifiedWitnesses specification={result.specification} comparison={{ ...accepted.comparison, pairs: [pair] }} onLoad={actions.loadInputs} />
+              </Disclosure> : null}
+              <div className="workbench-actions" role="group" aria-label="Clarification options">
+                {question.options.map(option => <button className="case-button" type="button" key={option}
+                  disabled={pending} onClick={() => actions.answer(option)}>{option}</button>)}
+              </div>
+            </>
+          ) : null}
+          <h3>Decision history</h3>
+          {current.history.length ? (
+            <>
+              <ol>{current.history.map(({ answer, rationale, eliminated_ids, remaining_ids }, i) => (
+                <li key={i}><strong>{answer.ambiguity_id}: {answer.option_id}</strong> — {rationale}
+                  <br />Eliminated: {eliminated_ids.join(', ') || 'none'} · Remaining: {remaining_ids.join(', ') || 'none'}</li>
+              ))}</ol>
+              <button className="case-button" type="button" disabled={pending} onClick={actions.undo}>Undo last decision</button>
+            </>
+          ) : <p>No accepted decisions yet.</p>}
+        </>
+      )}
+    </section>
+  );
 }

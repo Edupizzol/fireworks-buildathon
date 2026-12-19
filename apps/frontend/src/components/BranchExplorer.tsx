@@ -10,10 +10,11 @@ type Props = {
   selectedId: string | null;
   onSelect: (id: string) => void;
   comparison?: ComparisonView;
+  viableIds?: readonly string[];
   presentation?: ExamplePresentation;
 };
 
-export function BranchExplorer({ specification, selectedId, onSelect, comparison, presentation }: Props) {
+export function BranchExplorer({ specification, selectedId, onSelect, comparison, presentation, viableIds }: Props) {
   const ambiguities = specification.ambiguities;
   const indexes = evidenceIndexMap(specification.source_evidence);
 
@@ -60,6 +61,7 @@ export function BranchExplorer({ specification, selectedId, onSelect, comparison
                               className={`branch-chip${selected ? ' is-selected' : ''}`}
                               style={accentStyle(index)}
                               aria-pressed={selected}
+                              disabled={viableIds !== undefined && !viableIds.includes(interpretation.id)}
                               aria-label={`Select interpretation ${interpretation.id}${presentation?.interpretationLabels[interpretation.id]?.name ? `: ${presentation.interpretationLabels[interpretation.id].name}` : ''}`}
                               onClick={() => onSelect(interpretation.id)}
                             >

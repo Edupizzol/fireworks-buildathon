@@ -2,7 +2,7 @@ import { Icon } from './Icon.tsx';
 import type { Specification } from '../exploration/csl.ts';
 import type { AlternateScope, ComparisonView, ExamplePresentation, PairStateSample } from '../prototype/types.ts';
 import { comparisonTone } from '../prototype/comparison.ts';
-import { formatElapsed, formatInputs } from '../prototype/format.ts';
+import { formatDomainDisplay, formatElapsed, formatInputs } from '../prototype/format.ts';
 import { StatusBadge } from './StatusBadge.tsx';
 
 export type ScopeOption = AlternateScope;
@@ -70,6 +70,8 @@ export function ComparisonPanel({
         <p className="scope-note">Observables in scope: {comparison.observables.join(', ') || 'none'}.</p>
       )}
 
+      <p className="scope-note">Input bounds: {Object.entries(comparison.domains).map(([name, domain]) =>
+        `${name}: ${formatDomainDisplay(specification.inputs[name], domain)}`).join(' · ') || 'none'}.</p>
       <div className="class-list" aria-label="Equivalence classes">
         {comparison.classes.map((group, index) => (
           <div key={group.representative_id} className="class-row">
@@ -133,7 +135,7 @@ export function ComparisonPanel({
                   </span>
                 ) : null}
                 {pair.status === 'EQUIVALENT_WITHIN_DOMAIN' ? <span>no disagreement within domain</span> : null}
-                <span className="pair-elapsed">snapshot solver {formatElapsed(pair.solver_elapsed_ms)}</span>
+                <span className="pair-elapsed">solver {formatElapsed(pair.solver_elapsed_ms)}</span>
               </span>
             </div>
           );

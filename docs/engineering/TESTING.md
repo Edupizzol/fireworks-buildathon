@@ -18,3 +18,6 @@ Playwright starts Uvicorn and Vite, waits up to 45 seconds per server, and tears
 Application CI runs four independent jobs on pull requests and pushes to `main`. The contract and backend jobs use `uv run --locked`; the frontend uses `npm ci`, and the smoke job installs both locked environments and Chromium with its OS dependencies. The separate Repository Hygiene CI is unchanged.
 
 Add deterministic regression tests for new behavior. Report observed results and any skipped or blocked checks before requesting review.
+
+CS-08 uses deterministic mock inference in backend CI. For focused commands and the
+opt-in checkout and education provider smoke, see [Live extraction](EXTRACTION.md).

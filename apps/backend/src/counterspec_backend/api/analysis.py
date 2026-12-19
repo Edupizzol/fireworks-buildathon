@@ -49,7 +49,8 @@ class StrictJSONRoute(APIRoute):
         handle = super().get_route_handler()
 
         async def bounded(request: Request):
-            request.state.deadline = Deadline.start(service.DEFAULT_TIMEOUT_MS)
+            timeout_ms = request.app.state.analyze_timeout_ms if self.endpoint is analyze else service.DEFAULT_TIMEOUT_MS
+            request.state.deadline = Deadline.start(timeout_ms)
             media_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
             if not (media_type == "application/json" or (media_type.startswith("application/") and media_type.endswith("+json"))):
                 raise AnalysisFailure("unsupported_media_type", "Send an application/json request body")
@@ -61,8 +62,8 @@ class StrictJSONRoute(APIRoute):
         return bounded
 
 
-def get_adapters() -> Adapters:
-    return Adapters()
+def get_adapters(request: Request) -> Adapters:
+    return request.app.state.adapters
 
 
 async def get_analysis(request: Request, adapters: Annotated[Adapters, Depends(get_adapters)]) -> service.Analysis:

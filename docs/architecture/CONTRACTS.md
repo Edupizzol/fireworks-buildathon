@@ -434,7 +434,7 @@ Export requires the chosen candidate to remain viable. Without answers, the full
 
 ### Resource limits and errors
 
-- 512 KiB streaming request body cap (even without `Content-Length`); UTF-8, strict CSL JSON decoder, 64 levels of JSON nesting including the HTTP envelope, no duplicate keys, floats, non-finite literals or unsafe integers in CSL fields. Existing CSL declaration, AST depth/size, and precision limits in §6.5 apply. Text is capped at 10,000 code points; there are at most 8 candidates, 28 pair attempts, 8 proposed answers and 8 concrete input values. Raw extractor output is capped at 512 KiB per document. Export bundles allow up to 64 golden cases and 65,536 characters of test source.
+- 512 KiB streaming request body cap (even without `Content-Length`); UTF-8, strict CSL JSON decoder, 64 levels of JSON nesting including the HTTP envelope, no duplicate keys, floats, non-finite literals or unsafe integers in CSL fields. Existing CSL declaration, AST depth/size, and precision limits in §6.5 apply. Text is capped at 10,000 code points; there are at most 8 candidates, 28 pair attempts, 8 proposed answers and 8 concrete input values. Raw extractor output is capped at 512 KiB per document. Configured live `/analyze` has a 45-second cooperative total budget, with a wall-clock cap of 20 seconds per inference call and at most one repair on invalid model output. Other analysis routes retain their two-second budget. Export bundles allow up to 64 golden cases and 65,536 characters of test source.
 - One 2,000 ms monotonic deadline starts before reading the body and includes validation, adapter calls, worker queue time, comparisons, and optimization. Comparison and optimization receive only the remaining milliseconds; discovery and grouping run before optimization. No new solver work starts after exhaustion. Unattempted/late pair proofs become timed-out `UNKNOWN`; completed proofs survive exhaustion in later phases. Non-comparison phases that miss their deadline return HTTP 504. Sync engines/adapters run in the worker pool, not on the event loop. This is a cooperative budget, not a process kill: bounded Python work, native solver teardown, grouping and response serialization can add overhead; downstream adapters must time-limit their own I/O/work to the remaining budget.
 - Errors are `{error, message, issues, missing_facts, mode?, dependency?}`. `issues` uses §8 diagnostic records; up to 32 Pydantic request diagnostics are returned. `missing_facts` lists unresolved requirement facts from an adapter, not missing concrete input fields. `mode` is omitted for errors before adapter wiring is known. Unexpected implementation errors remain server errors, not fabricated analysis outcomes.
 
@@ -452,3 +452,11 @@ Export requires the chosen candidate to remain viable. Without answers, the full
 Python addition: `PairResult.timed_out` defaults to `False`; CS-05 sets it for deadline and Z3 timeout/cancellation outcomes. It does not alter `Status`, scope hashing, or proof rules. See the [adapter handoff and runnable examples](../engineering/ANALYSIS_API.md).
 
 CS-04 implements the existing `SemanticValidator.validate` protocol. `ValidatedSpecification` adds optional normalized `provenance`; CS-09 prefers it over the input sidecar and rechecks retained references. `SemanticResult.graph` is Python-only. See the [semantic validator guide](../engineering/SEMANTIC_VALIDATION.md) and [ADR 0007](decisions/0007-interpretation-normalization.md). No CSL JSON Schema or HTTP shape changes.
+
+CS-08 adds no request fields: the production factory installs CS-04 and enables
+inference only with server credentials and model configuration. For live extraction,
+`missing_facts` (HTTP 422) contains specific questions in the existing `missing_facts`
+array; `unsupported_specification` (HTTP 422) contains no partial specification.
+Absent configuration, provider/invalid-response failures, and inference timeouts
+map to `unavailable_dependency` (503), `dependency_failure` (502), and `timeout`
+(504), respectively. See the [live extraction guide](../engineering/EXTRACTION.md).

@@ -115,13 +115,11 @@ def test_optional_minimization_and_fallback(monkeypatch):
 
 @pytest.mark.parametrize(("path", "payload", "dependency"), [
     ("/analyze", {"text": EDUCATION.source}, "extraction"),
-    ("/interpretations/inspect", bundle(interpretation_id="A"), "semantic_validation"),
-    ("/compare", bundle(), "semantic_validation"),
-    ("/evaluate", bundle(interpretation_id="A", inputs={"grade": 699}), "semantic_validation"),
     ("/clarify", bundle(), "clarification"),
     ("/export", bundle(interpretation_id="A"), "export"),
 ])
-def test_default_production_dependencies_are_unavailable(path, payload, dependency):
+def test_unconfigured_production_dependencies_are_unavailable(path, payload, dependency, monkeypatch):
+    monkeypatch.delenv("COUNTERSPEC_INFERENCE_API_KEY", raising=False)
     result = post(path, payload)
     assert result.status_code == 503
     assert result.json()["error"] == "unavailable_dependency"
@@ -195,13 +193,14 @@ def test_candidate_limit_and_precise_numeric_diagnostic():
     assert issue["path"].endswith("domains.grade.max")
 
 
-def test_structurally_valid_mutated_spec_never_reaches_engines(monkeypatch):
+def test_mutated_spec_cannot_bypass_fixture_allowlist_or_live_semantics(monkeypatch):
     changed = bundle(interpretation_id="A", inputs={"grade": 699})
     changed["specification"]["definitions"][1]["expr"]["value"] = 650
     monkeypatch.setattr(engine, "evaluate", lambda *args, **kwargs: pytest.fail("untrusted input reached engine"))
     response = post("/evaluate", changed, deps=fixture_adapters())
     assert response.json()["error"] == "unsupported_specification"
-    assert post("/evaluate", changed).json()["error"] == "unavailable_dependency"
+    changed["specification"]["outputs"]["passed"] = {"kind": "int", "unit": "grade"}
+    assert post("/evaluate", changed).json()["error"] == "invalid_specification"
 
 
 def test_missing_facts_and_extraction_timeout():

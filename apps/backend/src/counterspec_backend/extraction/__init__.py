@@ -6,7 +6,7 @@ from functools import cache
 from typing import Annotated, Literal
 
 from counterspec_contracts import (
-    ContractValidationError, strict_json_loads, validate_provenance_sidecar, validate_spec,
+    ContractValidationError, ErrorCode, strict_json_loads, validate_provenance_sidecar, validate_spec,
 )
 from counterspec_contracts.schema import generate_provenance_schema, generate_specification_schema
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -64,11 +64,169 @@ def _response_schema() -> dict:
                 portable(value)
 
     portable(envelope)
+    _collapse_ast_union(envelope)
+    interpretation = envelope["$defs"].get("Interpretation")
+    if isinstance(interpretation, dict):
+        decisions = interpretation.get("properties", {}).get("decisions")
+        if isinstance(decisions, dict):
+            decisions["description"] = (
+                "Keys are exact declared ambiguity IDs; values are one of that ambiguity's declared options."
+            )
+    record = envelope["$defs"].get("ProvenanceRecord")
+    if isinstance(record, dict):
+        record["description"] = (
+            "A public-safe link from a source fact to an AST location. Every record must set "
+            "definition_id for a threshold/rate at a definition root, interpretation_id plus output "
+            "for a condition, or a nonempty ast_path for another AST location."
+        )
+        ast_path = record.get("properties", {}).get("ast_path")
+        if isinstance(ast_path, dict):
+            for branch in ast_path.get("anyOf", []):
+                if isinstance(branch, dict) and branch.get("type") == "array":
+                    branch["minItems"] = 1
+                    branch["description"] = (
+                        "Nonempty path: first index selects a definition or interpretation-result root, "
+                        "followed by child indexes."
+                    )
     return envelope
+
+
+def _collapse_ast_union(schema: dict) -> None:
+    """Group the provider grammar while CS-01 and CS-04 remain authoritative.
+
+    The full CSL schema repeats a 26-way recursive ``oneOf`` at every AST
+    operand. Provider structured-output compilers can reject that expansion as
+    too large. Group the operators by their required-field shape into one
+    recursive 10-way union. Each branch keeps its operator enum, required
+    fields, and closed object shape; ``validate_spec`` still enforces the exact
+    per-operator contract before any CSL reaches the engine.
+    """
+
+    definitions = schema.get("$defs", {})
+    node_defs = {
+        name: definition
+        for name, definition in definitions.items()
+        if isinstance(definition, dict)
+        and isinstance(definition.get("properties"), dict)
+        and isinstance(definition["properties"].get("type"), dict)
+        and isinstance(definition["properties"]["type"].get("const"), str)
+    }
+    if not node_defs:
+        return
+
+    groups: dict[tuple[tuple[str, ...], tuple[str, ...]], list[str]] = {}
+    for name, definition in node_defs.items():
+        shape = (tuple(sorted(definition["properties"])), tuple(sorted(definition.get("required", []))))
+        groups.setdefault(shape, []).append(name)
+
+    branches: list[dict] = []
+    for (_properties, required), names in sorted(groups.items(), key=lambda item: item[1][0]):
+        types = sorted(node_defs[name]["properties"]["type"]["const"] for name in names)
+        merged: dict = {}
+        for name in names:
+            for prop, prop_schema in node_defs[name]["properties"].items():
+                if prop != "type":
+                    merged.setdefault(prop, prop_schema)
+        type_set = set(types)
+        if type_set == {"const"}:
+            note = (
+                "kind is int, decimal, or bool; int omits scale, decimal declares unit and scale, bool has neither. "
+                "Scale a decimal constant to the operand it is compared with (for example, 8.4 at scale 2 is value 840)."
+            )
+        elif type_set == {"round"} or type_set <= {"floor", "ceil"}:
+            note = "Preserves the argument's kind, unit, and scale."
+        elif type_set == {"div_const"}:
+            note = "Preserves the argument's kind and unit; target_scale sets the result scale."
+        elif type_set <= {"neg", "abs", "not"}:
+            note = "neg and abs take numeric operands; not takes a boolean."
+        elif type_set == {"ite"}:
+            note = "condition must be boolean; both arms must have identical kind, unit, and scale."
+        elif type_set <= {"add", "sub", "min", "max", "and", "or", "implies", "xor", "eq", "neq", "gt", "gte", "lt", "lte"}:
+            note = "Both operands must have identical kind, unit, and scale; boolean operators take booleans."
+        else:
+            note = "Use the required fields for the selected operator."
+        branches.append({
+            "type": "object",
+            "description": f"CSL AST node ({', '.join(types)}). {note}",
+            "properties": {"type": {"enum": types}, **merged},
+            "required": list(required),
+            "additionalProperties": False,
+        })
+    definitions["CslExpr"] = {"oneOf": branches}
+    for name in node_defs:
+        definitions.pop(name, None)
+
+    def replace_union(node: object) -> None:
+        if isinstance(node, dict):
+            one_of = node.get("oneOf")
+            if isinstance(one_of, list) and one_of and all(
+                isinstance(branch, dict)
+                and set(branch) == {"$ref"}
+                and isinstance(branch["$ref"], str)
+                and branch["$ref"].startswith("#/$defs/")
+                and branch["$ref"].removeprefix("#/$defs/") in node_defs
+                for branch in one_of
+            ):
+                node.clear()
+                node["$ref"] = "#/$defs/CslExpr"
+                return
+            for value in node.values():
+                replace_union(value)
+        elif isinstance(node, list):
+            for value in node:
+                replace_union(value)
+
+    replace_union(schema)
 
 
 class _InvalidDraft(Exception):
     """Only fixed, server-authored repair hints are sent to the model."""
+
+
+_CONTRACT_HINTS = {
+    ErrorCode.INVALID_SCALE: (
+        "Numeric constants use exact integer ticks: int constants omit scale, decimal constants declare "
+        "scale, and bool constants have no unit or scale."
+    ),
+    ErrorCode.INVALID_UNIT: "Use compatible units; bool values are unitless and decimal constants declare a unit.",
+    ErrorCode.MISSING_UNIT: "Numeric constants must declare a unit; bool constants are unitless.",
+    ErrorCode.INVALID_DOMAIN: "Declare inclusive bounds within safe integers; bool inputs have no numeric bounds.",
+    ErrorCode.INVALID_STEP: "Every step must be a positive safe integer.",
+    ErrorCode.INVALID_DIVISOR: "Every divisor must be a positive safe integer.",
+    ErrorCode.DIVISION_BY_ZERO: "Every divisor must be a positive safe integer.",
+    ErrorCode.UNDEFINED_REFERENCE: "References must target declared inputs, outputs, definitions, evidence, or interpretations.",
+    ErrorCode.UNDEFINED_INPUT: "Every referenced input must be declared in inputs.",
+    ErrorCode.FORWARD_REFERENCE: "Definitions may reference only earlier definitions, never themselves or later ones.",
+    ErrorCode.CYCLIC_REFERENCE: "References must point backward and must not form a cycle.",
+    ErrorCode.DUPLICATE_IDENTIFIER: "Every identifier must be unique within its declared namespace.",
+    ErrorCode.INVALID_OBSERVABLE: "Every observable must name a declared output.",
+    ErrorCode.INVALID_AMBIGUITY: "Each ambiguity needs at least two distinct options and valid evidence.",
+    ErrorCode.INVALID_INTERPRETATION: "Each candidate must compute every output and cover every declared ambiguity option.",
+    ErrorCode.INCOMPATIBLE_OUTPUT_SCHEMA: "Every candidate must produce outputs compatible with the shared declarations.",
+    ErrorCode.MISSING_FIELD: "Include every field required by the selected AST operator or object.",
+    ErrorCode.UNKNOWN_OPERATOR: "Use only the AST operators listed in the CslExpr schema.",
+    ErrorCode.UNKNOWN_FIELD: "Include only fields allowed by the schema for the selected object or operator.",
+    ErrorCode.INVALID_TYPE: "Use matching operand types and compatible units/scales; comparisons produce booleans and boolean operators take booleans.",
+    ErrorCode.INVALID_NUMBER: "Use exact JSON integers for numeric ticks; never use fractional numbers.",
+    ErrorCode.OUT_OF_SAFE_INTEGER_RANGE: "Keep all numeric values within the safe integer range.",
+    ErrorCode.RESOURCE_LIMIT: "Keep the response within the CSL size and collection limits.",
+    ErrorCode.AST_TOO_DEEP: "Keep expressions shallow enough for the CSL AST depth limit.",
+    ErrorCode.AST_TOO_LARGE: "Keep the expression tree within the CSL AST node limit.",
+    ErrorCode.INVALID_ROUNDING_MODE: "Use only the rounding modes listed in the schema.",
+    ErrorCode.INVALID_SPAN: "Quote nonempty exact source evidence and keep identifiers valid.",
+    ErrorCode.EVIDENCE_QUOTE_MISMATCH: "Every evidence quote must occur exactly once verbatim in the original text.",
+    ErrorCode.INVALID_PROVENANCE: (
+        "Every provenance record must target a definition, an interpretation output, or an AST path, "
+        "and must match the cited evidence value; cite every named numeric constant at its definition root."
+    ),
+}
+
+
+def _issue_hint(issues) -> str:
+    """Return a fixed, public-safe repair hint from the first validation issue code."""
+
+    code = issues[0].code if issues else ErrorCode.INVALID_CONTRACT
+    return _CONTRACT_HINTS.get(code, "Follow the CSL v1 contract exactly and correct the reported structural mismatch.")
 
 
 def _ground(text: str, draft: dict) -> None:
@@ -106,7 +264,10 @@ def _validate(raw: str, text: str, validator: CSLSemanticValidator, deadline: De
     if draft is None or facts:
         raise _InvalidDraft("An ok response requires a specification and an empty missing_facts array.")
     _ground(text, draft)
-    spec = validate_spec(draft)
+    try:
+        spec = validate_spec(draft)
+    except ContractValidationError as exc:
+        raise _InvalidDraft(_issue_hint(exc.issues)) from None
     if any(item.origin != "source" or item.text not in text or not item.text.strip() for item in spec.assumptions):
         raise _InvalidDraft("Live assumptions must be exact stated source context, with source origin.")
     for ambiguity in spec.ambiguities:
@@ -116,10 +277,29 @@ def _validate(raw: str, text: str, validator: CSLSemanticValidator, deadline: De
     if len(decisions) != len(spec.interpretations) or any(
         {item.decisions[amb.id] for item in spec.interpretations} != set(amb.options) for amb in spec.ambiguities
     ):
-        raise _InvalidDraft("Use one candidate per decision assignment and cover all declared options.")
+        raise _InvalidDraft(
+            "In each candidate, decisions must use each exact ambiguity ID as the key and cover every declared "
+            "option; use one candidate per decision assignment and compute every output."
+        )
     if spec.ambiguities and all(item.results == spec.interpretations[0].results for item in spec.interpretations):
         raise _InvalidDraft("Competing readings must change a result; otherwise return one explicit interpretation.")
-    provenance = None if completion.provenance is None else validate_provenance_sidecar(completion.provenance, spec)
+    if isinstance(completion.provenance, dict):
+        records = completion.provenance.get("records")
+        if isinstance(records, list) and any(
+            isinstance(record, dict) and record.get("ast_path") == [] for record in records
+        ):
+            raise _InvalidDraft(
+                "Every ast_path must be nonempty; use definition_id, interpretation_id plus output, or omit the record."
+            )
+    try:
+        provenance = None if completion.provenance is None else validate_provenance_sidecar(
+            completion.provenance, spec,
+        )
+    except ContractValidationError:
+        raise _InvalidDraft(
+            "Every provenance record needs a valid target: definition_id, interpretation_id plus output, "
+            "or ast_path, and must reference declared evidence, definitions, and interpretations."
+        ) from None
     # Verify actual numeric claims through CS-04, not just source substring matching.
     numeric_definitions = {d.id for d in spec.definitions if d.expr.type == "const" and d.expr.kind != "bool"}
     cited_definitions = {r.definition_id for r in provenance.records
@@ -131,7 +311,7 @@ def _validate(raw: str, text: str, validator: CSLSemanticValidator, deadline: De
     except AnalysisFailure as exc:
         if exc.code != "invalid_specification":
             raise
-        raise _InvalidDraft("Correct CSL expression types, units, scales, and provenance targets or values.") from None
+        raise _InvalidDraft(_issue_hint(exc.issues)) from None
     return Extraction(checked.specification.to_json(indent=None),
                       checked.provenance.model_dump_json(exclude_none=True) if checked.provenance else None,
                       checked.limitations)

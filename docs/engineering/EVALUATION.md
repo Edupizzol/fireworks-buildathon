@@ -2,7 +2,7 @@
 
 ## CS-14 frozen holdout
 
-- Status: v1 frozen on 2026-12-19; independent human cross-check and disagreement resolution **pending**. No predictions or benchmark results have been generated. Do not start CS-16 until the review is recorded and any corrections are re-frozen.
+- Status: v1 frozen on 2026-12-19. Eduardo reviewed the holdout and approved it without requesting corrections. No independent blind annotations, agreement statistics, or disagreement resolutions have been recorded. No predictions or benchmark results have been generated.
 - SHA-256: `0b2e0ec9c97715554df442739dd15969b6701cfa0136dfeaa997dbfb582ac350`
 - Artifact: [`holdout.json`](../../evaluation/datasets/holdout/holdout.json), 30 original synthetic English specifications. There are 10 per domain (e-commerce, education, employment) and exactly two per category within each domain. These are test policies, not policy or legal advice.
 
@@ -21,12 +21,13 @@ The [CS-02 worked examples](../../evaluation/datasets/dev/ambiguity_taxonomy.jso
 
 Categories stratify records, not decisions: `explicit` has only controls; `single_ambiguity` has one ambiguity; `multiple_ambiguities` has at least two. `missing_information` and `unsupported` have entries in their respective arrays instead of competing readings. All records have controls. Automated checks validate shape, split hygiene and evidence occurrence, not whether an interpretation is semantically sound.
 
-### Blind review and re-freeze gate
+### Human review and blind-review status
 
-1. Give Eduardo (or an independent reviewer who has not seen the gold) **only** [`review_sample.json`](../../evaluation/datasets/holdout/review_sample.json) and the taxonomy/rubric. It contains six plain specifications in mixed order, two per domain, with opaque IDs. Do not open or share the key or full dataset with the reviewer before they submit their independent judgments.
-2. For each review ID, have the reviewer record a category and per-decision labels, verbatim evidence, alternatives and a contrast where applicable, missing facts, unsupported reasons, and settled controls. Save the independent record before unblinding. Report the sample size, pre-adjudication category matches out of six, and decision-level disagreements; do not infer agreement from the authored gold.
-3. After submission, join with [`review_key.json`](../../evaluation/datasets/holdout/review_key.json) by review ID for the expected category and label list (including repetitions), then use its dataset ID to inspect full `expected` annotations. Discuss disagreements and log their dispositions here, including reviewer, date, original and adjudicated labels or rationale, and any unresolved cases. **Review summary: pending; no human labels, agreement measurements, or resolutions recorded.**
-4. If any correction is needed, document why and record the previous and replacement hashes. Update the corpus and review artifacts together, regenerate the checksum and update the pinned hash above, rerun validation, and commit the corrected freeze **before running CS-16 or inspecting any predictions**. Do not revise gold in response to benchmark output. If gold has been exposed to a prospective reviewer, use an independent reviewer or a fresh blind sample before adjudication.
+- **2026-12-19 — Eduardo:** Reviewed the holdout and approved it without requesting corrections. No independent blind annotations, agreement statistics, or disagreement resolutions are recorded. The approval left the dataset and its SHA-256 hash unchanged.
+
+[`review_sample.json`](../../evaluation/datasets/holdout/review_sample.json) contains six specifications, two per domain, with opaque IDs and no gold labels; [`review_key.json`](../../evaluation/datasets/holdout/review_key.json) is stored separately. **Independent blind annotation of that sample remains pending; no annotations or adjudication results have been recorded.** The recorded approval is separate from the prepared blind sample and includes no inter-annotator agreement result. If the acceptance process requires that blind cross-check, it remains outstanding.
+
+No corrections were requested, so the frozen hash above is unchanged. If corrections are requested later, record the reason and the old and new hashes, update the corpus and checksum, and commit the replacement freeze before CS-16 or any prediction inspection. Do not revise gold in response to benchmark output.
 
 ### Evaluation rubric and metric definitions for CS-16
 

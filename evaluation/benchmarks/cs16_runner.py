@@ -56,10 +56,11 @@ observable outcomes. Do not vary explicitly fixed numbers, units, comparators, r
 or rules. Do not treat explicit requirements as ambiguities.
 
 Use status "missing_facts" and list short specific questions about necessary absent facts
-(bounds, units, constants, rounding, eligibility, etc.); do not guess. Use status
+(bounds, units, constants, rounding, eligibility, etc.) with exact verbatim evidence quotes;
+do not guess. Use status
 "unsupported_specification" when behavior cannot be faithfully represented in bounded pure CSL
-v1. For either failure set ambiguities and the other failure arrays to empty. Never invent
-facts, policy parameters, or evidence. Reply with JSON only.
+v1, with exact verbatim evidence quotes. For either failure set ambiguities and the other failure
+arrays to empty. Never invent facts, policy parameters, or evidence. Reply with JSON only.
 """
 
 

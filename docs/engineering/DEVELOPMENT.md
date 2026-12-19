@@ -32,6 +32,52 @@ No env file is needed. [.env.example](../../.env.example) documents the defaults
 - **Backend**: export `COUNTERSPEC_CORS_ORIGINS` before `make backend` to override the comma-separated allowlist of frontend origins. The default allows `http://127.0.0.1:5173` and `http://localhost:5173`; an empty setting disables cross-origin access. Use explicit origins without a trailing slash. The backend does not automatically load a root `.env` file.
 - **Frontend**: set `VITE_BACKEND_URL` when launching Vite or building, or put it in `apps/frontend/.env.local`. Use the backend origin, not a `/health` URL. The default is `http://127.0.0.1:8000`. Vite embeds this setting at build time; never use it for secrets.
 
+## Container deployment (single origin)
+
+The root `Dockerfile` builds the frontend and backend in separate pinned stages (Node **24.16.0**, Python **3.12.16**, uv **0.13.17**) using `package-lock.json` and `uv.lock`. The runtime image serves the compiled frontend and existing API from one origin on `PORT` (default `8000`), runs as non-root UID `10001`, and exposes `GET /health`.
+
+```bash
+# Build and run the credential-free fixture demo
+docker build -t counterspec .
+docker run --rm -p 8000:8000 --name counterspec counterspec
+curl --fail http://127.0.0.1:8000/health
+
+# Minimal local Compose configuration
+docker compose up --build
+
+# Configurable container port
+PORT=8080 docker run --rm -p 8080:8080 -e PORT=8080 counterspec
+```
+
+Compose interpolates `PORT` and provider variables from the shell or a local untracked `.env`; never commit `.env`. Open `http://127.0.0.1:8000/` for the workbench and `http://127.0.0.1:8000/?view=fixtures` for the credential-free **Static example mode (not live)** demo. The server returns `index.html` for client-side paths and refreshes while keeping `/health`, `/analyze`, `/interpretations/*`, `/compare`, `/evaluate`, `/clarify`, `/export`, and generated API docs on their API routes. To exercise the same-origin path without Docker:
+
+```bash
+VITE_BACKEND_URL=same-origin npm run build --workspace apps/frontend
+COUNTERSPEC_FRONTEND_DIR=apps/frontend/dist COUNTERSPEC_CORS_ORIGINS= \
+  .venv/bin/python -m counterspec_backend
+```
+
+### Production configuration
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `PORT` | `8000` | Container/listener port read by `python -m counterspec_backend`. |
+| `HOST` | `127.0.0.1` | Listener host in the Python entry point; the image sets `0.0.0.0`. |
+| `COUNTERSPEC_FRONTEND_DIR` | unset | Compiled frontend directory to serve on the same origin; the image uses `/app/frontend`. |
+| `COUNTERSPEC_CORS_ORIGINS` | dev Vite origins | Explicit cross-origin allowlist; the image sets it empty because deployment is same-origin. |
+| `COUNTERSPEC_MAX_CONCURRENT_REQUESTS` | `4` | In-flight analysis API requests (1–64). Excess requests return HTTP 503 `unavailable_dependency` without queueing. |
+| `COUNTERSPEC_MAX_PROVIDER_CALLS` | `100` | Process-lifetime billable provider call cap (1–10000). Restart resets it; replicas multiply it. |
+| `COUNTERSPEC_INFERENCE_API_KEY` / `MODEL` / `BASE_URL` | unset | Optional runtime-only live inference. Never pass these as build args, `VITE_` variables, or committed files. |
+
+Existing bounds still apply: 512 KiB streaming request bodies, 10,000 code-point requirement text, at most two provider calls per `/analyze` (one initial call plus one repair), 20 seconds per provider call, a 45-second live `/analyze` budget, and a 2-second budget on other analysis routes. The container runs one Uvicorn process by default.
+
+### Offline behavior and quota exhaustion
+
+- The static fixture demo is bundled in the frontend and needs no credentials, API, or network; it is explicitly labelled **Static example mode (not live)**.
+- Without provider configuration, `/analyze` returns HTTP 503 `unavailable_dependency` (`dependency: "extraction"`, `mode: "live"`) and never substitutes fixture content. `/health` and the submitted-CSL routes (`/interpretations/inspect`, `/compare`, `/evaluate`, `/clarify`, `/export`) remain available.
+- Reaching `COUNTERSPEC_MAX_PROVIDER_CALLS` returns HTTP 503 `unavailable_dependency` with `Inference provider call budget exhausted`; no further provider call is made until the process restarts or the cap is raised. Provider HTTP 402/429 responses map to HTTP 503 `unavailable_dependency` (`Inference provider quota or rate limit exceeded`) without retrying or exposing provider bodies. Provider 408/504 responses return HTTP 504 `timeout`; other transport/provider failures return HTTP 502 `dependency_failure`.
+- Credentials are read only from server-side runtime environment variables. They are not embedded in frontend bundles, build arguments, logs, error responses, or image layers.
+
 ## Contributor boundaries
 
 | Area | Location and convention |

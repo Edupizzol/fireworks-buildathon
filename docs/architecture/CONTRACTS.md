@@ -473,6 +473,8 @@ Export requires the chosen candidate to remain viable. Without answers, the full
 | 503 | `unavailable_dependency` (`dependency` identifies the missing adapter) |
 | 504 | `timeout` |
 
+Deployment bounds are additive and use the existing error envelope: the Python entry point reads `PORT`/`HOST`; `COUNTERSPEC_FRONTEND_DIR` serves the compiled SPA on non-API paths; process-level `COUNTERSPEC_MAX_CONCURRENT_REQUESTS` rejects excess in-flight analysis requests with HTTP 503 `unavailable_dependency`; and `COUNTERSPEC_MAX_PROVIDER_CALLS` caps billable provider calls per process with HTTP 503 `unavailable_dependency` (`dependency: "extraction"`). Provider HTTP 402/429 maps to the same 503 `unavailable_dependency` without returning provider bodies. Request body/text limits, the two-attempt extraction cap, and existing timeouts are unchanged.
+
 Python addition: `PairResult.timed_out` defaults to `False`; CS-05 sets it for deadline and Z3 timeout/cancellation outcomes. It does not alter `Status`, scope hashing, or proof rules. See the [adapter handoff and runnable examples](../engineering/ANALYSIS_API.md).
 
 CS-04 implements the existing `SemanticValidator.validate` protocol. `ValidatedSpecification` adds optional normalized `provenance`; CS-09 prefers it over the input sidecar and rechecks retained references. `SemanticResult.graph` is Python-only. See the [semantic validator guide](../engineering/SEMANTIC_VALIDATION.md) and [ADR 0007](decisions/0007-interpretation-normalization.md). No CSL JSON Schema or HTTP shape changes.

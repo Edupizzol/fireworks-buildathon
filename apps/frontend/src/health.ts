@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://127.0.0.1:8000';
+import { backendUrl } from './config.ts';
 
 export type HealthState = 'checking' | 'healthy' | 'unavailable';
 

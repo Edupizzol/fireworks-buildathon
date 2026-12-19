@@ -22,6 +22,14 @@ Add deterministic regression tests for new behavior. Report observed results and
 CS-08 uses deterministic mock inference in backend CI. For focused commands and the
 opt-in checkout and education provider smoke, see [Live extraction](EXTRACTION.md).
 
+## Deployment checks
+
+```bash
+uv run --locked --package counterspec-backend pytest -q apps/backend/tests/test_deployment.py
+```
+
+Covers same-origin compiled-frontend serving and SPA refresh fallback, reserved API routes, configurable `PORT` parsing, request concurrency rejection, the process provider-call budget, provider 402/429 quota mapping, and Dockerfile/`.dockerignore` secret and non-root guards. Building and running the image requires Docker; see [Container deployment](DEVELOPMENT.md#container-deployment-single-origin).
+
 ## CS-13 browser workflow
 
 ```bash

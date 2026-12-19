@@ -132,6 +132,31 @@ The holdout is public, not a private benchmark, and no prompts are tuned on hold
 
 **Interpretation and limitations.** Under this fixed configuration, CounterSpec scored higher than the direct baseline on interpretation-set accuracy, category accuracy, and abstention, and every divergent solver pair produced a witness that passed independent concrete replay. CounterSpec also had 10/30 provider errors or timeouts, which materially lowered its language metrics and limited symbolic coverage to 11 pairs; these results are descriptive for this public synthetic holdout, not a population estimate or a universal claim. The deterministic scorer covers label-set/category accuracy, abstention, solver completion, witness validity, latency, and usage. It does not automatically compute the rubric's human-adjudicated issue precision/recall/F1, grounding rate, reading recovery, or control violation rate, and those are not claimed here. No prompts were tuned on holdout failures, and no raw prompts, completions, or credentials are stored.
 
+## CS-34 unseen-domain generalization probes
+
+- **Status:** eight synthetic probes across four domains outside the primary demo set were frozen and evaluated on 2026-12-19. Results are separate from the frozen CS-14/CS-16 holdout and do not modify the core engine.
+- **Dataset:** [`unseen.json`](../../evaluation/datasets/unseen/unseen.json), SHA-256 `8305d0269c2c30fe96ddaa6b5ec0cef684fa7a1f532068ce52d2dc1ad9ba44f5`. Two probes each for subscription billing, loyalty points, delivery fees, and inventory thresholds.
+- **Runner:** [`cs34_unseen.py`](../../evaluation/benchmarks/cs34_unseen.py)
+- **Output:** [`cs34_unseen.json`](../../evaluation/results/cs34_unseen.json)
+- **Configuration:** `accounts/fireworks/models/deepseek-v4p1-flash`, `temperature=0`, `COUNTERSPEC_INFERENCE_REASONING_EFFORT=none`, `COUNTERSPEC_INFERENCE_SEED=0`, prompt `cs08-live-v2`, provider schema `csl_v1_grouped_ast_v1`, timeouts 20 s / 45 s / 2 s.
+- **Command:** `uv run --locked --package counterspec-backend python evaluation/benchmarks/cs34_unseen.py`.
+
+| Metric | Observed |
+| --- | --- |
+| Interpretation-set accuracy | 7/8 (0.875) |
+| Category accuracy | 7/8 (0.875) |
+| False ambiguity rate on explicit probes | 1/4 (0.25) |
+| Abstention accuracy (missing fact + unsupported) | 2/2 (1.000) |
+| Witness validity on divergent pairs | 2/2 (1.000) |
+| Solver completion on attempted pairs | 2/2 (1.000) |
+| Status counts | `ok: 5`, `missing_facts: 1`, `unsupported: 1`, `provider_error: 1` |
+| Latency median / p95 | 3357.89 ms / 7555.06 ms |
+| Provider calls / tokens | 10 calls; 55,348 input tokens, 3,060 output tokens |
+
+**What was supported.** The unmodified pipeline handled the subscription boundary probe (`boundary_inclusion`), loyalty rounding-position probe (`rounding_position`), explicit delivery and inventory rules, the missing free-delivery cutoff (correct `missing_facts`), and the external supplier-price lookup (correct `unsupported_specification`). Both generated ambiguity pairs produced solver witnesses that passed independent concrete replay.
+
+**Limitations and failure.** The loyalty explicit probe (`loy-01`) ended as a provider failure after the bounded repair attempt; the other three explicit probes passed. The false-ambiguity count of 1/4 reflects that provider failure, not a manufactured ambiguity on a successful extraction. The probe set is small and synthetic, so these results are descriptive, not a population estimate. The unsupported supplier-API/string-SKU probe documents an intentional CSL v1 expressiveness boundary: the language is bounded pure data and does not fetch external data or convert string product codes into numeric inputs. No engine changes or holdout tuning were performed.
+
 ## CS-28 independent coding-agent implementation comparison
 
 - **Status:** experiment completed on 2026-12-19 with two fresh sub-agent sessions given the same ambiguous service-bill prompt and ordinary examples (`amount=20 → 18`, `amount=50 → 45`). No generated code was executed.

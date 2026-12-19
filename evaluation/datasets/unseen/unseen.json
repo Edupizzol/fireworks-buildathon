@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "split": "unseen_probe",
+  "examples": [
+    {
+      "id": "sub-01",
+      "domain": "subscription-billing",
+      "category": "explicit",
+      "source": "A subscription `seats` is an integer from 1 to 50 seats inclusive. Return the Boolean `enterprise` when seats is at least 20 seats.",
+      "expected": {
+        "ambiguities": [],
+        "missing_facts": [],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "seats is at least 20 seats"
+            ],
+            "behavior": "Return enterprise exactly when seats is 20 or more."
+          }
+        ]
+      }
+    },
+    {
+      "id": "sub-02",
+      "domain": "subscription-billing",
+      "category": "single_ambiguity",
+      "source": "A subscription `seats` is an integer from 1 to 50 seats inclusive. Return the Boolean `enterprise` when seats is over 20 seats; the policy does not say whether exactly 20 seats qualifies.",
+      "expected": {
+        "ambiguities": [
+          {
+            "label": "boundary_inclusion",
+            "evidence": [
+              "when seats is over 20 seats; the policy does not say whether exactly 20 seats qualifies"
+            ],
+            "readings": [
+              "20 seats qualifies (inclusive).",
+              "20 seats does not qualify (strict)."
+            ],
+            "contrast": "At exactly 20 seats, only the inclusive reading returns enterprise."
+          }
+        ],
+        "missing_facts": [],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "seats is an integer from 1 to 50 seats inclusive"
+            ],
+            "behavior": "Seats is bounded to 1..50."
+          }
+        ]
+      }
+    },
+    {
+      "id": "loy-01",
+      "domain": "loyalty-points",
+      "category": "explicit",
+      "source": "A loyalty account `points` is an integer from 0 to 10000 points inclusive. Return the Boolean `reward` when points is at least 500 points.",
+      "expected": {
+        "ambiguities": [],
+        "missing_facts": [],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "points is at least 500 points"
+            ],
+            "behavior": "Return reward exactly when points is 500 or more."
+          }
+        ]
+      }
+    },
+    {
+      "id": "loy-02",
+      "domain": "loyalty-points",
+      "category": "single_ambiguity",
+      "source": "A loyalty account `spend` is an integer from 0 to 100000 cents inclusive. Round spend to the nearest 100 cents, with ties rounded away from zero. Return the Boolean `reward` when spend is at least 5000 cents; the policy does not say whether to compare the original or rounded spend.",
+      "expected": {
+        "ambiguities": [
+          {
+            "label": "rounding_position",
+            "evidence": [
+              "the policy does not say whether to compare the original or rounded spend"
+            ],
+            "readings": [
+              "Compare the original spend.",
+              "Compare the rounded spend."
+            ],
+            "contrast": "At 4950 cents, rounded spend is 5000 and only the rounded reading rewards it."
+          }
+        ],
+        "missing_facts": [],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "Round spend to the nearest 100 cents, with ties rounded away from zero."
+            ],
+            "behavior": "Round to the nearest 100 cents with ties away from zero."
+          }
+        ]
+      }
+    },
+    {
+      "id": "del-01",
+      "domain": "delivery-fees",
+      "category": "explicit",
+      "source": "A delivery `distance` is an integer from 0 to 100 kilometers inclusive. Return the Boolean `free_delivery` when distance is strictly below 5 kilometers.",
+      "expected": {
+        "ambiguities": [],
+        "missing_facts": [],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "distance is strictly below 5 kilometers"
+            ],
+            "behavior": "Return free_delivery exactly when distance is less than 5 km."
+          }
+        ]
+      }
+    },
+    {
+      "id": "del-02",
+      "domain": "delivery-fees",
+      "category": "missing_information",
+      "source": "A delivery `distance` is an integer from 0 to 100 kilometers inclusive. Return the Boolean `free_delivery` when distance is below the free-delivery cutoff.",
+      "expected": {
+        "ambiguities": [],
+        "missing_facts": [
+          {
+            "label": "missing_information",
+            "evidence": [
+              "distance is below the free-delivery cutoff"
+            ],
+            "question": "What is the free-delivery distance cutoff in kilometers?"
+          }
+        ],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "distance is an integer from 0 to 100 kilometers inclusive"
+            ],
+            "behavior": "Distance is bounded to 0..100 km."
+          }
+        ]
+      }
+    },
+    {
+      "id": "inv-01",
+      "domain": "inventory-thresholds",
+      "category": "explicit",
+      "source": "An inventory `stock` is an integer number of units from 0 to 500 units inclusive. Return the Boolean `reorder` when stock is strictly below 25 units.",
+      "expected": {
+        "ambiguities": [],
+        "missing_facts": [],
+        "unsupported": [],
+        "controls": [
+          {
+            "label": "explicit_requirement",
+            "evidence": [
+              "stock is strictly below 25 units"
+            ],
+            "behavior": "Return reorder exactly when stock is less than 25 units."
+          }
+        ]
+      }
+    },
+    {
+      "id": "inv-02",
+      "domain": "inventory-thresholds",
+      "category": "unsupported",
+      "source": "An inventory `sku` is a string product code. Fetch the current supplier price from the external supplier API and return the Boolean `reorder` when the price is below 25 USD_cent.",
+      "expected": {
+        "ambiguities": [],
+        "missing_facts": [],
+        "unsupported": [
+          {
+            "label": "unsupported_requirement",
+            "evidence": [
+              "Fetch the current supplier price from the external supplier API"
+            ],
+            "reason": "CSL v1 is bounded pure data and cannot fetch external supplier data or take a string product code as a numeric input."
+          }
+        ],
+        "controls": []
+      }
+    }
+  ]
+}

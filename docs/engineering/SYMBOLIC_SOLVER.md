@@ -260,3 +260,17 @@ process watchdog. Bounded synchronous work (e.g. computing original scores
 for fallback, replay, and Z3 timeout delivery) is not preempted mid-operation,
 so observed duration can exceed the budget. CS-05 and CS-29 result types and
 classifications are unchanged. No wire schema or HTTP endpoint is added.
+
+## Optional AST simplification (CS-32)
+
+`simplify_specification(spec)` returns a `SimplificationResult(original, simplified, changed, passes)` without mutating `original`. The original specification remains the source for traces, explanations, and evidence; callers may use `simplified` only for solving:
+
+```python
+from counterspec_backend.engine import simplify_specification
+
+result = simplify_specification(spec)
+# Keep result.original for traces/evidence; optionally solve with result.simplified.
+comparison = compare_pair(spec, "A", "B", simplify=True)
+```
+
+The optional passes are constant folding, dead `ite` branch elimination, `not(not x)`, constant short-circuit identities for `and`/`or`/`implies`, and safe identities (`add(x, 0)`, `sub(x, 0)`, `mul_const(x, 1)`). The simplifier does not reorder rounding, reassociate division, use floating point, fold unsafe integer results, or drop potentially failing operands such as the left side of `and(x, false)` or `mul_const(x, 0)`. `compare_pair(..., simplify=True)` compiles the simplified AST for Z3 but replays any witness against the original specification, so an unsound simplification cannot produce an accepted counterexample. Unit, symbolic-equivalence, and concrete differential tests cover the operators, rounding modes, negative values, and canonical fixtures.

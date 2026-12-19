@@ -11,7 +11,7 @@ import httpx
 
 from counterspec_backend.analysis.adapters import AnalysisFailure
 from counterspec_backend.analysis.service import MAX_PAYLOAD_BYTES
-from counterspec_backend.extraction.provider import InvalidCompletion
+from counterspec_backend.extraction.provider import InvalidCompletion, provider_from_env
 
 DEFAULT_BASE_URL = "https://api.fireworks.ai/inference/v1"
 
@@ -48,11 +48,18 @@ class MeteredChatProvider:
         api_key: str,
         base_url: str = DEFAULT_BASE_URL,
         transport: httpx.AsyncBaseTransport | None = None,
+        reasoning_effort: str | None = None,
+        seed: int | None = None,
     ) -> None:
+        url = httpx.URL(base_url)
+        if url.scheme != "https" or not url.host or url.userinfo or url.query or url.fragment:
+            raise ValueError("COUNTERSPEC_INFERENCE_BASE_URL must be an HTTPS base URL")
         self.model = model
         self.api_key = api_key
-        self.base_url = base_url.rstrip("/")
+        self.base_url = str(url).rstrip("/")
         self.transport = transport
+        self.reasoning_effort = reasoning_effort
+        self.seed = seed
         self._record = _RecordUsage()
 
     def begin_record(self) -> None:
@@ -125,7 +132,24 @@ class MeteredChatProvider:
         schema_name: str,
     ) -> tuple[str, object]:
         seconds = timeout_ms / 1000
-        system += "\nTrusted output JSON Schema: " + json.dumps(schema, separators=(",", ":"))
+        # The schema is sent once in response_format, matching the production provider.
+        payload = {
+            "model": self.model,
+            "temperature": 0,
+            "max_tokens": 8192,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+            "response_format": {
+                "type": "json_schema",
+                "json_schema": {"name": schema_name, "schema": schema},
+            },
+        }
+        if self.reasoning_effort is not None:
+            payload["reasoning_effort"] = self.reasoning_effort
+        if self.seed is not None:
+            payload["seed"] = self.seed
         async with asyncio.timeout(seconds):
             async with httpx.AsyncClient(
                 timeout=seconds, follow_redirects=False, trust_env=False, transport=self.transport,
@@ -137,19 +161,7 @@ class MeteredChatProvider:
                         "Authorization": f"Bearer {self.api_key}",
                         "Accept-Encoding": "identity",
                     },
-                    json={
-                        "model": self.model,
-                        "temperature": 0,
-                        "max_tokens": 8192,
-                        "messages": [
-                            {"role": "system", "content": system},
-                            {"role": "user", "content": user},
-                        ],
-                        "response_format": {
-                            "type": "json_schema",
-                            "json_schema": {"name": schema_name, "schema": schema},
-                        },
-                    },
+                    json=payload,
                 ) as response:
                     if response.status_code in {408, 504}:
                         raise TimeoutError("Inference timed out")
@@ -189,3 +201,18 @@ class MeteredChatProvider:
         ):
             raise InvalidCompletion
         return content, usage
+
+
+def metered_provider_from_env(env: Mapping[str, str]) -> MeteredChatProvider | None:
+    """Build a metered provider using the production runtime configuration rules."""
+
+    configured = provider_from_env(env)
+    if configured is None:
+        return None
+    return MeteredChatProvider(
+        model=configured.model,
+        api_key=configured.api_key,
+        base_url=configured.base_url,
+        reasoning_effort=configured.reasoning_effort,
+        seed=configured.seed,
+    )

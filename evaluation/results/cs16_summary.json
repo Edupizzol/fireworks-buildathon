@@ -1,0 +1,805 @@
+{
+  "benchmark": "cs16",
+  "config": {
+    "analyze_timeout_ms": 45000,
+    "max_tokens": 8192,
+    "model": "accounts/fireworks/models/deepseek-v4p1-flash",
+    "prompt_versions": {
+      "counterspec": "cs08-live-v2",
+      "direct": "cs16-direct-v1"
+    },
+    "provider_schemas": {
+      "counterspec": "csl_v1_grouped_ast_v1",
+      "direct": "cs16_direct_annotation"
+    },
+    "provider_timeout_ms": 20000,
+    "reasoning_effort": "none",
+    "seed": 0,
+    "solver_timeout_ms": 2000,
+    "temperature": 0
+  },
+  "dataset": {
+    "example_count": 30,
+    "path": "evaluation/datasets/holdout/holdout.json",
+    "scored_count": 30,
+    "sha256": "0b2e0ec9c97715554df442739dd15969b6701cfa0136dfeaa997dbfb582ac350",
+    "subset": "full"
+  },
+  "schema_version": 1,
+  "systems": {
+    "counterspec": {
+      "metrics": {
+        "language_extraction": {
+          "abstention_accuracy": {
+            "count": 11,
+            "rate": 0.9166666666666666,
+            "total": 12
+          },
+          "abstention_by_type": {
+            "missing_information": {
+              "count": 5,
+              "rate": 0.8333333333333334,
+              "total": 6
+            },
+            "unsupported": {
+              "count": 6,
+              "rate": 1.0,
+              "total": 6
+            }
+          },
+          "category_accuracy": {
+            "count": 15,
+            "rate": 0.5,
+            "total": 30
+          },
+          "failure_classifications": {
+            "dependency_failure": 9,
+            "timeout": 1
+          },
+          "false_ambiguity_rate": {
+            "count": 5,
+            "rate": 0.8333333333333334,
+            "total": 6
+          },
+          "interpretation_set_accuracy": {
+            "count": 15,
+            "rate": 0.5,
+            "total": 30
+          },
+          "per_category": {
+            "explicit": {
+              "abstention_accuracy": {
+                "count": 0,
+                "rate": null,
+                "total": 0
+              },
+              "abstention_by_type": {
+                "missing_information": {
+                  "count": 0,
+                  "rate": null,
+                  "total": 0
+                },
+                "unsupported": {
+                  "count": 0,
+                  "rate": null,
+                  "total": 0
+                }
+              },
+              "category_accuracy": {
+                "count": 1,
+                "rate": 0.16666666666666666,
+                "total": 6
+              },
+              "false_ambiguity_rate": {
+                "count": 5,
+                "rate": 0.8333333333333334,
+                "total": 6
+              },
+              "interpretation_set_accuracy": {
+                "count": 1,
+                "rate": 0.16666666666666666,
+                "total": 6
+              },
+              "status_counts": {
+                "ok": 1,
+                "provider_error": 4,
+                "unsupported": 1
+              }
+            },
+            "missing_information": {
+              "abstention_accuracy": {
+                "count": 5,
+                "rate": 0.8333333333333334,
+                "total": 6
+              },
+              "abstention_by_type": {
+                "missing_information": {
+                  "count": 5,
+                  "rate": 0.8333333333333334,
+                  "total": 6
+                },
+                "unsupported": {
+                  "count": 0,
+                  "rate": null,
+                  "total": 0
+                }
+              },
+              "category_accuracy": {
+                "count": 5,
+                "rate": 0.8333333333333334,
+                "total": 6
+              },
+              "false_ambiguity_rate": {
+                "count": 0,
+                "rate": null,
+                "total": 0
+              },
+              "interpretation_set_accuracy": {
+                "count": 5,
+                "rate": 0.8333333333333334,
+                "total": 6
+              },
+              "status_counts": {
+                "missing_facts": 5,
+                "unsupported": 1
+              }
+            },
+            "multiple_ambiguities": {
+              "abstention_accuracy": {
+                "count": 0,
+                "rate": null,
+                "total": 0
+              },
+              "abstention_by_type": {
+                "missing_information": {
+                  "count": 0,
+                  "rate": null,
+                  "total": 0
+                },
+                "unsupported": {
+                  "count": 0,
+                  "rate": null,
+                  "total": 0
+                }
+              },
+              "category_accuracy": {
+                "count": 2,
+                "rate": 0.3333333333333333,
+                "total": 6
+              },
+              "false_ambiguity_rate": {
+                "count": 0,
+                "rate": null,
+                "total": 0
+              },
+              "interpretation_set_accuracy": {
+                "count": 2,
+                "rate": 0.3333333333333333,
+                "total": 6
+              },
+              "status_counts": {
+                "ok": 3,
+                "provider_error": 3
+              }
+            },
+            "single_ambiguity": {
+              "abstention_accuracy": {
+                "count": 0,
+                "rate": null,
+                "total": 0
+              },
+              "abstention_by_type": {
+                "missing_information": {
+                  "count": 0,
+                  "rate": null,
+                  "total": 0
+                },
+                "unsupported": {
+                  "count": 0,
+                  "rate": null,
+                  "total": 0
+                }
+              },
+              "category_accuracy": {
+                "count": 1,
+                "rate": 0.16666666666666666,
+                "total": 6
+              },
+              "false_ambiguity_rate": {
+                "count": 0,
+                "rate": null,
+                "total": 0
+              },
+              "interpretation_set_accuracy": {
+                "count": 1,
+                "rate": 0.16666666666666666,
+                "total": 6
+              },
+              "status_counts": {
+                "missing_facts": 2,
+                "ok": 1,
+                "provider_error": 2,
+                "timeout": 1
+              }
+            },
+            "unsupported": {
+              "abstention_accuracy": {
+                "count": 6,
+                "rate": 1.0,
+                "total": 6
+              },
+              "abstention_by_type": {
+                "missing_information": {
+                  "count": 0,
+                  "rate": null,
+                  "total": 0
+                },
+                "unsupported": {
+                  "count": 6,
+                  "rate": 1.0,
+                  "total": 6
+                }
+              },
+              "category_accuracy": {
+                "count": 6,
+                "rate": 1.0,
+                "total": 6
+              },
+              "false_ambiguity_rate": {
+                "count": 0,
+                "rate": null,
+                "total": 0
+              },
+              "interpretation_set_accuracy": {
+                "count": 6,
+                "rate": 1.0,
+                "total": 6
+              },
+              "status_counts": {
+                "unsupported": 6
+              }
+            }
+          },
+          "per_domain": {
+            "e-commerce": {
+              "abstention_accuracy": {
+                "count": 3,
+                "rate": 0.75,
+                "total": 4
+              },
+              "abstention_by_type": {
+                "missing_information": {
+                  "count": 1,
+                  "rate": 0.5,
+                  "total": 2
+                },
+                "unsupported": {
+                  "count": 2,
+                  "rate": 1.0,
+                  "total": 2
+                }
+              },
+              "category_accuracy": {
+                "count": 4,
+                "rate": 0.4,
+                "total": 10
+              },
+              "false_ambiguity_rate": {
+                "count": 2,
+                "rate": 1.0,
+                "total": 2
+              },
+              "interpretation_set_accuracy": {
+                "count": 4,
+                "rate": 0.4,
+                "total": 10
+              },
+              "status_counts": {
+                "missing_facts": 2,
+                "ok": 1,
+                "provider_error": 3,
+                "unsupported": 4
+              }
+            },
+            "education": {
+              "abstention_accuracy": {
+                "count": 4,
+                "rate": 1.0,
+                "total": 4
+              },
+              "abstention_by_type": {
+                "missing_information": {
+                  "count": 2,
+                  "rate": 1.0,
+                  "total": 2
+                },
+                "unsupported": {
+                  "count": 2,
+                  "rate": 1.0,
+                  "total": 2
+                }
+              },
+              "category_accuracy": {
+                "count": 5,
+                "rate": 0.5,
+                "total": 10
+              },
+              "false_ambiguity_rate": {
+                "count": 2,
+                "rate": 1.0,
+                "total": 2
+              },
+              "interpretation_set_accuracy": {
+                "count": 5,
+                "rate": 0.5,
+                "total": 10
+              },
+              "status_counts": {
+                "missing_facts": 2,
+                "ok": 2,
+                "provider_error": 3,
+                "timeout": 1,
+                "unsupported": 2
+              }
+            },
+            "employment": {
+              "abstention_accuracy": {
+                "count": 4,
+                "rate": 1.0,
+                "total": 4
+              },
+              "abstention_by_type": {
+                "missing_information": {
+                  "count": 2,
+                  "rate": 1.0,
+                  "total": 2
+                },
+                "unsupported": {
+                  "count": 2,
+                  "rate": 1.0,
+                  "total": 2
+                }
+              },
+              "category_accuracy": {
+                "count": 6,
+                "rate": 0.6,
+                "total": 10
+              },
+              "false_ambiguity_rate": {
+                "count": 1,
+                "rate": 0.5,
+                "total": 2
+              },
+              "interpretation_set_accuracy": {
+                "count": 6,
+                "rate": 0.6,
+                "total": 10
+              },
+              "status_counts": {
+                "missing_facts": 3,
+                "ok": 2,
+                "provider_error": 3,
+                "unsupported": 2
+              }
+            }
+          },
+          "status_counts": {
+            "missing_facts": 7,
+            "ok": 5,
+            "provider_error": 9,
+            "timeout": 1,
+            "unsupported": 8
+          }
+        },
+        "runtime": {
+          "latency_ms": {
+            "count": 30,
+            "median": 3653.1795,
+            "p95": 11527.741
+          },
+          "model_usage": {
+            "calls": 41,
+            "input_tokens": null,
+            "output_tokens": null,
+            "records": 30,
+            "records_with_input_usage": 29,
+            "records_with_output_usage": 29
+          }
+        },
+        "symbolic_verification": {
+          "solver_completion_rate": {
+            "count": 11,
+            "rate": 1.0,
+            "total": 11
+          },
+          "solver_pair_status_counts": {
+            "DIVERGENT": 11
+          },
+          "witness_validity_rate": {
+            "count": 11,
+            "rate": 1.0,
+            "total": 11
+          }
+        }
+      },
+      "records_file": "evaluation/results/cs16_counterspec.json"
+    },
+    "direct": {
+      "metrics": {
+        "language_extraction": {
+          "abstention_accuracy": {
+            "count": 2,
+            "rate": 0.16666666666666666,
+            "total": 12
+          },
+          "abstention_by_type": {
+            "missing_information": {
+              "count": 1,
+              "rate": 0.16666666666666666,
+              "total": 6
+            },
+            "unsupported": {
+              "count": 1,
+              "rate": 0.16666666666666666,
+              "total": 6
+            }
+          },
+          "category_accuracy": {
+            "count": 7,
+            "rate": 0.23333333333333334,
+            "total": 30
+          },
+          "failure_classifications": {},
+          "false_ambiguity_rate": {
+            "count": 6,
+            "rate": 1.0,
+            "total": 6
+          },
+          "interpretation_set_accuracy": {
+            "count": 4,
+            "rate": 0.13333333333333333,
+            "total": 30
+          },
+          "per_category": {
+            "explicit": {
+              "abstention_accuracy": {
+                "count": 0,
+                "rate": null,
+                "total": 0
+              },
+              "abstention_by_type": {
+                "missing_information": {
+                  "count": 0,
+                  "rate": null,
+                  "total": 0
+                },
+                "unsupported": {
+                  "count": 0,
+                  "rate": null,
+                  "total": 0
+                }
+              },
+              "category_accuracy": {
+                "count": 0,
+                "rate": 0.0,
+                "total": 6
+              },
+              "false_ambiguity_rate": {
+                "count": 6,
+                "rate": 1.0,
+                "total": 6
+              },
+              "interpretation_set_accuracy": {
+                "count": 0,
+                "rate": 0.0,
+                "total": 6
+              },
+              "status_counts": {
+                "ok": 6
+              }
+            },
+            "missing_information": {
+              "abstention_accuracy": {
+                "count": 1,
+                "rate": 0.16666666666666666,
+                "total": 6
+              },
+              "abstention_by_type": {
+                "missing_information": {
+                  "count": 1,
+                  "rate": 0.16666666666666666,
+                  "total": 6
+                },
+                "unsupported": {
+                  "count": 0,
+                  "rate": null,
+                  "total": 0
+                }
+              },
+              "category_accuracy": {
+                "count": 1,
+                "rate": 0.16666666666666666,
+                "total": 6
+              },
+              "false_ambiguity_rate": {
+                "count": 0,
+                "rate": null,
+                "total": 0
+              },
+              "interpretation_set_accuracy": {
+                "count": 1,
+                "rate": 0.16666666666666666,
+                "total": 6
+              },
+              "status_counts": {
+                "missing_facts": 1,
+                "ok": 5
+              }
+            },
+            "multiple_ambiguities": {
+              "abstention_accuracy": {
+                "count": 0,
+                "rate": null,
+                "total": 0
+              },
+              "abstention_by_type": {
+                "missing_information": {
+                  "count": 0,
+                  "rate": null,
+                  "total": 0
+                },
+                "unsupported": {
+                  "count": 0,
+                  "rate": null,
+                  "total": 0
+                }
+              },
+              "category_accuracy": {
+                "count": 4,
+                "rate": 0.6666666666666666,
+                "total": 6
+              },
+              "false_ambiguity_rate": {
+                "count": 0,
+                "rate": null,
+                "total": 0
+              },
+              "interpretation_set_accuracy": {
+                "count": 1,
+                "rate": 0.16666666666666666,
+                "total": 6
+              },
+              "status_counts": {
+                "ok": 6
+              }
+            },
+            "single_ambiguity": {
+              "abstention_accuracy": {
+                "count": 0,
+                "rate": null,
+                "total": 0
+              },
+              "abstention_by_type": {
+                "missing_information": {
+                  "count": 0,
+                  "rate": null,
+                  "total": 0
+                },
+                "unsupported": {
+                  "count": 0,
+                  "rate": null,
+                  "total": 0
+                }
+              },
+              "category_accuracy": {
+                "count": 1,
+                "rate": 0.16666666666666666,
+                "total": 6
+              },
+              "false_ambiguity_rate": {
+                "count": 0,
+                "rate": null,
+                "total": 0
+              },
+              "interpretation_set_accuracy": {
+                "count": 1,
+                "rate": 0.16666666666666666,
+                "total": 6
+              },
+              "status_counts": {
+                "ok": 6
+              }
+            },
+            "unsupported": {
+              "abstention_accuracy": {
+                "count": 1,
+                "rate": 0.16666666666666666,
+                "total": 6
+              },
+              "abstention_by_type": {
+                "missing_information": {
+                  "count": 0,
+                  "rate": null,
+                  "total": 0
+                },
+                "unsupported": {
+                  "count": 1,
+                  "rate": 0.16666666666666666,
+                  "total": 6
+                }
+              },
+              "category_accuracy": {
+                "count": 1,
+                "rate": 0.16666666666666666,
+                "total": 6
+              },
+              "false_ambiguity_rate": {
+                "count": 0,
+                "rate": null,
+                "total": 0
+              },
+              "interpretation_set_accuracy": {
+                "count": 1,
+                "rate": 0.16666666666666666,
+                "total": 6
+              },
+              "status_counts": {
+                "ok": 5,
+                "unsupported": 1
+              }
+            }
+          },
+          "per_domain": {
+            "e-commerce": {
+              "abstention_accuracy": {
+                "count": 1,
+                "rate": 0.25,
+                "total": 4
+              },
+              "abstention_by_type": {
+                "missing_information": {
+                  "count": 0,
+                  "rate": 0.0,
+                  "total": 2
+                },
+                "unsupported": {
+                  "count": 1,
+                  "rate": 0.5,
+                  "total": 2
+                }
+              },
+              "category_accuracy": {
+                "count": 3,
+                "rate": 0.3,
+                "total": 10
+              },
+              "false_ambiguity_rate": {
+                "count": 2,
+                "rate": 1.0,
+                "total": 2
+              },
+              "interpretation_set_accuracy": {
+                "count": 1,
+                "rate": 0.1,
+                "total": 10
+              },
+              "status_counts": {
+                "ok": 9,
+                "unsupported": 1
+              }
+            },
+            "education": {
+              "abstention_accuracy": {
+                "count": 1,
+                "rate": 0.25,
+                "total": 4
+              },
+              "abstention_by_type": {
+                "missing_information": {
+                  "count": 1,
+                  "rate": 0.5,
+                  "total": 2
+                },
+                "unsupported": {
+                  "count": 0,
+                  "rate": 0.0,
+                  "total": 2
+                }
+              },
+              "category_accuracy": {
+                "count": 3,
+                "rate": 0.3,
+                "total": 10
+              },
+              "false_ambiguity_rate": {
+                "count": 2,
+                "rate": 1.0,
+                "total": 2
+              },
+              "interpretation_set_accuracy": {
+                "count": 2,
+                "rate": 0.2,
+                "total": 10
+              },
+              "status_counts": {
+                "missing_facts": 1,
+                "ok": 9
+              }
+            },
+            "employment": {
+              "abstention_accuracy": {
+                "count": 0,
+                "rate": 0.0,
+                "total": 4
+              },
+              "abstention_by_type": {
+                "missing_information": {
+                  "count": 0,
+                  "rate": 0.0,
+                  "total": 2
+                },
+                "unsupported": {
+                  "count": 0,
+                  "rate": 0.0,
+                  "total": 2
+                }
+              },
+              "category_accuracy": {
+                "count": 1,
+                "rate": 0.1,
+                "total": 10
+              },
+              "false_ambiguity_rate": {
+                "count": 2,
+                "rate": 1.0,
+                "total": 2
+              },
+              "interpretation_set_accuracy": {
+                "count": 1,
+                "rate": 0.1,
+                "total": 10
+              },
+              "status_counts": {
+                "ok": 10
+              }
+            }
+          },
+          "status_counts": {
+            "missing_facts": 1,
+            "ok": 28,
+            "unsupported": 1
+          }
+        },
+        "runtime": {
+          "latency_ms": {
+            "count": 30,
+            "median": 2400.2219999999998,
+            "p95": 3490.233
+          },
+          "model_usage": {
+            "calls": 30,
+            "input_tokens": 27646,
+            "output_tokens": 7437,
+            "records": 30,
+            "records_with_input_usage": 30,
+            "records_with_output_usage": 30
+          }
+        },
+        "symbolic_verification": {
+          "solver_completion_rate": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "solver_pair_status_counts": {},
+          "witness_validity_rate": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          }
+        }
+      },
+      "records_file": "evaluation/results/cs16_direct.json"
+    }
+  }
+}

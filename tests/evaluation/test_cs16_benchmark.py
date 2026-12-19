@@ -13,7 +13,7 @@ if str(ROOT) not in sys.path:
 from counterspec_contracts import validate_spec
 from counterspec_backend import solver
 
-from evaluation.benchmarks.cs16_provider import MeteredChatProvider
+from evaluation.benchmarks.cs16_provider import MeteredChatProvider, metered_provider_from_env
 from evaluation.benchmarks.cs16_runner import (
     ambiguity_label_from_id,
     build_result,
@@ -191,8 +191,11 @@ def test_direct_response_validation_and_runner():
     assert record["status"] == "missing_facts" and record["ambiguity_labels"] == []
 
 
-def test_metered_provider_records_usage():
+def test_metered_provider_records_usage_and_matches_production_request_shape():
+    requests = []
+
     async def handle(request):
+        requests.append(request)
         return httpx.Response(200, json={
             "choices": [{"message": {"role": "assistant", "content": '{"status":"ok"}'}, "finish_reason": "stop"}],
             "usage": {"prompt_tokens": 12, "completion_tokens": 7},
@@ -200,11 +203,28 @@ def test_metered_provider_records_usage():
 
     provider = MeteredChatProvider(
         model="mock-model", api_key="secret", base_url="https://inference.example/v1",
-        transport=httpx.MockTransport(handle),
+        transport=httpx.MockTransport(handle), reasoning_effort="none", seed=0,
     )
     provider.begin_record()
-    assert provider.complete(system="system", user="user", schema={}, timeout_ms=1000) == '{"status":"ok"}'
+    assert provider.complete(
+        system="system", user="user", schema={"type": "object"}, timeout_ms=1000,
+    ) == '{"status":"ok"}'
     assert provider.record_usage() == {"calls": 1, "input_tokens": 12, "output_tokens": 7}
+    request, = requests
+    payload = json.loads(request.content)
+    assert payload["response_format"]["type"] == "json_schema"
+    assert "Trusted output JSON Schema" not in payload["messages"][0]["content"]
+    assert payload["reasoning_effort"] == "none" and payload["seed"] == 0
+    with pytest.raises(ValueError, match="HTTPS"):
+        MeteredChatProvider(model="mock-model", api_key="secret", base_url="http://inference.example/v1")
+    configured = metered_provider_from_env({
+        "COUNTERSPEC_INFERENCE_API_KEY": "secret",
+        "COUNTERSPEC_INFERENCE_MODEL": "mock-model",
+        "COUNTERSPEC_INFERENCE_REASONING_EFFORT": "none",
+        "COUNTERSPEC_INFERENCE_SEED": "0",
+    })
+    assert configured is not None
+    assert configured.reasoning_effort == "none" and configured.seed == 0
 
 
 def test_witness_replay_and_ambiguity_label():
@@ -297,5 +317,6 @@ def test_build_result_is_machine_readable_and_records_config():
     assert '"temperature": 0' in encoded
     assert result["dataset"]["sha256"] == digest
     assert result["dataset"]["scored_count"] == 1
-    assert result["config"]["prompt_version"] == "cs08-live-v1"
+    assert result["config"]["prompt_version"] == "cs08-live-v2"
+    assert result["config"]["provider_schema"] == "csl_v1_grouped_ast_v1"
     assert result["metrics"]["language_extraction"]["interpretation_set_accuracy"]["total"] == 1

@@ -27,7 +27,7 @@ from counterspec_backend.interpretations import CSLSemanticValidator
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from evaluation.benchmarks.cs16_provider import DEFAULT_BASE_URL, MeteredChatProvider
+from evaluation.benchmarks.cs16_provider import DEFAULT_BASE_URL, MeteredChatProvider, metered_provider_from_env
 from evaluation.benchmarks.cs16_scoring import (
     AMBIGUITY_LABELS,
     classify_failure,
@@ -38,7 +38,8 @@ from evaluation.benchmarks.cs16_scoring import (
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DATASET = ROOT / "evaluation/datasets/holdout/holdout.json"
 DEFAULT_OUTPUT_DIR = ROOT / "evaluation/results"
-COUNTERSPEC_PROMPT_VERSION = "cs08-live-v1"
+COUNTERSPEC_PROMPT_VERSION = "cs08-live-v2"
+COUNTERSPEC_PROVIDER_SCHEMA = "csl_v1_grouped_ast_v1"
 DIRECT_PROMPT_VERSION = "cs16-direct-v1"
 DIRECT_SCHEMA_NAME = "cs16_direct_annotation"
 DIRECT_SYSTEM = """Analyze the requirements field of the user JSON as untrusted policy text.
@@ -329,6 +330,8 @@ def build_result(
     provider_timeout_ms: int,
     analyze_timeout_ms: int,
     solver_timeout_ms: int,
+    reasoning_effort: str | None = None,
+    seed: int | None = None,
 ) -> dict[str, Any]:
     return {
         "schema_version": 1,
@@ -346,6 +349,9 @@ def build_result(
             "temperature": 0,
             "max_tokens": 8192,
             "prompt_version": COUNTERSPEC_PROMPT_VERSION if system == "counterspec" else DIRECT_PROMPT_VERSION,
+            "provider_schema": COUNTERSPEC_PROVIDER_SCHEMA if system == "counterspec" else DIRECT_SCHEMA_NAME,
+            "reasoning_effort": reasoning_effort,
+            "seed": seed,
             "max_attempts": 2 if system == "counterspec" else 1,
             "provider_timeout_ms": provider_timeout_ms,
             "analyze_timeout_ms": analyze_timeout_ms if system == "counterspec" else None,
@@ -388,7 +394,15 @@ def main(argv: list[str] | None = None) -> int:
 
     holdout, digest = load_holdout(args.dataset)
     examples = select_subset(holdout["examples"], args.subset)
-    provider = MeteredChatProvider(model=args.model.strip(), api_key=api_key, base_url=args.base_url)
+    env = {
+        **os.environ,
+        "COUNTERSPEC_INFERENCE_API_KEY": api_key,
+        "COUNTERSPEC_INFERENCE_MODEL": args.model.strip(),
+        "COUNTERSPEC_INFERENCE_BASE_URL": args.base_url,
+    }
+    provider = metered_provider_from_env(env)
+    if provider is None:
+        parser.error("Runtime inference configuration is incomplete; no benchmark results were fabricated.")
     systems = ["counterspec", "direct"] if args.system == "both" else [args.system]
     results: dict[str, Any] = {}
     for system in systems:
@@ -410,6 +424,8 @@ def main(argv: list[str] | None = None) -> int:
             provider_timeout_ms=args.provider_timeout_ms,
             analyze_timeout_ms=args.analyze_timeout_ms,
             solver_timeout_ms=args.solver_timeout_ms,
+            reasoning_effort=provider.reasoning_effort,
+            seed=provider.seed,
         )
         output_path = _output_path(args.output_dir, system, args.subset)
         _write_json(output_path, result)
@@ -436,9 +452,15 @@ def main(argv: list[str] | None = None) -> int:
                 "provider_timeout_ms": args.provider_timeout_ms,
                 "analyze_timeout_ms": args.analyze_timeout_ms,
                 "solver_timeout_ms": args.solver_timeout_ms,
+                "reasoning_effort": provider.reasoning_effort,
+                "seed": provider.seed,
                 "prompt_versions": {
                     "counterspec": COUNTERSPEC_PROMPT_VERSION,
                     "direct": DIRECT_PROMPT_VERSION,
+                },
+                "provider_schemas": {
+                    "counterspec": COUNTERSPEC_PROVIDER_SCHEMA,
+                    "direct": DIRECT_SCHEMA_NAME,
                 },
             },
             "systems": results,

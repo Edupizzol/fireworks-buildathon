@@ -54,7 +54,7 @@ The digest is over the **exact checked-in UTF-8 bytes** of `holdout.json`, inclu
 
 ## CS-16 benchmark harness
 
-- Status: harness and deterministic scoring implemented; **live benchmark run pending**. No runtime inference key/model was available during implementation, so no benchmark numbers are claimed.
+- Status: harness, deterministic scoring, and a full 30-example live run completed on 2026-12-19. Sanitized results are under [`evaluation/results/`](../../evaluation/results/). See [Live benchmark run](#live-benchmark-run-2026-12-19).
 - Runner: [`cs16_runner.py`](../../evaluation/benchmarks/cs16_runner.py)
 - Deterministic scoring: [`cs16_scoring.py`](../../evaluation/benchmarks/cs16_scoring.py)
 - Tests: [`test_cs16_benchmark.py`](../../tests/evaluation/test_cs16_benchmark.py)
@@ -67,6 +67,8 @@ The runner sends only each holdout record's `source` to the system under test. T
 export COUNTERSPEC_INFERENCE_MODEL='YOUR_MODEL_ID'
 read -rs -p 'Runtime inference key: ' COUNTERSPEC_INFERENCE_API_KEY; printf '\n'
 export COUNTERSPEC_INFERENCE_API_KEY
+# Optional for Fireworks reasoning models: export COUNTERSPEC_INFERENCE_REASONING_EFFORT=none
+# Optional reproducibility: export COUNTERSPEC_INFERENCE_SEED=0
 uv run --locked --package counterspec-backend python evaluation/benchmarks/cs16_runner.py --system both --subset full
 unset COUNTERSPEC_INFERENCE_API_KEY
 ```
@@ -101,7 +103,34 @@ Run the deterministic checks with:
 uv run --locked --package counterspec-backend pytest -q tests/evaluation/test_cs16_benchmark.py
 ```
 
-The holdout is public, not a private benchmark, and no prompts are tuned on holdout failures. Live results must be recorded from an actual run before claiming any comparative improvement.
+The holdout is public, not a private benchmark, and no prompts are tuned on holdout failures. Live results are recorded below from an actual run; they are descriptive for this synthetic corpus, not a population estimate.
+
+### Live benchmark run (2026-12-19)
+
+- **Model:** `accounts/fireworks/models/deepseek-v4p1-flash`.
+- **Settings:** `temperature=0`, `max_tokens=8192`, `COUNTERSPEC_INFERENCE_REASONING_EFFORT=none`, `COUNTERSPEC_INFERENCE_SEED=0`, `provider_timeout_ms=20000`, `analyze_timeout_ms=45000`, `solver_timeout_ms=2000`, CounterSpec `max_attempts=2`, direct baseline `max_attempts=1`.
+- **Prompt/schema versions:** CounterSpec `cs08-live-v2` with provider schema `csl_v1_grouped_ast_v1`; direct baseline `cs16-direct-v1` with schema `cs16_direct_annotation`.
+- **Dataset:** frozen CS-14 holdout, `--subset full`, 30 examples, SHA-256 `0b2e0ec9c97715554df442739dd15969b6701cfa0136dfeaa997dbfb582ac350`.
+- **Command:** `uv run --locked --package counterspec-backend python evaluation/benchmarks/cs16_runner.py --system both --subset full`.
+- **Artifacts:** [`cs16_counterspec.json`](../../evaluation/results/cs16_counterspec.json), [`cs16_direct.json`](../../evaluation/results/cs16_direct.json), [`cs16_summary.json`](../../evaluation/results/cs16_summary.json).
+
+| Metric | CounterSpec | Direct baseline |
+| --- | --- | --- |
+| Interpretation-set accuracy | 15/30 (0.500) | 4/30 (0.133) |
+| Category accuracy | 15/30 (0.500) | 7/30 (0.233) |
+| False ambiguity rate on explicit records (lower is better) | 5/6 (0.833) | 6/6 (1.000) |
+| Abstention accuracy (all) | 11/12 (0.917) | 2/12 (0.167) |
+| Missing-information abstention | 5/6 (0.833) | 1/6 (0.167) |
+| Unsupported abstention | 6/6 (1.000) | 1/6 (0.167) |
+| Witness validity on divergent pairs | 11/11 (1.000) | N/A (0 pairs) |
+| Solver completion on attempted pairs | 11/11 (1.000) | N/A (0 pairs) |
+| Latency median / p95 | 3653.18 ms / 11527.74 ms | 2400.22 ms / 3490.23 ms |
+| Provider calls | 41 | 30 |
+| Input / output tokens | `null` (29/30 records had usage; one timeout) | 27646 / 7437 |
+
+**Failure breakdown.** CounterSpec statuses were `ok: 5`, `missing_facts: 7`, `unsupported: 8`, `provider_error: 9` (`dependency_failure`), and `timeout: 1`. The direct baseline had `ok: 28`, `missing_facts: 1`, and `unsupported: 1`, with no provider failures or timeouts. All failed CounterSpec records remain in the language denominators, and only the 5 validated `ok` specs produced the 11 divergent solver pairs.
+
+**Interpretation and limitations.** Under this fixed configuration, CounterSpec scored higher than the direct baseline on interpretation-set accuracy, category accuracy, and abstention, and every divergent solver pair produced a witness that passed independent concrete replay. CounterSpec also had 10/30 provider errors or timeouts, which materially lowered its language metrics and limited symbolic coverage to 11 pairs; these results are descriptive for this public synthetic holdout, not a population estimate or a universal claim. The deterministic scorer covers label-set/category accuracy, abstention, solver completion, witness validity, latency, and usage. It does not automatically compute the rubric's human-adjudicated issue precision/recall/F1, grounding rate, reading recovery, or control violation rate, and those are not claimed here. No prompts were tuned on holdout failures, and no raw prompts, completions, or credentials are stored.
 
 ## CS-15 synthetic impact
 

@@ -65,3 +65,13 @@ Never include any of the following in this document or anywhere in the repositor
 
 - **Development Task:** CS-09 (#9) independent API infrastructure, engine orchestration, and integration testing.
 - **Nexus Configuration:** Routing and usage pending external telemetry verification. No telemetry measurements are asserted.
+
+### CS-06 static interpretation prototype (verification pending)
+
+- **Contributor:** `Edupizzol`
+- **Development Task:** CS-06 (#6) — static React + TypeScript workbench prototype over verified CSL fixture data.
+- **Coding Agent Used:** Codex (AI coding assistant).
+- **Nexus Configuration:** Session routing and token figures are pending external telemetry verification. No Nexus usage, token counts, cost or productivity figures are asserted.
+- **Relevant Issues or Commits:** CS-06 (#6); local feature branch `feat/6-interpretation-prototype`.
+- **Measured Improvements:** Not measured.
+- **Limitations:** Static fixture snapshot only; live extraction and analysis API wiring remain CS-11.

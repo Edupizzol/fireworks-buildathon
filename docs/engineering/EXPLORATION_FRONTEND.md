@@ -8,7 +8,7 @@ The workbench reuses the refined CS-06 components from #45 for source highlighti
 
 ## Integration boundary
 
-`useExploration` drives the existing `createAnalysisClient` against [CS-09](ANALYSIS_API.md) at `VITE_BACKEND_URL`. The default server health check is not a readiness check for analysis. Production still needs CS-08 extraction, CS-04 semantic-validator wiring, and CS-10 clarification. Structured errors show dependency names, missing facts, or validation issues when present. No provider failure triggers an automatic fixture fallback. Export is not wired.
+`useExploration` drives the existing `createAnalysisClient` against [CS-09](ANALYSIS_API.md) at `VITE_BACKEND_URL`. The default server health check is not a readiness check for analysis. Production ships CS-04 semantic validation and CS-10 clarification; configure CS-08 to start from natural-language text. Structured errors show dependency names, missing facts, or validation issues when present. No provider failure triggers an automatic fixture fallback. Export is not wired.
 
 **Offline fixtures** (`?view=fixtures`) opens the CS-06 snapshot separately, without running analysis. Its generated data comes from committed CSL fixtures/oracles via `scripts/generate_frontend_fixtures.py`. A configured server returning fixture data is independently labelled **Fixture mode (not live)**. The browser integration test routes CS-09 calls to a deterministic, fixture-labelled HTTP adapter; it does not test production extraction or clarification.
 

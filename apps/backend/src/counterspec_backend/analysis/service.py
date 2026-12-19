@@ -19,6 +19,7 @@ from .adapters import (
 
 MAX_PAYLOAD_BYTES = 1 << 19  # Also bounds raw extractor output (per document).
 DEFAULT_TIMEOUT_MS = 2_000
+CLARIFICATION_RESERVE_MS = 100  # Leave request time to report incomplete comparisons and replay answers.
 
 
 @dataclass(frozen=True, slots=True)
@@ -121,7 +122,7 @@ class Analysis:
         return result
 
     def compare(
-        self, spec: Specification, ids: tuple[str, str] | None = None, *, minimize: bool = False,
+        self, spec: Specification, ids: tuple[str, str] | None = None, *, minimize: bool = False, reserve_ms: int = 0,
     ) -> Comparisons:
         if ids is not None:
             for item in ids:
@@ -132,9 +133,10 @@ class Analysis:
         results = []
         trusted = []
         for pair in pairs:
-            remaining = self.deadline.remaining_ms()
-            if not remaining:
-                result = _pair_failure(spec, pair, solver.Status.UNKNOWN, "Request deadline exhausted", timed_out=True)
+            remaining = self.deadline.remaining_ms() - reserve_ms
+            if remaining <= 0:
+                reason = "Comparison budget exhausted" if reserve_ms else "Request deadline exhausted"
+                result = _pair_failure(spec, pair, solver.Status.UNKNOWN, reason, timed_out=True)
             else:
                 try:
                     result = solver.compare_pair(spec, *pair, timeout_ms=remaining)
@@ -207,7 +209,7 @@ class Analysis:
         confirmed = candidate(spec, interpretation_id)
         if answers and self.adapters.clarifier is None:
             raise unavailable("clarification")
-        comparisons = self.compare(spec)
+        comparisons = self.compare(spec, reserve_ms=CLARIFICATION_RESERVE_MS if answers else 0)
         viable = {item.id for item in spec.interpretations}
         if answers:
             state = self.clarify(comparisons, answers)

@@ -157,6 +157,23 @@ The holdout is public, not a private benchmark, and no prompts are tuned on hold
 
 **Limitations and failure.** The loyalty explicit probe (`loy-01`) ended as a provider failure after the bounded repair attempt; the other three explicit probes passed. The false-ambiguity count of 1/4 reflects that provider failure, not a manufactured ambiguity on a successful extraction. The probe set is small and synthetic, so these results are descriptive, not a population estimate. The unsupported supplier-API/string-SKU probe documents an intentional CSL v1 expressiveness boundary: the language is bounded pure data and does not fetch external data or convert string product codes into numeric inputs. No engine changes or holdout tuning were performed.
 
+## CS-28 independent coding-agent implementation comparison
+
+- **Status:** experiment completed on 2026-12-19 with two fresh sub-agent sessions given the same ambiguous service-bill prompt and ordinary examples (`amount=20 → 18`, `amount=50 → 45`). No generated code was executed.
+- **Prompt:** “A service bill `amount` is an integer from 0 to 100 USD_cent inclusive. A cap of 50 USD_cent applies to the bill, and a 10% discount applies to the bill. The policy does not say whether the discount applies before or after the cap. Return the total fee in USD_cent.”
+- **Review and encoding:** both sessions independently chose discount-then-cap and half-up rounding. Their logic was manually reviewed and encoded into a CSL v1 specification over the probe domain 0..100 USD_cent; the generated Python was not run.
+- **Runner:** [`cs28_coding_agents.py`](../../evaluation/benchmarks/cs28_coding_agents.py)
+- **Output:** [`cs28_coding_agents.json`](../../evaluation/results/cs28_coding_agents.json)
+- **Command:** `uv run --locked --package counterspec-backend python evaluation/benchmarks/cs28_coding_agents.py`.
+
+| Comparison | Solver result |
+| --- | --- |
+| Session A vs session B | `EQUIVALENT_WITHIN_DOMAIN` (both discount-then-cap) |
+| Session A vs alternative cap-then-discount | `DIVERGENT` at `amount=52`: 47 vs 45 USD_cent; witness replayed successfully |
+| Ordinary examples | 20 → 18 and 50 → 45 for all three encodings |
+
+**Finding.** The two independent fresh sessions agreed with each other; no divergence between their implementations was observed. Their shared reading differs from the alternative cap-then-discount reading at the solver witness `amount=52`. Agreement is reported as the observed result and is not presented as evidence of divergence. No holdout data or engine changes were used.
+
 ## CS-15 synthetic impact
 
 After analyzing a requirement in the workbench, select A and B in **Sampled impact** and run 1,000 synthetic draws. The seed defaults to `42` and is editable. The chart and count describe that sample only. Expand **Sampled disagreements** to inspect the first distinct cases and load one into the concrete input explorer. This panel never changes solver findings, clarification, or export eligibility.

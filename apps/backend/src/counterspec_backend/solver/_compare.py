@@ -171,10 +171,14 @@ def _validate_timeout(timeout_ms: int) -> None:
 
 def compare_pair(
     spec: Specification, left_id: str, right_id: str, *, timeout_ms: int = _DEFAULT_TIMEOUT_MS,
+    simplify: bool = False,
 ) -> PairResult:
     """Compare two distinct interpretations of a structurally and semantically valid spec."""
     _validate_timeout(timeout_ms)
-    interpretations = {item.id: item for item in spec.interpretations}
+    if type(simplify) is not bool:
+        raise ValueError("simplify must be a boolean")
+    solver_spec = engine.simplify_specification(spec).simplified if simplify else spec
+    interpretations = {item.id: item for item in solver_spec.interpretations}
     if left_id == right_id or left_id not in interpretations or right_id not in interpretations:
         raise ValueError("compare_pair requires two distinct declared interpretation IDs")
     ids = (left_id, right_id)
@@ -190,7 +194,7 @@ def compare_pair(
 
     try:
         ctx = z3.Context()
-        compiler = Compiler(spec, ctx)
+        compiler = Compiler(solver_spec, ctx)
         solver = z3.Solver(ctx=ctx)
         solver.add(compiler.domain)
         if budget.check(solver, "domain") == z3.unsat:
@@ -217,6 +221,7 @@ def compare_pair(
 
 def compare_pairs(
     spec: Specification, *, timeout_ms: int = _DEFAULT_TIMEOUT_MS, max_pairs: int = _PAIR_LIMIT,
+    simplify: bool = False,
 ) -> tuple[PairResult, ...]:
     """Attempt up to max_pairs comparisons; label unattempted pairs UNKNOWN."""
     _validate_timeout(timeout_ms)
@@ -225,7 +230,8 @@ def compare_pairs(
     pairs = combinations((item.id for item in spec.interpretations), 2)
     scope_id = _comparison_scope_id(spec)
     return tuple(
-        compare_pair(spec, *ids, timeout_ms=timeout_ms) if i < max_pairs else
+        (compare_pair(spec, *ids, timeout_ms=timeout_ms, simplify=True) if simplify
+         else compare_pair(spec, *ids, timeout_ms=timeout_ms)) if i < max_pairs else
         PairResult(
             Status.UNKNOWN, ids, spec.domains, spec.observables, 0, "pair comparison budget exhausted",
             scope_id=scope_id,

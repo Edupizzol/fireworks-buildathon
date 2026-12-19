@@ -123,6 +123,7 @@ class Analysis:
 
     def compare(
         self, spec: Specification, ids: tuple[str, str] | None = None, *, minimize: bool = False, reserve_ms: int = 0,
+        simplify: bool = False,
     ) -> Comparisons:
         if ids is not None:
             for item in ids:
@@ -139,7 +140,10 @@ class Analysis:
                 result = _pair_failure(spec, pair, solver.Status.UNKNOWN, reason, timed_out=True)
             else:
                 try:
-                    result = solver.compare_pair(spec, *pair, timeout_ms=remaining)
+                    if simplify:
+                        result = solver.compare_pair(spec, *pair, timeout_ms=remaining, simplify=True)
+                    else:
+                        result = solver.compare_pair(spec, *pair, timeout_ms=remaining)
                 except solver.VerificationError as exc:
                     result = _pair_failure(spec, pair, solver.Status.REPLAY_FAILURE, exc.reason)
                 else:

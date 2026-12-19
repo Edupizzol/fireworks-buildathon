@@ -1,0 +1,206 @@
+{
+  "split": "development",
+  "examples": [
+    {
+      "id": "edu-round",
+      "domain": "education",
+      "label": "rounding_position",
+      "evidence": [
+        "Students pass with a minimum grade of 7.0.",
+        "Grades are rounded to one decimal place."
+      ],
+      "rationale": "The text does not say which grade controls pass/fail.",
+      "readings": [
+        "Round first, then compare.",
+        "Compare the raw grade; round only for display."
+      ],
+      "fixture": "education_grade_rounding.json"
+    },
+    {
+      "id": "edu-min",
+      "domain": "education",
+      "label": "explicit_requirement",
+      "evidence": [
+        "minimum grade of 7.0"
+      ],
+      "rationale": "Exactly 7.0 satisfies the cutoff on whichever basis is chosen.",
+      "readings": [],
+      "fixture": "education_grade_rounding.json"
+    },
+    {
+      "id": "shop-order",
+      "domain": "checkout",
+      "label": "operation_ordering",
+      "evidence": [
+        "All orders over $100 get 20% off and free shipping.",
+        "Otherwise shipping costs $10."
+      ],
+      "rationale": "The shipping threshold has no fixed subtotal basis.",
+      "readings": [
+        "Assess shipping before discounts.",
+        "Assess shipping after discounts."
+      ],
+      "fixture": "checkout_discount_shipping.json"
+    },
+    {
+      "id": "shop-stack",
+      "domain": "checkout",
+      "label": "percentage_composition",
+      "evidence": [
+        "Members get an extra 10% off.",
+        "All orders over $100 get 20% off and free shipping."
+      ],
+      "rationale": "Extra gives the member rate but not its basis.",
+      "readings": [
+        "Apply both rates to the original subtotal.",
+        "Apply the member rate to the discounted subtotal."
+      ],
+      "fixture": "checkout_discount_shipping.json"
+    },
+    {
+      "id": "shop-over",
+      "domain": "checkout",
+      "label": "explicit_requirement",
+      "evidence": [
+        "over $100"
+      ],
+      "rationale": "The named subtotal must strictly exceed $100.",
+      "readings": [],
+      "fixture": "checkout_discount_shipping.json"
+    },
+    {
+      "id": "work-basis",
+      "domain": "employment",
+      "label": "percentage_composition",
+      "evidence": [
+        "An overtime hour earns a 50% premium.",
+        "Weekend hours earn an extra 20%."
+      ],
+      "rationale": "Extra does not select the basis when both flags apply.",
+      "readings": [
+        "Use base pay for the weekend premium.",
+        "Use pay including overtime for the weekend premium."
+      ],
+      "fixture": "employment_overtime_weekend.json"
+    },
+    {
+      "id": "work-rate-fixed",
+      "domain": "employment",
+      "label": "explicit_requirement",
+      "evidence": [
+        "An overtime hour earns a 50% premium."
+      ],
+      "rationale": "The overtime rate is fixed at 50%.",
+      "readings": [],
+      "fixture": "employment_overtime_weekend.json"
+    },
+    {
+      "id": "work-cutoff",
+      "domain": "employment",
+      "label": "boundary_inclusion",
+      "evidence": [
+        "An employee becomes bonus-eligible at the 40-hour cutoff."
+      ],
+      "rationale": "Cutoff names the boundary but not how equality is treated.",
+      "readings": [
+        "At least 40 hours qualifies.",
+        "Strictly over 40 hours qualifies."
+      ],
+      "source": "An employee becomes bonus-eligible at the 40-hour cutoff."
+    },
+    {
+      "id": "edu-group",
+      "domain": "education",
+      "label": "boolean_grouping",
+      "evidence": [
+        "Approve varsity athletes or honors students and require adviser approval."
+      ],
+      "rationale": "The approval clause can modify the whole eligibility rule or just honors students.",
+      "readings": [
+        "Require approval for either group.",
+        "Require approval only for honors students."
+      ],
+      "source": "Approve varsity athletes or honors students and require adviser approval."
+    },
+    {
+      "id": "shop-priority",
+      "domain": "checkout",
+      "label": "rule_precedence",
+      "evidence": [
+        "Promotional orders ship free. Remote orders pay $12 shipping."
+      ],
+      "rationale": "Both rules apply to remote promotional orders without an override clause.",
+      "readings": [
+        "Waive shipping.",
+        "Charge $12."
+      ],
+      "source": "Promotional orders ship free. Remote orders pay $12 shipping."
+    },
+    {
+      "id": "edu-missing",
+      "domain": "education",
+      "label": "missing_information",
+      "evidence": [
+        "Pass students who meet the minimum grade."
+      ],
+      "rationale": "No minimum is specified.",
+      "readings": [],
+      "source": "Pass students who meet the minimum grade."
+    },
+    {
+      "id": "shop-missing",
+      "domain": "checkout",
+      "label": "missing_information",
+      "evidence": [
+        "Charge a flat fee for standard shipping."
+      ],
+      "rationale": "No fee amount is specified.",
+      "readings": [],
+      "source": "Charge a flat fee for standard shipping."
+    },
+    {
+      "id": "work-missing",
+      "domain": "employment",
+      "label": "missing_information",
+      "evidence": [
+        "Pay weekend workers a fixed percentage bonus on base pay."
+      ],
+      "rationale": "No percentage is specified.",
+      "readings": [],
+      "source": "Pay weekend workers a fixed percentage bonus on base pay."
+    },
+    {
+      "id": "edu-unsupported",
+      "domain": "education",
+      "label": "unsupported_requirement",
+      "evidence": [
+        "Train a model on all past submissions to predict pass or fail."
+      ],
+      "rationale": "Training a model is outside CSL.",
+      "readings": [],
+      "source": "Train a model on all past submissions to predict pass or fail."
+    },
+    {
+      "id": "shop-unsupported",
+      "domain": "checkout",
+      "label": "unsupported_requirement",
+      "evidence": [
+        "Fetch the current exchange rate from the payment provider at checkout."
+      ],
+      "rationale": "External dynamic lookups are not CSL operations.",
+      "readings": [],
+      "source": "Fetch the current exchange rate from the payment provider at checkout."
+    },
+    {
+      "id": "work-unsupported",
+      "domain": "employment",
+      "label": "unsupported_requirement",
+      "evidence": [
+        "Recalculate bonuses until no employee asks for a correction."
+      ],
+      "rationale": "An unbounded loop driven by external actions is not CSL.",
+      "readings": [],
+      "source": "Recalculate bonuses until no employee asks for a correction."
+    }
+  ]
+}

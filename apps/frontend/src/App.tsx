@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { AppHeader } from './components/AppHeader.tsx';
 import { AssumptionsPanel } from './components/AssumptionsPanel.tsx';
 import { BranchExplorer } from './components/BranchExplorer.tsx';
@@ -41,6 +41,9 @@ export function App() {
   const toggleEvidence = (id: string) => update({ evidence: current.evidence === id ? null : id });
   const choices = result ? witnessChoices(result.comparison) : [];
   const loading = state.analysis.status === 'loading';
+  const missingFacts = state.analysis.status === 'error' && state.analysis.error.error === 'missing_facts';
+  const single = result ? isSingleReading(result) : false;
+  useEffect(() => { if (result) revealResult(); }, [result]);
   return (
     <div className="app">
       <a className="skip-link" href="#requirement">Skip to requirement</a>
@@ -58,10 +61,10 @@ export function App() {
               <div className="preset-buttons" role="group" aria-labelledby="preset-label">
                 <span id="preset-label" className="preset-buttons__label">Examples</span>
                 {presets.map(preset => (
-                  <button type="button" className="case-button" key={preset.label} aria-pressed={preset.text === state.text}
+                  <button type="button" className="case-button" key={preset.id} aria-pressed={preset.text === state.text}
                     onClick={() => actions.setText(preset.text)}>{preset.label}</button>
                 ))}
-                <a className="text-link" href="?view=fixtures">Offline fixtures</a>
+                <a className="text-link" href="?view=fixtures">Offline worked examples</a>
               </div>
               <label className="language-toggle">
                 <input type="checkbox" checked={state.language === 'pt-BR'}
@@ -72,10 +75,11 @@ export function App() {
             </div>
             <p id="requirement-help" className="sr-only">Examples load text only. Analysis runs only when you submit.</p>
           </form>
-          <RequestNotice request={state.analysis} operation="Analysis" onRetry={() => actions.retry('analysis')} />
+          <RequestNotice request={state.analysis} operation="Analysis" onRetry={() => actions.retry('analysis')}
+            onEditRequirement={focusRequirement} />
           {result ? (
-            <div className="workbench__source">
-              <p className="workbench__source-label">{modeLabel(result.mode)} · wording behind each ambiguity</p>
+            <div className={`workbench__source${single ? ' workbench__source--single' : ''}`}>
+              <p className="workbench__source-label">{modeLabel(result.mode)} · {single ? 'wording behind the reading' : 'wording behind each ambiguity'}</p>
               <RequirementText source={result.specification.source} evidence={result.specification.source_evidence}
                 ambiguities={result.specification.ambiguities} selectedEvidenceId={current.evidence}
                 onSelectEvidence={toggleEvidence} presentation={presentation} />
@@ -89,8 +93,10 @@ export function App() {
                 {result.limitations.map((note, i) => <li key={i}>{note}</li>)}
               </ul>
             ) : null}
-            <VerifiedWitnesses specification={result.specification} comparison={result.comparison} onLoad={actions.loadInputs}
-              pairIndex={current.pair} onPairChange={pair => update({ pair })} version={current.version} presentation={presentation} />
+            {single ? <SingleReading result={result} presentation={presentation} /> : (
+              <VerifiedWitnesses specification={result.specification} comparison={result.comparison} onLoad={actions.loadInputs}
+                pairIndex={current.pair} onPairChange={pair => update({ pair })} version={current.version} presentation={presentation} />
+            )}
             <NextSteps result={result} />
             {choices.length ? (
               <DivergenceExplorer specification={result.specification} choices={choices} provenance={result.provenance}
@@ -102,7 +108,8 @@ export function App() {
             <AnalysisDetails result={result} state={state} actions={actions} presentation={presentation}
               selectedEvidence={current.evidence} onSelectEvidence={toggleEvidence} />
           </>
-        ) : (
+        ) : missingFacts ? null : (
+          // After a missing-facts response the next step is editing; the worked example stays one link away.
           <Suspense fallback={null}>
             <OpeningPreview text={state.text} />
           </Suspense>
@@ -110,6 +117,55 @@ export function App() {
       </main>
       <footer className="app-footer"><p>CSL v1 · Interpretations are never chosen automatically.</p></footer>
     </div>
+  );
+}
+
+/**
+ * Move focus to the result heading once an analysis returns, so keyboard and screen-reader users land on it.
+ * Scrolls (instantly) only when the result block does not fit in the viewport, as on mobile.
+ */
+function revealResult() {
+  const heading = document.querySelector<HTMLElement>('.witnesses .disagreement__question, #single-reading-title');
+  if (!heading) return;
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
+  const block = heading.closest('.disagreement, .single-reading') ?? heading;
+  if (block.getBoundingClientRect().bottom > window.innerHeight) heading.scrollIntoView({ block: 'start' });
+}
+
+function focusRequirement() {
+  const field = document.getElementById('requirement');
+  if (!(field instanceof HTMLTextAreaElement)) return;
+  field.focus({ preventScroll: true });
+  field.scrollIntoView({ block: 'center' });
+  field.setSelectionRange(field.value.length, field.value.length);
+}
+
+/** Exactly one extracted reading and nothing to compare: a different state from equivalence or an inconclusive comparison. */
+function isSingleReading(result: AnalyzeResponse) {
+  return result.specification.interpretations.length === 1 && result.comparison.pairs.length === 0 &&
+    result.comparison.unresolved_pairs.length === 0;
+}
+
+function SingleReading({ result, presentation }: { result: AnalyzeResponse; presentation: ExamplePresentation }) {
+  const [only] = result.specification.interpretations;
+  const label = presentation.interpretationLabels[only.id];
+  return (
+    <section className="panel card single-reading" aria-labelledby="single-reading-title">
+      <div className="card__heading">
+        <h2 id="single-reading-title">One interpretation found</h2>
+        <p className="section-hint">{modeLabel(result.mode)} · no comparison was run</p>
+      </div>
+      <p>
+        The extraction produced a single reading of this requirement, so there was no competing reading to compare
+        and no solver witness to show. This does not prove the requirement is unambiguous, complete or correct:
+        it only means this analysis found one reading.
+      </p>
+      <p className="single-reading__name">
+        <span>Reading</span> <strong title={`Interpretation ID: ${only.id}`}>{label?.name ?? 'Interpretation 1'}</strong>
+      </p>
+      <p className="card__status">Inspect it below, try your own inputs with it, then clarify and export acceptance tests if it matches your intent.</p>
+    </section>
   );
 }
 
@@ -224,8 +280,12 @@ function ClarificationPanel({ result, state, actions, presentation }: {
             <div className="clarify-question">
               <p className="clarify-question__prompt">{question.prompt}</p>
               <div className="workbench-actions" role="group" aria-label="Clarification options">
-                {question.options.map(option => <button className="case-button" type="button" key={option}
-                  disabled={pending} onClick={() => actions.answer(option)}>{option}</button>)}
+                {question.options.map(option => {
+                  const readable = presentation.optionLabels[`${question.ambiguity_id}.${option}`];
+                  return <button className="case-button" type="button" key={option} disabled={pending} data-option={option}
+                    title={readable && readable !== option ? `Option ID: ${option}` : undefined}
+                    onClick={() => actions.answer(option)}>{readable ?? option}</button>;
+                })}
               </div>
               {pair ? <Disclosure title="Question witness" hint={pair.interpretation_ids.map(name).join(' vs ')}>
                 <VerifiedWitnesses specification={result.specification} comparison={{ ...accepted.comparison, pairs: [pair] }}
@@ -237,7 +297,7 @@ function ClarificationPanel({ result, state, actions, presentation }: {
           {current.history.length ? (
             <>
               <ol className="decision-history">{current.history.map(({ answer, rationale, eliminated_ids, remaining_ids }, i) => (
-                <li key={i}><strong>{presentation.ambiguityLabels[answer.ambiguity_id] ?? answer.ambiguity_id}: {answer.option_id}</strong> — {rationale}
+                <li key={i}><strong>{presentation.ambiguityLabels[answer.ambiguity_id] ?? answer.ambiguity_id}: {presentation.optionLabels[`${answer.ambiguity_id}.${answer.option_id}`] ?? answer.option_id}</strong> — {rationale}
                   <br /><span className="card__status">Eliminated: {names(eliminated_ids)} · Remaining: {names(remaining_ids)}</span></li>
               ))}</ol>
               <button className="case-button" type="button" disabled={pending} onClick={actions.undo}>

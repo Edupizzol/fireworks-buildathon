@@ -88,7 +88,9 @@ test('editable workbench reuses validated CSL, replays decisions and labels fixt
   await page.goto('/');
   const requirement = page.getByRole('textbox', { name: 'Requirement' });
   const analyze = page.getByRole('button', { name: 'Analyze requirement' });
-  await expect(requirement).toHaveValue(examples[0].specification.source);
+  // Fixture texts are not live presets; type them, as a visitor pasting a requirement would.
+  const source = (id: string) => examples.find(item => item.id === id)!.specification.source;
+  await requirement.fill(source('education'));
   await analyze.click();
   await expect(page.locator('.mode-badge')).toHaveText('Fixture mode (not live)');
   await page.getByRole('button', { name: /Highlighted evidence/ }).first().click();
@@ -113,7 +115,7 @@ test('editable workbench reuses validated CSL, replays decisions and labels fixt
   await page.getByRole('button', { name: 'Start clarification' }).click();
   await expect(page.getByText('Which interpretation matches your intent?')).toBeVisible();
   failClarify = true;
-  await page.getByRole('button', { name: 'compare_first', exact: true }).click();
+  await page.locator('button[data-option="compare_first"]').click();
   await expect(page.getByRole('alert')).toContainText('Provider or dependency error');
   await page.getByRole('button', { name: 'Retry clarification' }).click();
   await expect(page.getByText('Matches the chosen option.', { exact: false })).toBeVisible();
@@ -123,9 +125,9 @@ test('editable workbench reuses validated CSL, replays decisions and labels fixt
   await expect(candidate).toBeEnabled();
   expect(histories).toEqual([[], [{ ambiguity_id: 'timing', option_id: 'compare_first' }], [{ ambiguity_id: 'timing', option_id: 'compare_first' }], []]);
   // An accepted history (not just a question) must disappear when source changes.
-  await page.getByRole('button', { name: 'round_first', exact: true }).click();
+  await page.locator('button[data-option="round_first"]').click();
   await expect(page.getByRole('button', { name: 'Undo last decision' })).toBeVisible();
-  await page.getByRole('button', { name: 'Checkout', exact: true }).click();
+  await requirement.fill(source('checkout'));
   await expect(page.getByRole('button', { name: 'Undo last decision' })).toHaveCount(0);
   await analyze.click();
   await expect(page.getByRole('textbox', { name: 'subtotal' })).toBeVisible();
@@ -139,13 +141,17 @@ test('editable workbench reuses validated CSL, replays decisions and labels fixt
   await branch.click();
   await expect(branch).toHaveAttribute('aria-pressed', 'true');
 
-  await page.getByRole('button', { name: 'Overtime / bonus' }).click();
+  await requirement.fill(source('employment'));
   await analyze.click();
   await expect(page.getByRole('heading', { name: 'No verified counterexample reported' })).toBeVisible();
   await page.getByText('Solver verification and equivalence', { exact: true }).click();
   await expect(page.locator('[data-status="UNKNOWN"]')).toContainText('timed out');
   await expect(page.getByLabel('Equivalence classes')).toBeVisible();
-  for (const [text, title] of [['missing', 'Missing information'], ['timeout', 'Request timed out'], ['other', 'Unsupported specification']]) {
+  await requirement.fill('missing');
+  await analyze.click();
+  await expect(page.getByRole('status').filter({ hasText: 'A few details are needed' })).toContainText('Minimum grade');
+  await expect(page.getByRole('button', { name: 'Retry analysis' })).toHaveCount(0);
+  for (const [text, title] of [['timeout', 'Request timed out'], ['other', 'Unsupported specification']]) {
     await requirement.fill(text);
     await analyze.click();
     await expect(page.getByRole('alert')).toContainText(title);
@@ -154,6 +160,6 @@ test('editable workbench reuses validated CSL, replays decisions and labels fixt
   await requirement.fill(`${examples[0].specification.source} Compare displayed grades only.`);
   await analyze.click();
   await expect(page.getByRole('heading', { name: 'No disagreement within the compared domain' })).toBeVisible();
-  await page.getByRole('link', { name: 'Offline fixtures' }).click();
+  await page.getByRole('link', { name: 'Offline worked examples' }).click();
   await expect(page.locator('.mode-badge')).toHaveText('Static example mode (not live)');
 });

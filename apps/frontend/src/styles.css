@@ -2858,7 +2858,7 @@ button.evidence-quotes__button:hover,
   background: var(--amber-bg);
 }
 
-.clarify-question__prompt { font-weight: 640; }
+.clarify-question__prompt { font-weight: 500; color: var(--text); }
 .decision-history { margin: 0 0 12px; padding-left: 20px; overflow-wrap: anywhere; }
 .decision-history li + li { margin-top: 6px; }
 .export-block { margin-top: 8px; padding-top: 4px; border-top: 1px solid var(--line); }
@@ -2886,6 +2886,40 @@ button.evidence-quotes__button:hover,
 .request-notice [role="alert"] strong { color: var(--rose); }
 .request-notice .case-button { margin-top: 8px; }
 
+/* Missing facts: an actionable request for more input, deliberately not the rose error treatment. */
+.missing-facts {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--amber-border);
+  border-radius: var(--radius-sm);
+  background: var(--amber-bg);
+  color: var(--text-soft);
+  overflow-wrap: anywhere;
+}
+.missing-facts h3 { margin-bottom: 4px; color: var(--amber); font-size: 0.95rem; font-weight: 650; }
+.missing-facts > p { max-width: 70ch; font-size: 0.88rem; }
+.missing-facts__list { margin: 10px 0 0; padding-left: 20px; color: var(--text); }
+.missing-facts__list li + li { margin-top: 4px; }
+.missing-facts__foot { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 12px; }
+.missing-facts__mode { color: var(--muted); font-size: 0.8rem; }
+
+/* One extracted reading: neutral, never styled as agreement or as a verified result. */
+.single-reading { margin-top: 14px; }
+.single-reading > p { max-width: 72ch; color: var(--text-soft); }
+.single-reading__name { margin-top: 12px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
+.single-reading__name span { color: var(--faint); font-size: 0.8rem; }
+
+.workbench__source--single .source-highlight { text-decoration-color: var(--line-strong); }
+.workbench__source--single .source-highlight:hover,
+.workbench__source--single .source-highlight.is-selected { background: var(--surface-2); text-decoration-color: var(--muted); }
+.disagreement__question:focus { outline: none; }
+.disagreement__question:focus-visible, #single-reading-title:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+#single-reading-title:focus:not(:focus-visible) { outline: none; }
+
+.opening-preview__source { margin-top: 6px; color: var(--muted); font-size: 0.82rem; max-width: 90ch; }
+.opening-preview__source span { color: var(--faint); }
+.opening-preview__source q { color: var(--text-soft); }
+
 .typed-inputs { margin: 0; padding: 0; border: 0; }
 .typed-field small { color: var(--faint); font-size: 0.76rem; overflow-wrap: anywhere; }
 .typed-field label code { color: var(--text-soft); }
@@ -2900,6 +2934,8 @@ button.evidence-quotes__button:hover,
   .opening-preview__bar { padding: 12px 14px; }
   .witnesses .witness-actions { padding: 0 14px 14px; }
   .workbench__actions .button-primary { width: 100%; }
+  /* Show the whole demo requirement, including the clause that makes it ambiguous. */
+  .workbench .requirement-editor textarea { min-height: 12.5em; }
 }
 .impact form .typed-field { flex: 1 1 13rem; min-width: 0; }
 .impact form .typed-field:has(input) { flex: 0 1 8rem; }

@@ -55,14 +55,46 @@ export function TypedInputs({ specification, state, actions, presentation }: {
   );
 }
 
-export function RequestNotice({ request, operation, onRetry }: {
-  request: RequestState<unknown>; operation: string; onRetry?: () => void;
+/**
+ * Legitimate missing facts are a request for more input, not a failure: amber, no retry (the same text would
+ * stop again), and every backend question kept verbatim. They are not ambiguities, so no reading is implied.
+ */
+function MissingFactsNotice({ detail, onEditRequirement }: {
+  detail: Extract<RequestError, { missing_facts: readonly string[] }>; onEditRequirement?: () => void;
+}) {
+  const headingId = useId();
+  return (
+    <section className="panel missing-facts" role="status" aria-labelledby={headingId}>
+      <h3 id={headingId}>A few details are needed</h3>
+      <p>
+        The requirement leaves {detail.missing_facts.length === 1 ? 'this fact' : 'these facts'} open, so no readings
+        were extracted or compared. Add the answer{detail.missing_facts.length === 1 ? '' : 's'} to your requirement and
+        analyze again.
+      </p>
+      {detail.missing_facts.length ? (
+        <ul className="missing-facts__list">{detail.missing_facts.map((fact, index) => <li key={index}>{fact}</li>)}</ul>
+      ) : <p>{detail.message}</p>}
+      <div className="missing-facts__foot">
+        {onEditRequirement ? (
+          <button className="case-button" type="button" onClick={onEditRequirement}>Edit requirement</button>
+        ) : null}
+        {detail.mode ? <span className="missing-facts__mode">{modeLabel(detail.mode)}</span> : null}
+      </div>
+    </section>
+  );
+}
+
+export function RequestNotice({ request, operation, onRetry, onEditRequirement }: {
+  request: RequestState<unknown>; operation: string; onRetry?: () => void; onEditRequirement?: () => void;
 }) {
   if (request.status === 'loading') return <p aria-live="polite">{operation} in progress…</p>;
   if (request.status !== 'error') return null;
   const detail = request.error;
+  if (detail.error === 'missing_facts' && 'missing_facts' in detail) {
+    return <MissingFactsNotice detail={detail} onEditRequirement={onEditRequirement} />;
+  }
   const titles: Partial<Record<RequestError['error'], string>> = {
-    missing_facts: 'Missing information', unsupported_specification: 'Unsupported specification',
+    unsupported_specification: 'Unsupported specification',
     timeout: 'Request timed out', dependency_failure: 'Provider or dependency error',
     unresolved_specification: 'Unresolved specification',
     unavailable_dependency: 'Required dependency unavailable',

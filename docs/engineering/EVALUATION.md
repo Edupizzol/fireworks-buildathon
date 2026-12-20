@@ -2,7 +2,7 @@
 
 ## CS-14 frozen holdout
 
-- Status: v1 frozen on 2026-12-19. Eduardo reviewed the holdout and reported no required changes; this is recorded as approval without requested corrections in commit `68fdd16`. No independent blind annotations, agreement statistics, or disagreement resolutions have been recorded. The dataset was frozen before the CS-16 predictions recorded below.
+- Status: v1 frozen on 2026-12-19 before CS-16 benchmark execution. Eduardo approved the holdout without requesting corrections in commit `68fdd16` and completed a separate [retrospective six-example review](#retrospective-human-review-2026-12-20) on 2026-12-20. Neither review changed the freeze.
 - SHA-256: `0b2e0ec9c97715554df442739dd15969b6701cfa0136dfeaa997dbfb582ac350`
 - Artifact: [`holdout.json`](../../evaluation/datasets/holdout/holdout.json), 30 original synthetic English specifications. There are 10 per domain (e-commerce, education, employment) and exactly two per category within each domain. These are test policies, not policy or legal advice.
 
@@ -21,26 +21,39 @@ The [CS-02 worked examples](../../evaluation/datasets/dev/ambiguity_taxonomy.jso
 
 Categories stratify records, not decisions: `explicit` has only controls; `single_ambiguity` has one ambiguity; `multiple_ambiguities` has at least two. `missing_information` and `unsupported` have entries in their respective arrays instead of competing readings. All records have controls. Automated checks validate shape, split hygiene and evidence occurrence, not whether an interpretation is semantically sound.
 
-### Human review and blind-review status
+### Retrospective human review (2026-12-20)
 
-- **2026-12-19 — Eduardo:** Reviewed the holdout and reported no required changes; this is recorded as approval without requested corrections in commit `68fdd16`. This is the only recorded human review evidence for the holdout. It is a recorded approval, not an independent blind annotation; no per-example annotations, agreement statistics, or disagreement resolutions are recorded. The approval left the dataset and its SHA-256 hash unchanged.
-- **Missing review evidence:** No completed independent annotation of [`review_sample.json`](../../evaluation/datasets/holdout/review_sample.json), no pre-adjudication category or decision-level matches, no per-example evidence/readings/contrast notes, no disagreement log, and no adjudicated dispositions are recorded. The prepared sample and separate [`review_key.json`](../../evaluation/datasets/holdout/review_key.json) match the frozen corpus but have not been used for a recorded blind review. Do not describe the 2026-12-19 approval as an independent blind annotation or as inter-annotator agreement.
+**Reviewer:** Eduardo Jesus Dal Pizzol. This review is separate from the 2026-12-19 approval without requested corrections (commit `68fdd16`). The reviewer recorded the annotations below before the reference answer key was revealed **during this session**, but had previously seen the dataset, and CS-16 had already run. This is a retrospective cross-check, not a blind annotation study, prospective validation, or an inter-annotator reliability estimate. It does not establish that the pre-benchmark inter-annotator review specified in issue #14 occurred.
 
-[`review_sample.json`](../../evaluation/datasets/holdout/review_sample.json) contains six specifications, two per domain, with opaque IDs and no gold labels; [`review_key.json`](../../evaluation/datasets/holdout/review_key.json) is stored separately. The sample covers all five categories (two `multiple_ambiguities`, one each of `explicit`, `single_ambiguity`, `missing_information`, and `unsupported`). **Independent blind annotation of that sample remains pending; no annotations or adjudication results have been recorded.** The recorded approval is separate from the prepared blind sample and includes no inter-annotator agreement result. If the acceptance process requires that blind cross-check, it remains outstanding; see the retrospective procedure below.
+The frozen [`review_sample.json`](../../evaluation/datasets/holdout/review_sample.json) contains six specifications, two per domain, and covers all five primary categories. The reviewer supplied primary categories, ambiguity labels where applicable, and brief explanations rather than exhaustive clause-level annotations of explicit controls, evidence, readings, and contrasts.
 
-No corrections were requested, so the frozen hash above is unchanged. CS-16 has already run against this v1 hash (see below). If a retrospective review requests a correction, record the reason and the old and new hashes, update the corpus, review artifacts, checksum and pinned hash together, rerun validation, and commit the replacement as a new frozen version. Do not silently overwrite v1 or re-score historical CS-16 results as if the correction preceded the run, and do not revise gold in response to benchmark output.
+#### Original human annotations (before reference comparison)
 
-### Retrospective six-example review procedure (if required)
+| Review ID | Primary category | Ambiguity labels | Explanation |
+| --- | --- | --- | --- |
+| R01 | `multiple_ambiguities` | `boundary_inclusion`, `boolean_grouping` | The prototype/briefing/pass condition admits competing boolean groupings. Exactly six absences has unspecified referral behavior. |
+| R02 | `explicit` | — | 35 points per clean tote, capped at 210 per visit. Dirty totes contribute nothing and do not count toward the cap. |
+| R03 | `single_ambiguity` | `operation_ordering` | Applying the minimum before the credit produces 17 minutes; applying it after the credit produces 20 minutes. |
+| R04 | `unsupported` | — | Stateful scheduled external actions and repeated reminders until case closure are outside the supported pure calculation fragment. |
+| R05 | `missing_information` | — | The department rate is missing and cannot be determined from the requirement. |
+| R06 | `single_ambiguity` | `rule_precedence` | The reviewer identified conflicting pilot and safety-watch rules but did not identify rounding_position. |
 
-The full holdout, its labels, and CS-16 results are public, so a genuinely blind independent annotation of the existing sample is no longer possible. If the acceptance process requires a human cross-check of six examples spanning all three domains, use the prepared sample as a **retrospective audit** and label it as such:
+#### Verified comparison with the frozen reference
 
-1. **Independent pass before unblinding.** Give the reviewer only `review_sample.json` and the CS-02 taxonomy/rubric. The reviewer records judgments for all six review IDs before opening `review_key.json`, `holdout.json`, or the benchmark results. Because the corpus is public, record this as retrospective, not blind.
-2. **Record per-example judgments.** For each review ID, record the predicted category, per-decision taxonomy labels, verbatim evidence, competing readings and contrast (for ambiguities), the missing-fact question (for `missing_information`), the unsupported reason (for `unsupported_requirement`), and settled controls (`explicit_requirement`). Save the record before unblinding.
-3. **Join and compare.** Join the saved record with `review_key.json` by review ID for the expected category and label list (including repetitions), then use the `dataset_id` to inspect the full `expected` annotations in `holdout.json`. Report the sample size (6), pre-adjudication category matches out of 6, and decision-level matches/disagreements. Do not report single-reviewer results as inter-annotator agreement.
-4. **Log dispositions.** Record reviewer, date, review ID/dataset ID, original and adjudicated labels or rationale, and any unresolved cases in this section. Keep the six-example scope descriptive; it is not a population estimate.
-5. **Re-freeze policy if a correction is requested.** Record the reason and old/new SHA-256, update the corpus, review artifacts, `SHA256SUMS`, and pinned hash together, rerun validation, and commit the replacement as a new frozen version. Because CS-16 already ran against v1, keep the v1 results tied to the original hash; do not silently overwrite v1 or re-score historical results as if the correction preceded the run. Do not revise gold in response to benchmark output.
+Codex joined the original annotations to [`review_key.json`](../../evaluation/datasets/holdout/review_key.json) by review ID and checked each explanation against the full `expected` annotations in [`holdout.json`](../../evaluation/datasets/holdout/holdout.json) by dataset ID. Before disposition, primary categories agreed on **5/6** and exact ambiguity-only label sets agreed on **5/6**. For the latter measure, cases with no ambiguity labels on either side count as matching empty sets (R02, R04, R05). Across the six examples, the reviewer identified **4 of 5** reference ambiguity labels and introduced **zero** additional incorrect ambiguity labels. R06 was the only mismatch on either reported measure. The ambiguity-only comparison excludes `explicit_requirement`, `missing_information`, and `unsupported_requirement` annotations, including repeated entries in the key. It is not full taxonomy agreement or a score for recovery of all reference decisions, evidence, or readings.
 
-If a genuinely blind independent annotation is required, use a fresh sample not previously exposed to the reviewer and an independent reviewer; the current public six-example sample cannot provide that.
+| Review ID / dataset ID | Comparison with the full expected annotations |
+| --- | --- |
+| R01 / `ed-05` | Both labels match. The reference contrasts requiring a pass only for the briefing route versus for both routes (a prototype submitter without a briefing or pass distinguishes them), and referring at exactly six absences versus only above six. The human note flags both decisions but does not record the separate control that studio placement cannot waive referral. |
+| R02 / `ec-01` | The explanation covers both explicit controls: award 35 points per clean tote up to 210 per visit, and exclude dirty totes even on mixed visits. No ambiguity is expected. |
+| R03 / `em-04` | The ordering and joint-shift contrast match: `max(26, 20) - 9 = 17` versus `max(26 - 9, 20) = 20`. The note does not address the solo-shift control (no credit, so 26 minutes). |
+| R04 / `em-09` | The explanation captures both unsupported behaviors, which the reference annotates separately: opening an external personnel case and running a timed messaging workflow until closure. The note recognizes closure but does not enumerate the settled inclusive four-acknowledgment trigger or the fixed 48-hour reminder interval. |
+| R05 / `ed-07` | The missing rate matches the reference question, which asks for both amount and currency per qualifying project. The note does not record the explicit cap of three qualifying projects per student. |
+| R06 / `ec-05` | The pilot/safety-watch conflict matches `rule_precedence`: for a seller in both groups with a triggered warning (e.g., at 10%), the banner could be hidden or shown. The note misses `rounding_position` and does not enumerate the controls: ties round upward, 8% is inclusive on the chosen comparison basis, and the visibility rules apply only after a warning triggers. |
+
+**R06 disposition:** Retain the reference `multiple_ambiguities` classification and both reference labels. A 7.6% return rate rounds to 8%, so comparing the rounded rate triggers a warning; comparing the raw rate does not, even if the displayed rate is rounded. That unresolved comparison timing is separate from precedence between the two visibility rules. The original human `single_ambiguity` annotation and `rule_precedence` label remain as recorded above.
+
+No correction to the frozen artifacts or historical CS-16 results is warranted. If a future review requests a correction, record the reason and old/new SHA-256, update the corpus, review artifacts, checksum and pinned hash together, rerun validation, and commit a new frozen version. Keep historical results tied to v1; do not silently overwrite v1, revise the reference in response to benchmark output, or present a re-score as if a correction preceded the run. A genuinely blind review would require a fresh, previously unexposed sample and an independent reviewer.
 
 ### Evaluation rubric and metric definitions for CS-16
 
@@ -76,6 +89,8 @@ Observed from the repository root:
 | `.venv/bin/python -m pytest -q tests/evaluation/test_holdout.py apps/backend/tests/interpretations/test_taxonomy.py` | `11 passed in 0.13s` |
 | `UV_CACHE_DIR=/tmp/cs07-uv-cache uv run --locked --offline --package counterspec-backend pytest -q apps/backend/tests/interpretations/test_taxonomy.py tests/evaluation/test_holdout.py` | `11 passed in 0.15s` |
 | `UV_CACHE_DIR=/tmp/cs07-uv-cache uv run --locked --offline --package counterspec-backend pytest -q tests/evaluation/test_cs16_benchmark.py` | `10 passed in 0.34s` |
+
+For the 2026-12-20 retrospective review, the checksum again returned `holdout.json: OK`, and `.venv/bin/python -m pytest -q tests/evaluation/test_holdout.py tests/evaluation/test_cs16_benchmark.py` returned `19 passed in 0.40s`. No live benchmark or provider calls were made.
 
 Read-only audit confirmed: 30 examples; 10 per domain (`e-commerce`, `education`, `employment`); 2 per category within each domain (6 per category overall); unique IDs; JSON Schema Draft 2020-12 validation; verbatim, uniquely locatable evidence; zero exact and normalized development overlap; `review_sample.json` and `review_key.json` contain 6 entries (2 per domain, covering all five categories) and match the frozen corpus; and the SHA-256 above matches `SHA256SUMS` and this guide. These checks do not judge semantic soundness or human labels.
 

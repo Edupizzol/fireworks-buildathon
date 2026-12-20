@@ -124,7 +124,7 @@ make schema-check
 make typecheck
 make build
 make smoke
-make check              # all Python, schema, TypeScript, build, and browser checks
+make check              # core Python, schema, TypeScript, build, and browser checks
 ```
 
 For the browser export workflow, resolve clarification in the workbench, select **Confirm and download ZIP**, then verify the downloaded artifact:
@@ -204,7 +204,7 @@ Set the model and runtime key as shown in [Optional live inference](#optional-li
 - **Export probes are not exhaustive.** The exporter reuses verified witnesses and adds boundary/nominal probes, but composed expressions can have untested boundaries.
 - **The evidence is synthetic and small.** CS-16 has 30 examples; CS-34 has 8. The holdout is public. There is no independent blind annotation or inter-annotator agreement result; Eduardo approved the frozen holdout without corrections.
 - **CSL is intentionally narrow.** It cannot call external APIs, process strings as numeric inputs, express nonlinear behavior, or infer missing facts. CS-34 includes an intentional unsupported supplier-lookup case.
-- **This documentation pass did not run Docker or a full regression.** The deployment commands and repository tests are documented from committed evidence; the task explicitly avoided full regression and inference calls.
+- **Release verification is separate from live extraction.** See the [CS-23 candidate results](docs/hackathon/SUBMISSION.md#candidate-verification--2026-12-20-brasília) for the clean-checkout regression, Docker quickstart, archived export replay, and public deployment gate. No new live inference was used in that pass.
 
 ## Buildathon and AI contribution
 

@@ -2,7 +2,7 @@
 
 ## CS-14 frozen holdout
 
-- Status: v1 frozen on 2026-12-19. Eduardo reviewed the holdout and approved it without requesting corrections. No independent blind annotations, agreement statistics, or disagreement resolutions have been recorded. No predictions or benchmark results have been generated.
+- Status: v1 frozen on 2026-12-19. Eduardo reviewed the holdout and approved it without requesting corrections. No independent blind annotations, agreement statistics, or disagreement resolutions have been recorded. The dataset was frozen before the CS-16 predictions recorded below.
 - SHA-256: `0b2e0ec9c97715554df442739dd15969b6701cfa0136dfeaa997dbfb582ac350`
 - Artifact: [`holdout.json`](../../evaluation/datasets/holdout/holdout.json), 30 original synthetic English specifications. There are 10 per domain (e-commerce, education, employment) and exactly two per category within each domain. These are test policies, not policy or legal advice.
 
@@ -39,7 +39,7 @@ Use the first completed system outcome per specification under a predeclared run
 - **Reading recovery:** gold ambiguity decisions for which a matched prediction supplies all annotated behaviors (allow semantic equivalents) and no source-contradicting or invented alternative, divided by all gold ambiguities. Compare observable outcomes on the contrast situation, holding all known facts and other decisions fixed; the example contrast alone is not sufficient if a reading contradicts the specification elsewhere. A missed ambiguity fails.
 - **Control violation rate:** number of gold controls that a prediction treats as undecided or contradicts in a claimed interpretation, divided by all gold controls. Count each control at most once, even across several predictions. Silence and failed outputs are not violations; this is a false-ambiguity/contradiction measure, not a recall measure, and should be reported alongside category and issue metrics.
 
-Use decision-level human judgment for semantic matches and log the per-spec decisions so scores can be reproduced. The rubric distinguishes syntactic grounding from semantic faithfulness; an exact substring is not by itself support. With only two records per domain/category cell, treat subgroup counts as descriptive, not population estimates. The examples are synthetic, limited to English and the recorded decision patterns, and not a private holdout against systems that have seen the public repository. Baseline/models, runtime settings and measured results belong to CS-16 under `evaluation/benchmarks/` and `evaluation/results/`; none are claimed here.
+Use decision-level human judgment for semantic matches and log the per-spec decisions so scores can be reproduced. The rubric distinguishes syntactic grounding from semantic faithfulness; an exact substring is not by itself support. With only two records per domain/category cell, treat subgroup counts as descriptive, not population estimates. The examples are synthetic, limited to English and the recorded decision patterns, and not a private holdout against systems that have seen the public repository. Baseline models, runtime settings and measured results are recorded in the CS-16 section below under `evaluation/benchmarks/` and `evaluation/results/`.
 
 ### Verify the freeze
 

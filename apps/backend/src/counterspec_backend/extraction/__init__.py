@@ -1,8 +1,10 @@
 """Grounded CS-08 extraction implementing the synchronous CS-09 adapter."""
 
 import json
+import logging
 from dataclasses import dataclass
 from functools import cache
+from time import monotonic_ns
 from typing import Annotated, Literal
 
 from counterspec_contracts import (
@@ -14,7 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from ..analysis.adapters import AnalysisFailure, Deadline, Extraction
 from ..analysis.service import MAX_PAYLOAD_BYTES
 from ..interpretations import CSLSemanticValidator, apply_semantic_transformations
-from ._prompt import AMBIGUITY_LABELS, SYSTEM, SYSTEM_PT_BR
+from ._prompt import AMBIGUITY_LABELS, PROMPT_VERSION, SYSTEM, SYSTEM_PT_BR
 from .provider import InvalidCompletion, StructuredProvider
 from .pt_br import inspect_pt_br_source, numeric_normalizations
 
@@ -77,7 +79,8 @@ def _response_schema() -> dict:
     if isinstance(record, dict):
         record["description"] = (
             "A public-safe link from a source fact to an AST location. Every record must set "
-            "definition_id for a threshold/rate at a definition root, interpretation_id plus output "
+            "definition_id for a threshold/rate at a definition root (threshold: the exact numeric const; "
+            "rate: ratio const or exact div_const of mul_const), interpretation_id plus output "
             "for a condition, or a nonempty ast_path for another AST location."
         )
         ast_path = record.get("properties", {}).get("ast_path")
@@ -180,8 +183,61 @@ def _collapse_ast_union(schema: dict) -> None:
     replace_union(schema)
 
 
+_LOG = logging.getLogger(__name__)
+_REMEDIATION = {
+    "INCOMPLETE_COMPLETION": "Return one complete JSON document matching the extraction schema.",
+    "INVALID_JSON": "Return strict JSON with unique keys and exact integer literals, never floats.",
+    "INVALID_COMPLETION_SCHEMA": "Include every required envelope field with its prescribed type and status.",
+    "INVALID_SOURCE_EVIDENCE": "Use nonempty, uniquely occurring verbatim quotes with only id and quote; omit source.",
+    "INVALID_CSL_STRUCTURE": "Use the exact CSL node shapes, limits and declared references.",
+    "INVALID_TYPE_OR_UNIT": "Match operand and output kinds, units and scales; check division target_scale and round step in ticks.",
+    "MISSING_NUMERIC_PROVENANCE": (
+        "Cite every named numeric constant with a threshold or rate link at its definition root. "
+        "Name only source-backed literals; inline justified structural arithmetic identities. "
+        "Use integer minor units for stated cents and exact dimensionless ratios for percentage literals."
+    ),
+    "INVALID_PROVENANCE_TARGET": (
+        "Every ast_path must be nonempty. Rebuild provenance with only the required links: "
+        "one threshold or rate record per named numeric literal with its existing definition_id and "
+        "one exact evidence_id. Omit unused target fields, ast_path, and optional records."
+    ),
+    "INVALID_NUMERIC_PROVENANCE": (
+        "Check exact values, unit and scale against the evidence. Convert quoted major units to minor "
+        "units only once; a threshold must target the exact value in the quoted currency, not a ratio. "
+        "Link each named threshold or fee directly to its literal quote, not a computed expression."
+    ),
+    "INVALID_THRESHOLD_TARGET": (
+        "A threshold or fee link must select the numeric const itself, not the comparison, "
+        "conditional, arithmetic expression or result that uses it. Define each explicit fact "
+        "as a separate literal and cite it using definition_id and the exact source quote."
+    ),
+    "INVALID_RATE_PROVENANCE": (
+        "Rate evidence must cite the source percentage and target its exact dimensionless ratio "
+        "or its mul_const/div_const rate calculation, not a currency amount or the complementary rate."
+    ),
+    "INVALID_AMBIGUITY_COVERAGE": (
+        "Use the supported taxonomy IDs. Give each candidate one option per exact ambiguity ID; "
+        "cover all options with distinct assignments and compute every output."
+    ),
+    "INVALID_ASSUMPTION": "Use only exact stated source context, with origin source; do not guess missing facts.",
+    "INVALID_SEMANTICS": "Correct the CSL semantic constraints without changing the source rules.",
+}
+
+
 class _InvalidDraft(Exception):
-    """Only fixed, server-authored repair hints are sent to the model."""
+    """Only fixed codes and catalogued instructions cross into repair or logs."""
+
+    def __init__(self, code: str, *, issue: ErrorCode | None = None) -> None:
+        super().__init__(code)
+        self.code = code
+        self.issue = issue
+        self.completion_status = "unknown"
+
+    def repair(self) -> str:
+        detail = _CONTRACT_HINTS.get(self.issue, "")
+        return (f"\nRepair [{self.code}] from the original requirements only. "
+                "Preserve every defensible source-backed reading; do not drop candidates to avoid validation. "
+                f"{_REMEDIATION[self.code]} {detail}").rstrip()
 
 
 _CONTRACT_HINTS = {
@@ -223,36 +279,74 @@ _CONTRACT_HINTS = {
 }
 
 
-def _issue_hint(issues) -> str:
-    """Return a fixed, public-safe repair hint from the first validation issue code."""
-
-    code = issues[0].code if issues else ErrorCode.INVALID_CONTRACT
-    return _CONTRACT_HINTS.get(code, "Follow the CSL v1 contract exactly and correct the reported structural mismatch.")
+def _contract_rejection(issues, *, semantic: bool = False) -> _InvalidDraft:
+    issue = issues[0] if issues else None
+    code = issue.code if issue else ErrorCode.INVALID_CONTRACT
+    if semantic and code == ErrorCode.INVALID_PROVENANCE:
+        relation = issue.details.get("relation")
+        if relation == "threshold":
+            stage = ("INVALID_THRESHOLD_TARGET" if issue.details.get("target_shape") == "invalid"
+                     else "INVALID_NUMERIC_PROVENANCE")
+        elif relation == "rate":
+            stage = "INVALID_RATE_PROVENANCE"
+        else:
+            stage = "INVALID_PROVENANCE_TARGET"
+    elif code in {ErrorCode.INVALID_TYPE, ErrorCode.INVALID_SCALE, ErrorCode.INVALID_UNIT,
+                  ErrorCode.MISSING_UNIT, ErrorCode.INCOMPATIBLE_OUTPUT_SCHEMA}:
+        stage = "INVALID_TYPE_OR_UNIT"
+    elif code in {ErrorCode.INVALID_AMBIGUITY, ErrorCode.INVALID_INTERPRETATION}:
+        stage = "INVALID_AMBIGUITY_COVERAGE"
+    else:
+        stage = "INVALID_SEMANTICS" if semantic else "INVALID_CSL_STRUCTURE"
+    return _InvalidDraft(stage, issue=code)
 
 
 def _ground(text: str, draft: dict) -> None:
     if "source" in draft or not isinstance(draft.get("source_evidence"), list) or not draft["source_evidence"]:
-        raise _InvalidDraft("Omit source and supply nonempty exact source evidence quotes.")
+        raise _InvalidDraft("INVALID_SOURCE_EVIDENCE")
     for item in draft["source_evidence"]:
         if not isinstance(item, dict) or set(item) != {"id", "quote"}:
-            raise _InvalidDraft("Evidence must contain only id and quote; the server sets offsets.")
+            raise _InvalidDraft("INVALID_SOURCE_EVIDENCE")
         quote = item["quote"]
         start = text.find(quote) if isinstance(quote, str) and quote.strip() else -1
         if start == -1 or text.find(quote, start + 1) != -1:
-            raise _InvalidDraft("Every evidence quote must occur exactly once verbatim in the original text.")
+            raise _InvalidDraft("INVALID_SOURCE_EVIDENCE")
         item.update(start=start, end=start + len(quote))
     draft["source"] = text
 
 
 def _validate(raw: str, text: str, validator: CSLSemanticValidator, deadline: Deadline) -> Extraction:
-    if len(raw.encode("utf-8")) > MAX_PAYLOAD_BYTES:
-        raise _InvalidDraft("Keep the response within the CSL size limits.")
-    completion = _Completion.model_validate(strict_json_loads(raw))
+    try:
+        if len(raw.encode("utf-8")) > MAX_PAYLOAD_BYTES:
+            raise _InvalidDraft("INVALID_COMPLETION_SCHEMA")
+        decoded = strict_json_loads(raw)
+    except ContractValidationError as exc:
+        raise _InvalidDraft("INVALID_JSON", issue=exc.issues[0].code if exc.issues else None) from None
+    except UnicodeError:
+        raise _InvalidDraft("INVALID_JSON") from None
+    try:
+        completion = _Completion.model_validate(decoded)
+    except ValidationError:
+        raise _InvalidDraft("INVALID_COMPLETION_SCHEMA") from None
+    try:
+        return _validate_completion(completion, text, validator, deadline)
+    except _InvalidDraft as exc:
+        exc.completion_status = completion.status
+        raise
+    except UnicodeError:
+        failure = _InvalidDraft("INVALID_JSON")
+        failure.completion_status = completion.status
+        raise failure from None
+
+
+def _validate_completion(
+    completion: _Completion, text: str, validator: CSLSemanticValidator, deadline: Deadline,
+) -> Extraction:
     draft = completion.specification
     facts = tuple(fact.strip() for fact in completion.missing_facts)
     if completion.status != "ok":
         if draft is not None or completion.provenance is not None:
-            raise _InvalidDraft("A non-ok response must not contain a specification or provenance.")
+            raise _InvalidDraft("INVALID_COMPLETION_SCHEMA")
         if completion.status == "missing_facts" and facts and all(facts):
             for fact in facts:
                 fact.encode("utf-8")  # Reject escaped lone surrogates as malformed model output.
@@ -261,78 +355,81 @@ def _validate(raw: str, text: str, validator: CSLSemanticValidator, deadline: De
         if completion.status == "unsupported_specification" and not facts:
             raise AnalysisFailure("unsupported_specification", "Requirements cannot be represented in CSL v1",
                                   dependency="extraction")
-        raise _InvalidDraft("Supply missing_facts only for missing_facts status, with nonblank questions.")
+        raise _InvalidDraft("INVALID_COMPLETION_SCHEMA")
     if draft is None or facts:
-        raise _InvalidDraft("An ok response requires a specification and an empty missing_facts array.")
+        raise _InvalidDraft("INVALID_COMPLETION_SCHEMA")
     _ground(text, draft)
     try:
         spec = validate_spec(draft)
     except ContractValidationError as exc:
-        raise _InvalidDraft(_issue_hint(exc.issues)) from None
+        raise _contract_rejection(exc.issues) from None
     if any(item.origin != "source" or item.text not in text or not item.text.strip() for item in spec.assumptions):
-        raise _InvalidDraft("Live assumptions must be exact stated source context, with source origin.")
+        raise _InvalidDraft("INVALID_ASSUMPTION")
     for ambiguity in spec.ambiguities:
         if not any(ambiguity.id == label or ambiguity.id.startswith(label + "-") for label in AMBIGUITY_LABELS):
-            raise _InvalidDraft("Use a supported CS-02 ambiguity category, or classify missing/unsupported facts.")
+            raise _InvalidDraft("INVALID_AMBIGUITY_COVERAGE")
     decisions = {tuple(sorted(item.decisions.items())) for item in spec.interpretations}
     if len(decisions) != len(spec.interpretations) or any(
         {item.decisions[amb.id] for item in spec.interpretations} != set(amb.options) for amb in spec.ambiguities
     ):
-        raise _InvalidDraft(
-            "In each candidate, decisions must use each exact ambiguity ID as the key and cover every declared "
-            "option; use one candidate per decision assignment and compute every output."
-        )
+        raise _InvalidDraft("INVALID_AMBIGUITY_COVERAGE")
     if spec.ambiguities and all(item.results == spec.interpretations[0].results for item in spec.interpretations):
-        raise _InvalidDraft("Competing readings must change a result; otherwise return one explicit interpretation.")
+        raise _InvalidDraft("INVALID_AMBIGUITY_COVERAGE")
     if isinstance(completion.provenance, dict):
         records = completion.provenance.get("records")
         if isinstance(records, list) and any(
             isinstance(record, dict) and record.get("ast_path") == [] for record in records
         ):
-            raise _InvalidDraft(
-                "Every ast_path must be nonempty; use definition_id, interpretation_id plus output, or omit the record."
-            )
+            raise _InvalidDraft("INVALID_PROVENANCE_TARGET")
     try:
         provenance = None if completion.provenance is None else validate_provenance_sidecar(
             completion.provenance, spec,
         )
     except ContractValidationError:
-        raise _InvalidDraft(
-            "Every provenance record needs a valid target: definition_id, interpretation_id plus output, "
-            "or ast_path, and must reference declared evidence, definitions, and interpretations."
-        ) from None
+        raise _InvalidDraft("INVALID_PROVENANCE_TARGET") from None
     # Verify actual numeric claims through CS-04, not just source substring matching.
+    # Keep this fail-closed: aliases and reuse in other expressions never exempt a named literal.
     numeric_definitions = {d.id for d in spec.definitions if d.expr.type == "const" and d.expr.kind != "bool"}
     cited_definitions = {r.definition_id for r in provenance.records
                          if r.kind in {"threshold", "rate"} and not r.ast_path} if provenance else set()
     if not numeric_definitions <= cited_definitions:
-        raise _InvalidDraft("Cite every named numeric constant with a threshold or rate link at its definition root.")
+        raise _InvalidDraft("MISSING_NUMERIC_PROVENANCE")
     try:
         checked = validator.validate(spec, provenance=provenance, deadline=deadline)
     except AnalysisFailure as exc:
         if exc.code != "invalid_specification":
             raise
-        raise _InvalidDraft(_issue_hint(exc.issues)) from None
+        raise _contract_rejection(exc.issues, semantic=True) from None
     return Extraction(checked.specification.to_json(indent=None),
                       checked.provenance.model_dump_json(exclude_none=True) if checked.provenance else None,
                       checked.limitations)
 
 
-def _apply_semantic_transformations(checked: Extraction, deadline: Deadline) -> Extraction:
-    """Add deterministic alternatives without mutating the extracted AST."""
+def _supplement_simple_boundary(checked: Extraction, deadline: Deadline) -> Extraction:
+    """Keep the existing cutoff fallback only for an isolated comparator."""
+    spec = validate_spec(checked.specification_json)
+    if spec.ambiguities or len(spec.interpretations) != 1 or len(spec.outputs) != 1:
+        return checked
+    definitions = {item.id: item.expr for item in spec.definitions}
 
-    specification = validate_spec(checked.specification_json)
-    transformed = apply_semantic_transformations(specification)
+    def resolve(node):
+        while node.type == "ref":
+            node = definitions[node.id]  # The validated contract bounds the acyclic reference chain.
+        return node
+
+    expr = resolve(next(iter(spec.interpretations[0].results.values())))
+    if expr.type not in {"gt", "gte", "lt", "lte"} or {
+        resolve(expr.left).type, resolve(expr.right).type,
+    } != {"var", "const"}:
+        return checked
+    transformed = apply_semantic_transformations(spec, categories=frozenset({"boundary_inclusion"}))
     if not transformed.candidates:
         return checked
     deadline.require_time()
     if checked.provenance_json is not None:
         validate_provenance_sidecar(checked.provenance_json, transformed.specification)
-    return Extraction(
-        transformed.specification.to_json(indent=None),
-        checked.provenance_json,
-        (*checked.limitations, *transformed.limitations),
-    )
+    return Extraction(transformed.specification.to_json(indent=None), checked.provenance_json,
+                      (*checked.limitations, *transformed.limitations))
 
 
 @dataclass(frozen=True, slots=True)
@@ -357,25 +454,53 @@ class LiveExtractor:
             system = SYSTEM
         user = json.dumps(user_payload, ensure_ascii=True)
         repair = ""
-        for _ in range(MAX_PROVIDER_ATTEMPTS):
+        for attempt in range(1, MAX_PROVIDER_ATTEMPTS + 1):
+            start = monotonic_ns()
+            status = "unknown"
+            stage = "provider"
+            outcome = "internal_error"
+            issue = None
+            retry = False
             try:
                 raw = self.provider.complete(system=system + repair, user=user, schema=_response_schema(),
                                              timeout_ms=min(self.attempt_timeout_ms, deadline.require_time()))
+                stage = "validation"
                 deadline.require_time()
                 checked = _validate(raw, text, self.validator, deadline)
-                checked = _apply_semantic_transformations(checked, deadline)
+                status = "ok"
+                stage = "boundary_supplement"
+                checked = _supplement_simple_boundary(checked, deadline)
                 deadline.require_time()
+                outcome = "accepted"
                 return checked
             except TimeoutError:
+                outcome = "timeout"
                 raise AnalysisFailure("timeout", "Inference timed out", dependency="extraction") from None
             except AnalysisFailure as exc:
+                outcome = exc.code
+                if exc.code in {"missing_facts", "unsupported_specification"}:
+                    status = exc.code
                 if exc.code == "timeout":
                     raise AnalysisFailure("timeout", "Extraction deadline exhausted", dependency="extraction") from None
                 raise
-            except _InvalidDraft as exc:
-                hint = str(exc)
-            except (ContractValidationError, ValidationError, InvalidCompletion, UnicodeError):
-                hint = "Return a complete JSON document matching the extraction schema and CSL constraints."
-            repair = "\nRepair the previous invalid extraction from the original requirements only. " + hint
+            except (InvalidCompletion, _InvalidDraft, ContractValidationError, ValidationError, UnicodeError) as exc:
+                failure = (exc if isinstance(exc, _InvalidDraft) else
+                           _InvalidDraft("INCOMPLETE_COMPLETION" if isinstance(exc, InvalidCompletion)
+                                         else "INVALID_SEMANTICS"))
+                if status == "unknown":
+                    status = failure.completion_status
+                outcome = failure.code
+                issue = failure.issue
+                retry = attempt < MAX_PROVIDER_ATTEMPTS
+                repair = failure.repair()
+            finally:
+                _LOG.log(
+                    logging.INFO if outcome in {"accepted", "missing_facts", "unsupported_specification"}
+                    else logging.WARNING,
+                    "extraction_attempt version=%s stage=%s outcome=%s issue=%s attempt=%d "
+                    "elapsed_ms=%d repair=%s retry=%s completion_status=%s final=%s",
+                    PROMPT_VERSION, stage, outcome, issue.value if issue else "none", attempt,
+                    (monotonic_ns() - start) // 1_000_000, attempt > 1, retry, status, not retry,
+                )
         raise AnalysisFailure("dependency_failure", "Inference returned invalid CSL after one repair attempt",
                               dependency="extraction")

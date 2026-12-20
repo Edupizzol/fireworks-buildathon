@@ -107,3 +107,90 @@ The production `/analyze` endpoint accepts an optional `language` field (`"en"` 
 - The prompt requires exact integer ticks without floating point (for example `8,4` at scale 1 is `84`; `1.234,56` at scale 2 is `123456`).
 
 Live paired evaluation (2026-12-19): six Portuguese/English pairs across checkout, education, and delivery were run with the local Fireworks configuration. Both languages achieved 6/6 interpretation-set matches, 6/6 status and ambiguity-label agreement, and exact source-span preservation on all five successful extractions per language; the missing-fact pair correctly abstained in both languages. No mismatches were observed. The result is recorded in [`evaluation/results/cs26_pt_br.json`](../../evaluation/results/cs26_pt_br.json) and documented in [EVALUATION.md](EVALUATION.md#cs-26-brazilian-portuguese-paired-evaluation). The opt-in remains explicit because the paired set is small and does not establish general Portuguese quality.
+
+## Live reliability correction (2026-12-20)
+
+`cs08-live-v3` uses the existing bounded grouped CSL language. Its provider-schema
+help text and extraction instructions now distinguish integer minor units, decimal
+ticks, exact ratios and arithmetic operator fields. In particular, a threshold or
+fee link must select the cited numeric literal, not a comparison, conditional, or
+computed balance. `HALF_UP`, `round` steps in ticks, and `div_const` target scales
+are unchanged. Exact money evidence can validate either supported major or minor
+units where the magnitude agrees; types and units must still match inside the AST.
+No conversion is done in execution. The UI still formats integer `_cent` values
+as currency and shows major-unit decimals as plain scaled values with their unit.
+
+The extractor deliberately retains the gate requiring a verified `threshold` or
+`rate` root link for **every named non-boolean numeric literal**. Neither names,
+values, nor reuse through references can prove that a literal is structural in all
+contexts. Generate justified arithmetic identities inline, and cite business
+constants even when their value is zero. This is not proof of all facts in a
+program: inline literals, bounds, and source-to-program intent still require review.
+
+The prompt separates missing facts from competing readings of known rules and
+requires coverage across feasible candidate combinations. Live extraction no longer
+adds broader CS-31 AST rewrites: a nested conditional or a matching word in a
+quote can change an explicitly stated rule. It retains only the existing boundary
+supplement for a single comparator and no provider ambiguities, with the existing
+strict-wording guard. The standalone transformation API still defaults to all
+rules. All candidates remain subject to `/analyze` semantic validation.
+The solver can verify disagreement or equivalence, not whether all readings were
+recovered or whether a reading reflects author intent.
+
+Invalid drafts get at most one fresh structured repair with a fixed stage code and
+server-authored instructions. The original requirement is retained, and repair is
+told to preserve defensible readings; prior drafts, model identifiers, paths and
+exception text are not sent back. Internal `counterspec_backend.extraction` logs
+report the prompt version, stage, category, optional stable CSL issue code, elapsed
+milliseconds, attempt/repair/retry state, completion status, and whether the attempt
+was final. Successful/abstention attempts log at INFO and rejected attempts at
+WARNING. The public HTTP error envelope, deadlines, token and payload limits,
+and provider and concurrency budgets did not change.
+
+### Current verification and release gate
+
+Isolated `/analyze` calls used the deployment's Python/dependencies and runtime
+configuration with source overlaid from the worktree. The serving Docker process
+was not changed. Model: `accounts/fireworks/models/deepseek-v4p1-flash`,
+`temperature=0`, `reasoning_effort=none`, `seed=0`, 8,192 tokens, 20 s per
+call and 45 s per analysis. A shared locked counter reserved two calls before
+each analysis. Fifteen calls were used; the final single slot could not safely
+fund another initial-plus-repair analysis.
+
+| Build under test | Synthetic case | HTTP / elapsed | Calls | Observation |
+| --- | --- | --- | ---: | --- |
+| v2 prompt on diagnostic overlay | Education smoke | 200 / total not captured | 1 | Accepted (2,907 ms attempt); boundary-report helper failed after the request. |
+| v3 development probe 1 | Unseen checkout | 502 / 18,884 ms | 2 | Numeric provenance, then provenance target. No candidates. |
+| v3 development probe 1 | Checkout smoke | 200 / 5,064 ms | 2 | Target rejection then accepted. One explicit candidate; 4,785 → false, 4,786 → true. |
+| v3 development probe 1 | Education smoke | 200 / 5,862 ms | 2 | Numeric provenance rejection then accepted. One explicit candidate; 834 → false, 835 → true. |
+| v3 development probe 1 | Primary demo | 200 / total not captured | 2 | Target rejection then accepted (3,126 and 4,935 ms attempts); witness-report helper failed after the request. |
+| v3 development probe 2 | Unseen checkout | 502 / 17,221 ms | 2 | Both attempts linked thresholds/fees to computed expressions. No candidates. |
+| v3 development probe 2 | Primary demo | 502 / 5,471 ms | 2 | Invalid provenance target, then numeric evidence mismatch. No candidates. |
+| v3 development probe 2 | Education smoke | 200 / 4,625 ms | 2 | First threshold link did not substantiate its result-root target; repair returned one explicit candidate with the right boundary outputs (834 → false, 835 → true). |
+
+The original education 502 did not reproduce with the old prompt in this session.
+The later education provenance failure is independent of currency: a grade
+threshold link must select the exact grade literal. No grade scale, rounding,
+or comparison error was detected in the accepted education probes. No complete
+live witness report was captured. The final, more specific threshold-target
+instruction and diagnostic have deterministic regression coverage but were **not
+live-retested**. The complex checkout and primary demo are not cleared for live
+release. Employment, explicit and missing-information live controls were deferred
+at the shared call limit; deterministic controls cover these API paths.
+
+Re-run the private checkout and education smoke command above on the **current
+checkout** (not an older Docker image); add `-o log_cli=true --log-cli-level=INFO`
+to pytest to inspect sanitized attempt outcomes. Independently verify the demo
+witness at the cutoff and check the unseen checkout's extracted units, rounded
+amounts, candidate choices and concrete replays. `make check` is the offline
+release suite; its Playwright workflows exercise clarification and downloaded
+acceptance suites with clearly labeled deterministic input, not live inference.
+
+Final deterministic run: `make check` passed (154 contract, 480 backend,
+79 differential, and 26 Chromium tests; 2 opt-in live tests skipped, 0 failed,
+0 timed out). Schema drift, TypeScript typecheck and production build passed.
+The isolated mocked provider tests previously stalled under the command sandbox;
+the same assertions passed in an isolated run outside that sandbox and in the
+full backend suite. The earlier implementation run that removed all heuristic
+supplementation failed the existing isolated-cutoff test; the production
+boundary-only supplement preserves that test without changing its assertions.

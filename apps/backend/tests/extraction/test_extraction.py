@@ -213,3 +213,156 @@ def test_exhausted_deadline_does_not_call_provider():
     with pytest.raises(AnalysisFailure) as failure:
         run(provider, deadline=Deadline.start(0))
     assert failure.value.code == "timeout" and not provider.calls
+
+
+@pytest.mark.parametrize('use_in_comparison', [False, True])
+def test_named_numeric_constants_have_no_name_value_or_usage_exemption(use_in_comparison):
+    draft = checkout()
+    spec = draft['specification']
+    extra = {'id': 'zero', 'expr': {'type': 'const', 'kind': 'decimal', 'unit': 'credits', 'scale': 2, 'value': 0}}
+    spec['definitions'].extend([extra, {'id': 'alias', 'expr': {'type': 'ref', 'id': 'zero'}}])
+    result = spec['interpretations'][0]['results']['free_delivery']
+    result['left'] = {'type': 'add', 'left': result['left'], 'right': {'type': 'ref', 'id': 'alias'}}
+    if use_in_comparison:
+        result['right'] = {'type': 'ref', 'id': 'alias'}
+    provider = ScriptedProvider(draft, draft)
+    with pytest.raises(AnalysisFailure, match='after one repair'):
+        run(provider)
+    assert len(provider.calls) == 2
+    assert '[MISSING_NUMERIC_PROVENANCE]' in provider.calls[1]['system']
+    if not use_in_comparison:
+        result['left']['right'] = extra['expr']
+        del spec['definitions'][-2:]
+        assert run(ScriptedProvider(draft))
+
+
+def test_monetary_repair_rejects_double_scaling_and_accepts_exact_minor_units():
+    clause = 'Return true at or above $200.00.'
+    text = 'Amounts range from $0.00 to $1,000.00 inclusive in USD cents. ' + clause
+    good = policy(input_id='amount', domain={'min': 0, 'max': 100000}, unit='USD_cent',
+                  scale=2, cutoff=20000, output_id='qualified', clause=clause)
+    bad = deepcopy(good)
+    good['specification']['inputs']['amount'] = {'kind': 'int', 'unit': 'USD_cent'}
+    threshold = good['specification']['definitions'][0]['expr']
+    threshold.update(kind='int')
+    del threshold['scale']
+    provider = ScriptedProvider(bad, good)
+    result = validate_spec(run(provider, text).specification_json)
+    assert '[INVALID_NUMERIC_PROVENANCE]' in provider.calls[1]['system']
+    for value, expected in [(19999, False), (20000, True)]:
+        assert evaluate(result, result.interpretations[0].id, {'amount': value}).outputs['qualified'].value is expected
+
+
+def test_rate_repair_is_specific_and_does_not_echo_model_ids(caplog):
+    clause = 'Return whether the sample meets or exceeds 12.5%.'
+    text = 'The input is a ratio between 0 and 1 in thousandths. ' + clause
+    good = policy(input_id='fraction', domain={'min': 0, 'max': 1000}, unit='ratio',
+                  scale=3, cutoff=125, output_id='qualified', clause=clause)
+    good['provenance']['records'][0].update(kind='rate')
+    bad = deepcopy(good)
+    bad['specification']['definitions'][0]['expr']['value'] = 126
+    bad['provenance']['records'][0]['id'] = 'UntrustedMarker'
+    provider = ScriptedProvider(bad, good)
+    with caplog.at_level('INFO', logger='counterspec_backend.extraction'):
+        run(provider, text)
+    assert '[INVALID_RATE_PROVENANCE]' in provider.calls[1]['system']
+    assert 'UntrustedMarker' not in provider.calls[1]['system'] + caplog.text
+    assert text not in caplog.text
+    assert 'attempt=1' in caplog.text and 'retry=True' in caplog.text
+    assert 'outcome=accepted' in caplog.text and 'attempt=2' in caplog.text
+
+
+def test_repair_preserves_independent_combinations_and_symbolic_witnesses():
+    from itertools import product
+
+    from counterspec_backend.solver import Status, compare_pair
+
+    clause = 'Quantize the measure to tenths using HALF_UP; which measure is checked at 6.50, and whether equality qualifies, are unspecified.'
+    text = 'The measure is stored in hundredths from 0 through 9 inclusive. ' + clause
+    good = policy(input_id='measure', domain={'min': 0, 'max': 900}, unit='point', scale=2,
+                  cutoff=650, output_id='qualified', clause=clause, reduce=True)
+    spec = good['specification']
+    good['provenance']['records'].pop()  # Candidate IDs change below; retain the numeric link.
+    spec['ambiguities'].append({'id': 'boundary_inclusion', 'options': ['strict', 'inclusive'], 'evidence': ['policy']})
+    readings = []
+    for candidate, boundary in product(spec['interpretations'], ['strict', 'inclusive']):
+        item = deepcopy(candidate)
+        item['id'] += '-' + boundary
+        item['decisions']['boundary_inclusion'] = boundary
+        item['results']['qualified']['type'] = 'gt' if boundary == 'strict' else 'gte'
+        readings.append(item)
+    spec['interpretations'] = readings
+    bad = deepcopy(good)
+    bad['specification']['definitions'][0]['expr'].update(scale=1, value=65)
+    provider = ScriptedProvider(bad, good)
+    result = validate_spec(run(provider, text).specification_json)
+    assert '[INVALID_TYPE_OR_UNIT]' in provider.calls[1]['system']
+    assert 'Preserve every defensible source-backed reading' in provider.calls[1]['system']
+    actual = {tuple(sorted(c.decisions.items())): c.id for c in result.interpretations}
+    assert actual.keys() == {tuple(sorted(r['decisions'].items())) for r in readings}
+    raw, rounded = [actual[(('boundary_inclusion', 'inclusive'), ('rounding_position', mode))]
+                    for mode in ('raw', 'rounded')]
+    pair = compare_pair(result, raw, rounded, timeout_ms=500)
+    assert pair.status == Status.DIVERGENT
+    assert pair.counterexample is not None
+    assert [evaluate(result, i, pair.counterexample.inputs).outputs['qualified'].value for i in (raw, rounded)] == [False, True]
+
+
+def test_ast_pattern_does_not_create_a_new_live_reading():
+    from counterspec_backend.interpretations import apply_semantic_transformations
+
+    text = ('Input enabled and held are booleans. Output send is true when enabled; '
+            'otherwise if held it is false, and otherwise it is true.')
+    def flag(name):
+        return {'type': 'var', 'name': name}
+
+    on = {'type': 'const', 'kind': 'bool', 'value': True}
+    off = {'type': 'const', 'kind': 'bool', 'value': False}
+    draft = completion(specification={
+        'csl_version': 'csl/1', 'inputs': {name: {'kind': 'bool'} for name in ('enabled', 'held')},
+        'domains': {'enabled': {}, 'held': {}}, 'outputs': {'send': {'kind': 'bool'}}, 'observables': ['send'],
+        'assumptions': [], 'source_evidence': [{'id': 'rule', 'quote': text}], 'definitions': [],
+        'ambiguities': [], 'interpretations': [{'id': 'settled', 'results': {'send': {
+            'type': 'ite', 'condition': flag('enabled'), 'then_expr': on, 'else_expr': {
+                'type': 'ite', 'condition': flag('held'), 'then_expr': off, 'else_expr': on,
+            },
+        }}}],
+    })
+    spec = validate_spec(run(ScriptedProvider(draft), text).specification_json)
+    assert not spec.ambiguities and len(spec.interpretations) == 1
+    assert apply_semantic_transformations(spec).candidates  # A structural rewrite is not evidence of intent.
+    assert evaluate(spec, spec.interpretations[0].id, {'enabled': True, 'held': True}).outputs['send'].value is True
+
+
+def test_untrusted_diagnostic_paths_and_messages_never_enter_repair_or_logs(caplog):
+    from counterspec_contracts import ErrorCode, ValidationIssue
+
+    marker = 'RevealUntrustedDiagnostic'
+
+    class RejectingValidator(CSLSemanticValidator):
+        def validate(self, *args, **kwargs):
+            raise AnalysisFailure('invalid_specification', marker, issues=(
+                ValidationIssue(code=ErrorCode.INVALID_PROVENANCE, path=marker, message=marker,
+                                details={'relation': marker}),
+            ))
+
+    provider = ScriptedProvider(checkout(), checkout())
+    with pytest.raises(AnalysisFailure, match='after one repair'):
+        LiveExtractor(provider, RejectingValidator()).extract(CHECKOUT, deadline=Deadline.start(2000))
+    assert len(provider.calls) == 2
+    assert '[INVALID_PROVENANCE_TARGET]' in provider.calls[1]['system']
+    assert marker not in provider.calls[1]['system'] + caplog.text
+
+
+def test_threshold_provenance_cannot_target_the_comparison_using_the_fact():
+    good = checkout()
+    bad = deepcopy(good)
+    record = bad['provenance']['records'][0]
+    # Supply a valid threshold link, so the extra bad record is rejected for its target.
+    bad['provenance']['records'].insert(0, {
+        'id': 'incorrect_target', 'kind': 'threshold', 'evidence_id': record['evidence_id'],
+        'interpretation_id': 'explicit', 'output': 'free_delivery',
+    })
+    provider = ScriptedProvider(bad, good)
+    run(provider)
+    assert '[INVALID_THRESHOLD_TARGET]' in provider.calls[1]['system']

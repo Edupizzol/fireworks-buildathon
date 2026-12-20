@@ -19,13 +19,13 @@
 
 ### 1. The disputed cart (0:15–0:35)
 
-**Action:** paste this requirement and select **Analyze requirement**:
+**Action:** the workbench opens with this requirement already loaded as the default **Free-delivery cutoff** preset (or paste it), then select **Analyze requirement**:
 
 ```text
 The basket total `subtotal` is an integer number of USD cents from 0 to 12740 inclusive. Return the Boolean `free_delivery` for baskets over 4375 USD cents; the checkout policy does not say whether exactly 4375 also qualifies.
 ```
 
-**Show:** the live badge, the highlighted ambiguity, and the verified witness at **Subtotal $43.75**. Point to the two outcomes: **Inclusive → Yes** and **Strict → No**.
+**Show:** the live badge, the highlighted ambiguity, and the verified witness at **Subtotal $43.75**. Before analysis, the panel below the editor is a separately labelled offline worked example for a different requirement; do not describe it as the checkout result. Point to the two outcomes: **Inclusive → Yes** and **Strict → No**.
 
 **Narration:** “At forty-three dollars and seventy-five cents, one reading includes the boundary and gives free delivery. The other excludes it. The solver found this exact input and replayed both readings.”
 
@@ -106,7 +106,7 @@ The live rehearsal and the deterministic rehearsal both used the same checkout p
    set -a; . ~/.config/counterspec/runtime.env; set +a
    ```
 2. Start the backend and frontend in separate terminals with `make backend` and `make frontend`, then open `http://127.0.0.1:5173`.
-3. Paste the checkout requirement above and confirm the badge reads **Live**.
+3. Confirm the default **Free-delivery cutoff** preset holds the checkout requirement above, analyze it, and confirm the badge reads **Live**.
 4. Follow the 60–90 second sequence (or the 4-minute outline) with your own voice. Do not use an AI voiceover.
 5. For the exported test, keep the terminal scrolled so only the `verify_workflow_zip.py` command and the sanitized `correct=pass wrong=fail` line are visible.
 6. If the live provider fails, show the failure, label the next sequence **Verified replay — not live**, and continue with the fallback.

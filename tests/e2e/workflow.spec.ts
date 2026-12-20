@@ -71,7 +71,8 @@ for (const domain of ['checkout', 'grade'] as const) {
       const id = intended[0].interpretation_id;
       const option = analysis.specification.interpretations.find(candidate => candidate.id === id)!.decisions[question!.ambiguity_id];
       const resolveResponse = page.waitForResponse('**/clarify');
-      await page.getByRole('group', { name: 'Clarification options' }).getByRole('button', { name: option, exact: true }).click();
+      // Buttons show readable option labels; the raw option ID stays on data-option and is what gets sent.
+      await page.getByRole('group', { name: 'Clarification options' }).locator(`button[data-option="${option}"]`).click();
       const resolved: ClarifyResponse = await (await checked(await resolveResponse)).json();
       expect(resolved.clarification.viable_ids).toEqual([id]);
       await expect(confirm).toBeEnabled();
@@ -123,14 +124,20 @@ for (const domain of ['checkout', 'grade'] as const) {
 test('missing facts and provider failures do not produce exportable results', async ({ page }) => {
   test.skip(live, 'Deterministic provider error scenarios only');
   await page.goto('/');
-  for (const [text, message] of [
-    ['Return free_delivery when the basket qualifies; the cutoff is not specified.', 'What is the checkout cutoff?'],
-    ['Synthetic provider outage.', 'Provider or dependency error'],
-  ]) {
-    await page.getByRole('textbox', { name: 'Requirement' }).fill(text);
-    await page.getByRole('button', { name: 'Analyze requirement' }).click();
-    await expect(page.getByRole('alert')).toContainText(message);
-    await expect(page.getByRole('alert')).toContainText('Fixture mode (not live)');
-    await expect(page.getByRole('button', { name: 'Confirm and download ZIP' })).toHaveCount(0);
-  }
+  const requirement = page.getByRole('textbox', { name: 'Requirement' });
+  await requirement.fill('Return free_delivery when the basket qualifies; the cutoff is not specified.');
+  await page.getByRole('button', { name: 'Analyze requirement' }).click();
+  // Missing facts are a request for input (status), not an infrastructure failure (alert).
+  const needed = page.getByRole('status').filter({ hasText: 'A few details are needed' });
+  await expect(needed).toContainText('What is the checkout cutoff?');
+  await expect(needed).toContainText('Fixture mode (not live)');
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Confirm and download ZIP' })).toHaveCount(0);
+
+  await requirement.fill('Synthetic provider outage.');
+  await page.getByRole('button', { name: 'Analyze requirement' }).click();
+  await expect(page.getByRole('alert')).toContainText('Provider or dependency error');
+  await expect(page.getByRole('alert')).toContainText('Fixture mode (not live)');
+  await expect(needed).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Confirm and download ZIP' })).toHaveCount(0);
 });

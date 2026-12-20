@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from ..analysis.adapters import AnalysisFailure, Deadline, Extraction
 from ..analysis.service import MAX_PAYLOAD_BYTES
 from ..interpretations import CSLSemanticValidator, apply_semantic_transformations
+from ._numeric_notation import numeric_notation
 from ._prompt import AMBIGUITY_LABELS, PROMPT_VERSION, SYSTEM, SYSTEM_PT_BR
 from .provider import InvalidCompletion, StructuredProvider
 from .pt_br import inspect_pt_br_source, numeric_normalizations
@@ -68,6 +69,11 @@ def _response_schema() -> dict:
 
     portable(envelope)
     _collapse_ast_union(envelope)
+    for name in ("InputDecl", "OutputDecl"):
+        _constrain_numeric_metadata(definitions[name])
+    for branch in definitions["CslExpr"]["oneOf"]:
+        if branch["properties"]["type"]["enum"] == ["const"]:
+            _constrain_numeric_metadata(branch)
     interpretation = envelope["$defs"].get("Interpretation")
     if isinstance(interpretation, dict):
         decisions = interpretation.get("properties", {}).get("decisions")
@@ -93,6 +99,32 @@ def _response_schema() -> dict:
                         "followed by child indexes."
                     )
     return envelope
+
+
+def _constrain_numeric_metadata(node: dict) -> None:
+    """Express kind/scale dependencies in the inference grammar, not the CSL wire schema."""
+    props = node["properties"]
+    def nonnull(key: str) -> dict:
+        return next(option for option in props[key]["anyOf"] if option.get("type") != "null")
+
+    branches = []
+    for kind in ("int", "decimal", "bool"):
+        properties = {
+            "kind": {"type": "string", "enum": [kind]},
+            "unit": {"type": "null"} if kind == "bool" else nonnull("unit"),
+            "scale": nonnull("scale") if kind == "decimal" else {"type": "null"},
+        }
+        required = ["kind"]
+        if kind != "bool":
+            required.append("unit")
+        if kind == "decimal":
+            required.append("scale")
+        if "value" in props:
+            value_type = "boolean" if kind == "bool" else "integer"
+            properties["value"] = next(option for option in props["value"]["anyOf"]
+                                       if option.get("type") == value_type)
+        branches.append({"properties": properties, "required": required})
+    node["anyOf"] = branches
 
 
 def _collapse_ast_union(schema: dict) -> None:
@@ -213,7 +245,8 @@ _REMEDIATION = {
     ),
     "INVALID_RATE_PROVENANCE": (
         "Rate evidence must cite the source percentage and target its exact dimensionless ratio "
-        "or its mul_const/div_const rate calculation, not a currency amount or the complementary rate."
+        "or its amount-times-numerator divided by denominator calculation. Do not divide a standalone "
+        "integer percent numeral, which rounds the ratio to zero, or use a complementary rate."
     ),
     "INVALID_AMBIGUITY_COVERAGE": (
         "Use the supported taxonomy IDs. Give each candidate one option per exact ambiguity ID; "
@@ -227,17 +260,20 @@ _REMEDIATION = {
 class _InvalidDraft(Exception):
     """Only fixed codes and catalogued instructions cross into repair or logs."""
 
-    def __init__(self, code: str, *, issue: ErrorCode | None = None) -> None:
+    def __init__(self, code: str, *, issue: ErrorCode | None = None, related: tuple[str, ...] = ()) -> None:
         super().__init__(code)
         self.code = code
         self.issue = issue
+        self.related = related
         self.completion_status = "unknown"
 
     def repair(self) -> str:
         detail = _CONTRACT_HINTS.get(self.issue, "")
         return (f"\nRepair [{self.code}] from the original requirements only. "
                 "Preserve every defensible source-backed reading; do not drop candidates to avoid validation. "
-                f"{_REMEDIATION[self.code]} {detail}").rstrip()
+                f"{_REMEDIATION[self.code]} {detail}").rstrip() + "".join(
+            f" [{stage}] {_REMEDIATION[stage]}" for stage in self.related
+        )
 
 
 _CONTRACT_HINTS = {
@@ -279,8 +315,7 @@ _CONTRACT_HINTS = {
 }
 
 
-def _contract_rejection(issues, *, semantic: bool = False) -> _InvalidDraft:
-    issue = issues[0] if issues else None
+def _issue_stage(issue, *, semantic: bool) -> str:
     code = issue.code if issue else ErrorCode.INVALID_CONTRACT
     if semantic and code == ErrorCode.INVALID_PROVENANCE:
         relation = issue.details.get("relation")
@@ -298,7 +333,15 @@ def _contract_rejection(issues, *, semantic: bool = False) -> _InvalidDraft:
         stage = "INVALID_AMBIGUITY_COVERAGE"
     else:
         stage = "INVALID_SEMANTICS" if semantic else "INVALID_CSL_STRUCTURE"
-    return _InvalidDraft(stage, issue=code)
+    return stage
+
+
+def _contract_rejection(issues, *, semantic: bool = False) -> _InvalidDraft:
+    first = issues[0] if issues else None
+    stage = _issue_stage(first, semantic=semantic)
+    related = tuple(dict.fromkeys(_issue_stage(issue, semantic=semantic) for issue in issues[1:16]))
+    return _InvalidDraft(stage, issue=first.code if first else None,
+                         related=tuple(s for s in related if s != stage)[:2])
 
 
 def _ground(text: str, draft: dict) -> None:
@@ -452,6 +495,8 @@ class LiveExtractor:
         else:
             user_payload = {"requirements": text}
             system = SYSTEM
+        if hints := numeric_notation(text):
+            user_payload["numeric_notation"] = hints
         user = json.dumps(user_payload, ensure_ascii=True)
         repair = ""
         for attempt in range(1, MAX_PROVIDER_ATTEMPTS + 1):

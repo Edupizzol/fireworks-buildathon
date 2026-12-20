@@ -217,10 +217,10 @@ npm run smoke -- impact.spec.ts
 
 ## Prompt-version boundary (2026-12-20)
 
-The production reliability correction uses `cs08-live-v3`. The recorded CS-16,
+The production reliability corrections introduced `cs08-live-v3` and then `cs08-live-v4`. The recorded CS-16,
 CS-26 and CS-34 artifacts describe their historical v2-family configurations, not
 this candidate. The historical runner commands/configuration above should be
 reproduced from the corresponding historical revision, not by writing new
-outputs over the checked-in results. No holdout prompt was used to tune v3 and
+outputs over the checked-in results. No holdout prompt was used to tune v3 or v4 and
 no new benchmark score is claimed. The [bounded live diagnostic](EXTRACTION.md#current-verification-and-release-gate)
 is separate, with remaining failures and limitations recorded explicitly.

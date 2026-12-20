@@ -194,3 +194,77 @@ the same assertions passed in an isolated run outside that sandbox and in the
 full backend suite. The earlier implementation run that removed all heuristic
 supplementation failed the existing isolated-cutoff test; the production
 boundary-only supplement preserves that test without changing its assertions.
+
+## Follow-up: numeric generation and presentation QA (2026-12-20)
+
+The baseline run loaded all 46 backend/contract Python source files from an
+archive of `dedb54a4cc65baf0618c9a26454094ed469e20db` and verified their SHA-256
+manifest in the isolated container process. The modified runs likewise verified
+47 overlaid source files before creating the production app. The existing serving
+process and its credentials were not inspected or changed. The reporting helper
+first passed four deterministic HTTP examples (two successful witness replays,
+a missing-information response and an infrastructure failure), with no live calls.
+The runtime configuration remained the same as above. A separate cumulative,
+locked ledger reserved both possible calls before each request.
+
+| Source | Case | HTTP / ms | Calls | First attempt → final outcome |
+| --- | --- | --- | ---: | --- |
+| `dedb54a` | Primary demo | 200 / 3,188 | 1 | Accepted |
+| `dedb54a` | Unseen checkout | 502 / 19,107 | 2 | Invalid rate provenance → invalid scale |
+| `dedb54a` | Education smoke | 200 / 3,098 | 1 | Accepted |
+| `dedb54a` | Primary demo repeat | 200 / 3,025 | 1 | Accepted |
+| `dedb54a` | Unseen checkout diagnostic repeat | 502 / 13,656 | 2 | Invalid numeric and rate provenance → invalid ambiguity coverage |
+| v4 draft before grammar constraints | Unseen checkout | 502 / 16,763 | 2 | Invalid scale → invalid scale |
+| v4 draft before grammar constraints | Primary demo | 200 / 3,299 | 1 | Accepted |
+| v4 draft before grammar constraints | Education smoke | 200 / 2,744 | 1 | Accepted |
+| v4 with grammar constraints | Unseen checkout | 200 / 31,586 | 2 | Invalid ambiguity coverage → accepted structurally; **incorrect policy** |
+| v4 with grammar constraints | Primary demo | 200 / 3,467 | 1 | Accepted |
+| v4 with grammar constraints | Education smoke | 200 / 3,231 | 1 | Accepted |
+
+Every primary demo success included two quote-grounded boundary readings. The
+witness was 4,375 cents in every run: inclusive → true, strict → false. Both
+readings returned false at 4,374 and true at 4,376. The helper replayed each
+witness through the concrete interpreter independently of the API's witness
+serialization. Education consistently returned one explicit candidate with 834 →
+false, 835 → true, and 840 → true in hundredth-grade ticks.
+
+The detailed checkout rejection showed a 20,000-cent cutoff linked to a quote
+that only states the 0–100,000-cent domain. The 15% and 10% records targeted
+`div_const(mul_const(integer ratio numeral, 1), 100)` at integer scale zero:
+its multiplier is 1/100, and those constant quotients evaluate to zero. Neither
+is a valid fact with an otherwise correct target. **There is no automatic
+provenance retargeting**: selecting a different literal, subexpression or quote
+would not correct those values and could incorrectly legitimize an invalid draft.
+
+`cs08-live-v4` supplies bounded, exact lexical conversions for unambiguous
+percentage and major-unit currency tokens in the existing user message. They
+carry source offsets, no inferred business roles, and never affect the validator
+or rewrite an AST. The provider-only grouped grammar constrains `kind`, `unit`,
+`scale` and literal value together. The shared CSL schema is unchanged. Repair
+can now report up to two additional distinct, allowlisted validation categories
+alongside the primary category. It still never interpolates messages, paths, or
+model data. The v3 restrictions on candidate transformations were not changed.
+
+The v4 checkout repair produced eight candidates and 27 divergent pairs with
+matching concrete replays (one other pair was equivalent). This is **not** a
+semantic pass. It invented inclusive alternatives for explicit “above” rules:
+an inclusive candidate charged 17,000 cents on a non-premium 20,000-cent order
+instead of 20,000. At 22,000 cents for a premium customer, the distinct outputs
+were 16,500, 16,830 and **20,130** cents; the last result is inconsistent with
+the stated discounts and fee, and the set omitted the expected 18,000 and
+18,330 cents for the before/after eligibility readings with paid shipping. At
+17,501 cents for a premium customer, all eight candidates returned 15,751; none
+represented charging shipping if eligibility uses the post-discount amount.
+These are model-extraction quality failures, not solver replay failures. The
+repair took 19,861 ms, close to the per-call limit.
+
+Total additional runtime calls: 15 of 16. The remaining slot could not reserve
+both attempts, so no further request was sent. The primary demo reproduced in
+this session; rehearse it on the deployment and retain the explicitly labeled
+replay if live service fails. Do not clear general live extraction for release
+based on the checkout's 200 response or the primary demo alone. No benchmark
+was rerun or attributed to v4.
+
+Final `make check`: 154 contract, 484 backend, 79 differential, and 26
+Chromium tests passed; 2 opt-in live tests skipped; 0 failed or timed out.
+The CSL schema drift check, TypeScript typecheck, and production build passed.

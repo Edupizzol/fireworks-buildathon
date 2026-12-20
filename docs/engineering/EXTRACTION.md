@@ -268,3 +268,103 @@ was rerun or attributed to v4.
 Final `make check`: 154 contract, 484 backend, 79 differential, and 26
 Chromium tests passed; 2 opt-in live tests skipped; 0 failed or timed out.
 The CSL schema drift check, TypeScript typecheck, and production build passed.
+
+## Source consistency gate (2026-12-20)
+
+`cs08-live-v5` adds a fail-closed check for directly grounded scalar equality
+partitions. It runs after strict type and provenance validation and again after
+live boundary supplementation. The guard uses the comparator phrase and number
+in the relevant evidence span, not a requirement-wide comparator keyword. It
+checks a named threshold's isolated reachable comparison, an exact condition
+provenance target, or a uniquely associated comparison under a declared boundary
+choice. Reversed operands and complements preserve the same partition; explicit
+condition links can also be checked against equivalent adjacent integer ticks
+(including fixed-point ticks). Longest phrases take precedence, so “no more
+than” is not read as “more than,” even if a provider truncates the quote. A
+cutoff-specific ambiguity clause can reopen equality. The check covers a small
+English and Brazilian Portuguese vocabulary and abstains when a phrase, unit,
+attachment, or reuse is unresolved. `EXPLICIT_BOUNDARY_CONFLICT` rejects the
+whole draft and can use the existing single repair; no candidate is dropped to
+force success and no comparator is rewritten.
+
+This is a contradiction check, not a fidelity proof. It does not establish the
+truth polarity of a compound output, interpret arbitrary negation or exceptions,
+recover omitted rules, or certify all normalized/algebraic comparisons. Some
+conflicts evade it when the evidence or AST does not permit a unique attachment.
+Conversely, scoped prose, uncommon word senses, or unrecognized exceptions can
+produce a controlled rejection; investigate any such cases before broadening the
+lexicon. Rate provenance still checks the exact linked ratio or multiplier,
+not every place the rate ought to apply. No new general arithmetic checker was
+added: without a source-to-expression link for the operation, base, rounding and
+eligibility, a formula check would reject legitimate equivalent programs or
+bless a wrong business rule. The prompt now emphasizes fixed predicates, correct
+fee branches, and valid decision coverage over filling the candidate cap.
+
+### Investigation and live gate
+
+The v4 accepted checkout's `boundary_inclusion` choices cited the two explicit
+“above” clauses. Those choices came from the provider's repair completion:
+the deterministic supplement never runs on a candidate set already containing
+ambiguities. Previous logs retain witnesses, decision labels and concrete totals,
+not the accepted program AST or its trace. At $220 premium, $201.30 equals
+$220.00 minus the $18.70 premium deduction on $187.00; it also equals $168.30
+plus the $33.00 first deduction. The same discrepancy equals the 15% deduction
+at $230 and $1,000. This fingerprints a missing or re-added first deduction in
+the payable amount, not a one-cent rounding difference or the stated $15 fee,
+but does not distinguish the exact faulty node. The observed candidates did not
+produce the independent paid-shipping totals $180.00 and $183.30 for that order;
+all returned free shipping at $175.01 premium where a post-discount basis would
+charge shipping. The precise AST cause for the v4 omission is not recoverable.
+No inspected v4 grammar rule blocks a valid program for those calculations: its
+new constraints cover local declaration and literal metadata, not rate order,
+shipping predicates or operators.
+
+| Source | Case | HTTP / ms | Calls | Outcome |
+| --- | --- | --- | ---: | --- |
+| v5 pre-final | Unseen checkout | 502 / 16,791 | 2 | Ambiguity coverage → ambiguity coverage |
+| v5 pre-final | Primary demo | 200 / 2,716 | 1 | Two grounded readings, replay matched at 4,375 cents |
+| v5 pre-final | Education | 200 / 2,498 | 1 | One reading, 834 false / 835 true |
+| v5 pre-final | Employment | 200 / 3,510 | 1 | Two readings, replay matched at 46 hours and on-call: 49 vs 45 hours |
+| v5 pre-final | Explicit boundary | 200 / 2,136 | 1 | One reading, 20 false / 21 true |
+| v5 pre-final | Ambiguous boundary | 200 / 3,570 | 1 | Two readings, replay matched at 26 items: false vs true |
+| v5 pre-final | Unseen checkout repeat | 502 / 19,216 | 2 | Invalid rate → invalid threshold provenance |
+| v5 pre-final | Primary demo repeat | 200 / 3,352 | 1 | Same demo witness, independent replay matched |
+| v5 final | Unseen checkout | 502 / 20,330 | 2 | Ambiguity coverage → ambiguity coverage |
+| v5 final | Primary demo | 200 / 2,740 | 1 | Same demo witness, independent replay matched |
+| v5 final | Unseen checkout repeat | 502 / 23,807 | 2 | Ambiguity coverage → invalid rate provenance |
+
+The final v5 checkout produced **no accepted candidate set**, so there is no
+accepted boundary grid to report. In the isolated diagnostic only, executable
+rejected drafts at $220 premium showed $33.00 deducted first, then either
+$22.00 from the original base (net $165.00) or $18.70 from the remaining base
+(net $168.30), then a zero shipping fee. Several nominally different candidates
+executed the same path. An additional rejected draft had inclusive predicates
+but linked 15 and 10 as integer ratios, not 0.15 and 0.10. These diagnostics
+were not returned by `/analyze`, and their failure happened before the new
+boundary gate; live coverage does not demonstrate a rejection by that gate.
+Deterministic tests exercise the gate and the precise repair code directly.
+
+The source-overlay manifest verified all backend/contract Python files and the
+reporter passed four deterministic HTTP checks before live calls. The provider
+configuration and budgets were unchanged. The separate cumulative ledger used
+15 of 16 authorized calls; one remaining call could not reserve both attempts
+for final education. No holdout or historical benchmark was used or changed.
+Prefer v5 for its bounded guard and controlled rejection; restrict the live
+release to rehearsed, reviewed cases. The primary demo passed, but general
+semantic reliability is not cleared.
+
+For QA, the independently calculated totals (cents) for the named original vs
+adjusted discount bases and pre- vs post-discount shipping checks are below.
+They are reference expectations, not live observations or required candidate counts.
+
+| Subtotal (cents) | Non-premium | Premium |
+| ---: | --- | --- |
+| 17,500 | 19,000 | 17,250 |
+| 17,501 | 17,501 | 15,751 or 17,251 |
+| 20,000 | 20,000 | 18,000 |
+| 20,001 | 17,001 or 18,501 | 15,001, 15,301, 16,501 or 16,801 |
+| 22,000 | 18,700 | 16,500, 16,830, 18,000 or 18,330 |
+
+Final `make check`: 154 contract, 508 backend, 79 differential and 26 Chromium
+tests passed; 2 opt-in live tests skipped; 0 failed or timed out. CSL schema
+drift, TypeScript typecheck and the production build all passed.

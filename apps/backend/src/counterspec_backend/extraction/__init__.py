@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from ..analysis.adapters import AnalysisFailure, Deadline, Extraction
 from ..analysis.service import MAX_PAYLOAD_BYTES
 from ..interpretations import CSLSemanticValidator, apply_semantic_transformations
+from ._boundary import boundary_conflict
 from ._numeric_notation import numeric_notation
 from ._prompt import AMBIGUITY_LABELS, PROMPT_VERSION, SYSTEM, SYSTEM_PT_BR
 from .provider import InvalidCompletion, StructuredProvider
@@ -217,6 +218,11 @@ def _collapse_ast_union(schema: dict) -> None:
 
 _LOG = logging.getLogger(__name__)
 _REMEDIATION = {
+    "EXPLICIT_BOUNDARY_CONFLICT": (
+        "Keep every explicitly settled equality case fixed in all candidates. Use strict wording strictly, "
+        "including under reversed operands and complementary predicates. Do not vary the comparator to "
+        "represent uncertainty about the amount being compared. Preserve only source-supported choices."
+    ),
     "INCOMPLETE_COMPLETION": "Return one complete JSON document matching the extraction schema.",
     "INVALID_JSON": "Return strict JSON with unique keys and exact integer literals, never floats.",
     "INVALID_COMPLETION_SCHEMA": "Include every required envelope field with its prescribed type and status.",
@@ -443,6 +449,8 @@ def _validate_completion(
         if exc.code != "invalid_specification":
             raise
         raise _contract_rejection(exc.issues, semantic=True) from None
+    if boundary_conflict(checked.specification, checked.provenance):
+        raise _InvalidDraft("EXPLICIT_BOUNDARY_CONFLICT")
     return Extraction(checked.specification.to_json(indent=None),
                       checked.provenance.model_dump_json(exclude_none=True) if checked.provenance else None,
                       checked.limitations)
@@ -469,8 +477,10 @@ def _supplement_simple_boundary(checked: Extraction, deadline: Deadline) -> Extr
     if not transformed.candidates:
         return checked
     deadline.require_time()
-    if checked.provenance_json is not None:
-        validate_provenance_sidecar(checked.provenance_json, transformed.specification)
+    provenance = (validate_provenance_sidecar(checked.provenance_json, transformed.specification)
+                  if checked.provenance_json is not None else None)
+    if boundary_conflict(transformed.specification, provenance):
+        raise _InvalidDraft("EXPLICIT_BOUNDARY_CONFLICT")
     return Extraction(transformed.specification.to_json(indent=None), checked.provenance_json,
                       (*checked.limitations, *transformed.limitations))
 

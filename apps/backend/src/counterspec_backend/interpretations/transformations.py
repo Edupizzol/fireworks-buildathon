@@ -644,6 +644,7 @@ def apply_semantic_transformations(
     specification: Specification,
     *,
     max_candidates: int = MAX_INTERPRETATIONS,
+    categories: frozenset[str] | None = None,
 ) -> TransformationResult:
     """Return a new specification with deterministic, evidence-grounded alternatives.
 
@@ -668,6 +669,8 @@ def apply_semantic_transformations(
 
     for base in spec.interpretations:
         for rule in _RULES:
+            if categories is not None and rule.category not in categories:
+                continue
             evidence_ids = _selected_evidence(spec, rule.evidence_pattern)
             if not evidence_ids or _explicitly_settled(spec, evidence_ids, rule.explicit_pattern):
                 continue

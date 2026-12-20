@@ -10,22 +10,32 @@ from counterspec_contracts import (
 
 # Deliberately limited to exact literals, not a natural-language parser.
 NUMBER = re.compile(
-    r'(?<![\w./,$+-])(?P<currency>R\$|US\$|\bBRL\b|\bUSD\b|\bEUR\b|\bGBP\b|\$|€|£)?\s*'
+    r'(?<![\w./,$+-])(?:(?P<currency_sign>[+-])?(?P<currency>R\$|US\$|\bBRL\b|\bUSD\b|\bEUR\b|\bGBP\b|\$|€|£))?\s*'
     r'(?P<number>[+-]?(?:\d{1,3}(?:\.\d{3})+|\d{1,3}(?:,\d{3})+|\d+)(?:[.,]\d{1,6})?)'
-    r'(?P<percent>\s*%)?(?![\w/,]|\.\d|,\d|\s*%)',
+    r'(?P<percent>\s*%)?(?![\w/]|\.\d|,\d|\s*%)',
     re.ASCII | re.IGNORECASE,
 )
-_CURRENCY_UNITS = {
-    '$': frozenset({'USD_cent'}),
-    'US$': frozenset({'USD_cent'}),
-    'USD': frozenset({'USD_cent'}),
-    'R$': frozenset({'BRL_cent'}),
-    'BRL': frozenset({'BRL_cent'}),
-    'EUR': frozenset({'EUR_cent'}),
-    '€': frozenset({'EUR_cent'}),
-    'GBP': frozenset({'GBP_cent'}),
-    '£': frozenset({'GBP_cent'}),
+# Source symbols and codes already recognized by CSL provenance. Factors
+# express a quoted major unit in each accepted target unit, not FX rates.
+_CURRENCY_CODES = {
+    '$': 'USD', 'US$': 'USD', 'USD': 'USD', 'R$': 'BRL', 'BRL': 'BRL',
+    '€': 'EUR', 'EUR': 'EUR', '£': 'GBP', 'GBP': 'GBP',
 }
+_CURRENCY_FACTORS = {
+    code: {code: 1, f'{code}_cent': 100} for code in _CURRENCY_CODES.values()
+}
+_CURRENCY_SUFFIX = re.compile(r'\s+(USD|BRL|EUR|GBP)(?P<minor>_cent|\s+cents?)?\b', re.I | re.ASCII)
+
+
+def _money(match: re.Match[str], quote: str) -> tuple[str | None, bool]:
+    prefix = _CURRENCY_CODES.get((match['currency'] or '').upper())
+    suffix = _CURRENCY_SUFFIX.match(quote, match.end())
+    if suffix is None:
+        return prefix, False
+    code = suffix[1].upper()
+    if prefix is not None and (prefix != code or suffix['minor']):
+        return '', False  # Conflicting currency or major/minor markers.
+    return code, bool(suffix['minor'])
 
 
 def _candidate_fractions(raw: str) -> tuple[Fraction, ...]:
@@ -60,11 +70,17 @@ def _matches_literal(kind: str, quote: str, node: Expr) -> bool:
         for match in NUMBER.finditer(quote):
             if match['percent']:
                 continue
-            currency = (match['currency'] or '').upper()
-            if currency and node.unit not in _CURRENCY_UNITS.get(currency, frozenset()):
+            currency, minor = _money(match, quote)
+            factor = 1 if currency is None else _CURRENCY_FACTORS.get(currency, {}).get(node.unit)
+            if factor is None or len(match['number']) > 48:
                 continue
-            for number in _candidate_fractions(match['number']):
-                if value == number * (100 if currency else 1):
+            raw = match['number']
+            if match['currency_sign']:
+                if raw.startswith(('-', '+')):
+                    continue
+                raw = match['currency_sign'] + raw
+            for number in _candidate_fractions(raw):
+                if value == number * (Fraction(factor, 100) if minor else factor):
                     return True
         return False
     if kind == 'rate':
@@ -75,7 +91,7 @@ def _matches_literal(kind: str, quote: str, node: Expr) -> bool:
         else:
             return False
         for match in NUMBER.finditer(quote):
-            if not match['percent'] or match['currency']:
+            if not match['percent'] or match['currency'] or len(match['number']) > 48:
                 continue
             if any(value == number / 100 for number in _candidate_fractions(match['number'])):
                 return True
@@ -137,7 +153,13 @@ def verify_provenance(
             node = definitions[node.id]
         if node is not None and quote is not None and not _matches_literal(record.kind, quote, node):
             issues.append(ValidationIssue(code=ErrorCode.INVALID_PROVENANCE, path=base,
-                                          message='Evidence does not substantiate the targeted numeric fact'))
+                                          message='Evidence does not substantiate the targeted numeric fact',
+                                          details={
+                                              'relation': record.kind,
+                                              'target_shape': 'invalid' if record.kind == 'threshold' and (
+                                                  node.type != 'const' or node.kind == 'bool'
+                                              ) else 'unchecked',
+                                          }))
         resolved.append(record.model_copy(update=update))
     if issues:
         raise ContractValidationError(issues)

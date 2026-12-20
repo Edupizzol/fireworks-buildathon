@@ -108,11 +108,13 @@ def test_http_failure_classification_is_public_safe_and_not_retried(monkeypatch,
     assert marker not in result.text and len(calls) == 1
 
 
-def test_truncated_completion_is_repaired(monkeypatch):
+def test_truncated_completion_is_repaired(monkeypatch, caplog):
     replies = iter([reply(checkout(), finish="length"), reply(checkout())])
     app = configure(monkeypatch, lambda request: next(replies))
     assert post(app, "/analyze", {"text": CHECKOUT}).status_code == 200
     assert next(replies, None) is None
+    assert "stage=provider outcome=INCOMPLETE_COMPLETION" in caplog.text
+    assert "attempt=1" in caplog.text and "retry=True" in caplog.text
 
 
 def test_wall_clock_deadline_applies_even_if_transport_never_completes():

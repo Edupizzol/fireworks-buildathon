@@ -2,7 +2,7 @@
 
 ## CS-14 frozen holdout
 
-- Status: v1 frozen on 2026-12-19. Eduardo reviewed the holdout and approved it without requesting corrections. No independent blind annotations, agreement statistics, or disagreement resolutions have been recorded. The dataset was frozen before the CS-16 predictions recorded below.
+- Status: v1 frozen on 2026-12-19. Eduardo reviewed the holdout and reported no required changes; this is recorded as approval without requested corrections in commit `68fdd16`. No independent blind annotations, agreement statistics, or disagreement resolutions have been recorded. The dataset was frozen before the CS-16 predictions recorded below.
 - SHA-256: `0b2e0ec9c97715554df442739dd15969b6701cfa0136dfeaa997dbfb582ac350`
 - Artifact: [`holdout.json`](../../evaluation/datasets/holdout/holdout.json), 30 original synthetic English specifications. There are 10 per domain (e-commerce, education, employment) and exactly two per category within each domain. These are test policies, not policy or legal advice.
 
@@ -23,11 +23,24 @@ Categories stratify records, not decisions: `explicit` has only controls; `singl
 
 ### Human review and blind-review status
 
-- **2026-12-19 — Eduardo:** Reviewed the holdout and approved it without requesting corrections. No independent blind annotations, agreement statistics, or disagreement resolutions are recorded. The approval left the dataset and its SHA-256 hash unchanged.
+- **2026-12-19 — Eduardo:** Reviewed the holdout and reported no required changes; this is recorded as approval without requested corrections in commit `68fdd16`. This is the only recorded human review evidence for the holdout. It is a recorded approval, not an independent blind annotation; no per-example annotations, agreement statistics, or disagreement resolutions are recorded. The approval left the dataset and its SHA-256 hash unchanged.
+- **Missing review evidence:** No completed independent annotation of [`review_sample.json`](../../evaluation/datasets/holdout/review_sample.json), no pre-adjudication category or decision-level matches, no per-example evidence/readings/contrast notes, no disagreement log, and no adjudicated dispositions are recorded. The prepared sample and separate [`review_key.json`](../../evaluation/datasets/holdout/review_key.json) match the frozen corpus but have not been used for a recorded blind review. Do not describe the 2026-12-19 approval as an independent blind annotation or as inter-annotator agreement.
 
-[`review_sample.json`](../../evaluation/datasets/holdout/review_sample.json) contains six specifications, two per domain, with opaque IDs and no gold labels; [`review_key.json`](../../evaluation/datasets/holdout/review_key.json) is stored separately. **Independent blind annotation of that sample remains pending; no annotations or adjudication results have been recorded.** The recorded approval is separate from the prepared blind sample and includes no inter-annotator agreement result. If the acceptance process requires that blind cross-check, it remains outstanding.
+[`review_sample.json`](../../evaluation/datasets/holdout/review_sample.json) contains six specifications, two per domain, with opaque IDs and no gold labels; [`review_key.json`](../../evaluation/datasets/holdout/review_key.json) is stored separately. The sample covers all five categories (two `multiple_ambiguities`, one each of `explicit`, `single_ambiguity`, `missing_information`, and `unsupported`). **Independent blind annotation of that sample remains pending; no annotations or adjudication results have been recorded.** The recorded approval is separate from the prepared blind sample and includes no inter-annotator agreement result. If the acceptance process requires that blind cross-check, it remains outstanding; see the retrospective procedure below.
 
-No corrections were requested, so the frozen hash above is unchanged. If corrections are requested later, record the reason and the old and new hashes, update the corpus and checksum, and commit the replacement freeze before CS-16 or any prediction inspection. Do not revise gold in response to benchmark output.
+No corrections were requested, so the frozen hash above is unchanged. CS-16 has already run against this v1 hash (see below). If a retrospective review requests a correction, record the reason and the old and new hashes, update the corpus, review artifacts, checksum and pinned hash together, rerun validation, and commit the replacement as a new frozen version. Do not silently overwrite v1 or re-score historical CS-16 results as if the correction preceded the run, and do not revise gold in response to benchmark output.
+
+### Retrospective six-example review procedure (if required)
+
+The full holdout, its labels, and CS-16 results are public, so a genuinely blind independent annotation of the existing sample is no longer possible. If the acceptance process requires a human cross-check of six examples spanning all three domains, use the prepared sample as a **retrospective audit** and label it as such:
+
+1. **Independent pass before unblinding.** Give the reviewer only `review_sample.json` and the CS-02 taxonomy/rubric. The reviewer records judgments for all six review IDs before opening `review_key.json`, `holdout.json`, or the benchmark results. Because the corpus is public, record this as retrospective, not blind.
+2. **Record per-example judgments.** For each review ID, record the predicted category, per-decision taxonomy labels, verbatim evidence, competing readings and contrast (for ambiguities), the missing-fact question (for `missing_information`), the unsupported reason (for `unsupported_requirement`), and settled controls (`explicit_requirement`). Save the record before unblinding.
+3. **Join and compare.** Join the saved record with `review_key.json` by review ID for the expected category and label list (including repetitions), then use the `dataset_id` to inspect the full `expected` annotations in `holdout.json`. Report the sample size (6), pre-adjudication category matches out of 6, and decision-level matches/disagreements. Do not report single-reviewer results as inter-annotator agreement.
+4. **Log dispositions.** Record reviewer, date, review ID/dataset ID, original and adjudicated labels or rationale, and any unresolved cases in this section. Keep the six-example scope descriptive; it is not a population estimate.
+5. **Re-freeze policy if a correction is requested.** Record the reason and old/new SHA-256, update the corpus, review artifacts, `SHA256SUMS`, and pinned hash together, rerun validation, and commit the replacement as a new frozen version. Because CS-16 already ran against v1, keep the v1 results tied to the original hash; do not silently overwrite v1 or re-score historical results as if the correction preceded the run. Do not revise gold in response to benchmark output.
+
+If a genuinely blind independent annotation is required, use a fresh sample not previously exposed to the reviewer and an independent reviewer; the current public six-example sample cannot provide that.
 
 ### Evaluation rubric and metric definitions for CS-16
 
@@ -50,7 +63,23 @@ From the repository root after the normal [development setup](DEVELOPMENT.md):
 .venv/bin/python -m pytest -q tests/evaluation/test_holdout.py
 ```
 
-The digest is over the **exact checked-in UTF-8 bytes** of `holdout.json`, including the final LF. Do not hash a reserialized JSON value. The file includes sources and gold, both pinned by the digest. The focused test checks the digest against both the manifest and this guide and verifies that the sample and key agree with the frozen corpus. To regenerate the manifest only for an approved pre-benchmark correction, run `(cd evaluation/datasets/holdout && sha256sum holdout.json > SHA256SUMS)` and follow the re-freeze gate above. These checks never invoke a provider or benchmark.
+The digest is over the **exact checked-in UTF-8 bytes** of `holdout.json`, including the final LF. Do not hash a reserialized JSON value. The file includes sources and gold, both pinned by the digest. The focused test checks the digest against both the manifest and this guide and verifies that the sample and key agree with the frozen corpus. To regenerate the manifest only for an approved correction under the re-freeze policy above, run `(cd evaluation/datasets/holdout && sha256sum holdout.json > SHA256SUMS)` and update the pinned hash in this guide. These checks never invoke a provider or benchmark.
+
+### Verification record (2026-12-20)
+
+Observed from the repository root:
+
+| Command | Observed result |
+| --- | --- |
+| `(cd evaluation/datasets/holdout && sha256sum -c SHA256SUMS)` | `holdout.json: OK` |
+| `.venv/bin/python -m pytest -q tests/evaluation/test_holdout.py` | `9 passed in 0.12s` |
+| `.venv/bin/python -m pytest -q tests/evaluation/test_holdout.py apps/backend/tests/interpretations/test_taxonomy.py` | `11 passed in 0.13s` |
+| `UV_CACHE_DIR=/tmp/cs07-uv-cache uv run --locked --offline --package counterspec-backend pytest -q apps/backend/tests/interpretations/test_taxonomy.py tests/evaluation/test_holdout.py` | `11 passed in 0.15s` |
+| `UV_CACHE_DIR=/tmp/cs07-uv-cache uv run --locked --offline --package counterspec-backend pytest -q tests/evaluation/test_cs16_benchmark.py` | `10 passed in 0.34s` |
+
+Read-only audit confirmed: 30 examples; 10 per domain (`e-commerce`, `education`, `employment`); 2 per category within each domain (6 per category overall); unique IDs; JSON Schema Draft 2020-12 validation; verbatim, uniquely locatable evidence; zero exact and normalized development overlap; `review_sample.json` and `review_key.json` contain 6 entries (2 per domain, covering all five categories) and match the frozen corpus; and the SHA-256 above matches `SHA256SUMS` and this guide. These checks do not judge semantic soundness or human labels.
+
+Automation note: `tests/evaluation/test_holdout.py` is not part of `make check` or the application CI workflow; run it explicitly with the command above. `apps/backend/tests/interpretations/test_taxonomy.py` runs as part of `make test-backend`.
 
 ## CS-16 benchmark harness
 
@@ -153,7 +182,7 @@ The holdout is public, not a private benchmark, and no prompts are tuned on hold
 | Latency median / p95 | 3357.89 ms / 7555.06 ms |
 | Provider calls / tokens | 10 calls; 55,348 input tokens, 3,060 output tokens |
 
-**What was supported.** The unmodified pipeline handled the subscription boundary probe (`boundary_inclusion`), loyalty rounding-position probe (`rounding_position`), explicit delivery and inventory rules, the missing free-delivery cutoff (correct `missing_facts`), and the external supplier-price lookup (correct `unsupported_specification`). Both generated ambiguity pairs produced solver witnesses that passed independent concrete replay.
+**What was supported.** The unmodified pipeline handled the subscription boundary probe (`boundary_inclusion`), loyalty rounding-position probe (`rounding_position`), explicit delivery and inventory rules, the missing free-delivery cutoff (correct `missing_facts` status; taxonomy label `missing_information`), and the external supplier-price lookup (correct `unsupported` status; taxonomy label `unsupported_requirement`). Both generated ambiguity pairs produced solver witnesses that passed independent concrete replay.
 
 **Limitations and failure.** The loyalty explicit probe (`loy-01`) ended as a provider failure after the bounded repair attempt; the other three explicit probes passed. The false-ambiguity count of 1/4 reflects that provider failure, not a manufactured ambiguity on a successful extraction. The probe set is small and synthetic, so these results are descriptive, not a population estimate. The unsupported supplier-API/string-SKU probe documents an intentional CSL v1 expressiveness boundary: the language is bounded pure data and does not fetch external data or convert string product codes into numeric inputs. No engine changes or holdout tuning were performed.
 
